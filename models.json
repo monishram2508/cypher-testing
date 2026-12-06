@@ -1,0 +1,36 @@
+{
+  "defaults": {
+    "temperature": 0,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  "models": [
+    {
+      "id": "groq/gpt-oss-120b",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "enabled": true,
+      "note": "what the app ships with today — this is the baseline to beat"
+    },
+    {
+      "id": "groq/gpt-oss-20b",
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b",
+      "enabled": true,
+      "note": "smaller sibling; is the 120b worth it?"
+    },
+    {
+      "id": "groq/qwen3.8-27b",
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "enabled": true
+    },
+    {
+      "id": "groq/compound-mini",
+      "provider": "groq",
+      "model": "groq/compound-mini",
+      "enabled": false,
+      "note": "agentic system rather than a plain chat model; may ignore the output format"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "at": "2026-12-06T13:07:41.165Z",
+  "labels": [
+    "Author",
+    "Work",
+    "Language",
+    "Magazine",
+    "Genre"
+  ],
+  "relationshipTypes": [
+    "WROTE",
+    "USES_LANGUAGE",
+    "PUBLISHED_IN",
+    "HAS_GENRE"
+  ],
+  "propertyKeys": [
+    "bio",
+    "id",
+    "language",
+    "name",
+    "author",
+    "engInfo",
+    "genre",
+    "keywords",
+    "magazine",
+    "title",
+    "year",
+    "image",
+    "urduInfo",
+    "digitisedText",
+    "description",
+    "publication_date",
+    "type",
+    "keywordsUrdu",
+    "lastContributionBy",
+    "lastContributionAt"
+  ],
+  "patterns": [
+    [
+      "Work",
+      "HAS_GENRE",
+      "Genre"
+    ],
+    [
+      "Work",
+      "PUBLISHED_IN",
+      "Magazine"
+    ],
+    [
+      "Author",
+      "USES_LANGUAGE",
+      "Language"
+    ],
+    [
+      "Author",
+      "WROTE",
+      "Work"
+    ]
+  ],
+  "labelProperties": {
+    "Author": [
+      "bio",
+      "id",
+      "language",
+      "name"
+    ],
+    "Genre": [
+      "id",
+      "name",
+      "type"
+    ],
+    "Language": [
+      "id",
+      "name"
+    ],
+    "Magazine": [
+      "description",
+      "id",
+      "name",
+      "publication_date"
+    ],
+    "Work": [
+      "author",
+      "digitisedText",
+      "engInfo",
+      "genre",
+      "id",
+      "image",
+      "keywords",
+      "keywordsUrdu",
+      "magazine",
+      "title",
+      "urduInfo",
+      "year"
+    ]
+  }
+}

@@ -1,0 +1,1434 @@
+{
+  "at": "2026-12-06T13:14:54.724Z",
+  "runs": [
+    "2026-12-06T13-01-18",
+    "2026-12-06T13-01-35",
+    "2026-12-06T13-02-25",
+    "2026-12-06T13-02-28",
+    "2026-12-06T13-03-00",
+    "2026-12-06T13-03-58",
+    "2026-12-06T13-08-35",
+    "2026-12-06T13-08-39",
+    "2026-12-06T13-08-43"
+  ],
+  "goldCount": 20,
+  "kinds": {
+    "no_query": "No query produced",
+    "exec_error": "Query failed to run",
+    "hallucinated_schema": "Used labels, relationships or properties that do not exist",
+    "wrong_direction": "Followed a relationship the wrong way",
+    "wrong_endpoint": "Connected node types the relationship never connects",
+    "wrong_property": "Used a property from a different node type",
+    "missed_aggregation": "Missed a count or other aggregation",
+    "empty_result": "Returned nothing",
+    "partial": "Found some of the right answers, not all",
+    "wrong": "Returned the wrong answers"
+  },
+  "summary": [
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "plain",
+      "n": 20,
+      "correct": 16,
+      "correctPct": 80,
+      "exact": 14,
+      "exactPct": 70,
+      "noQuery": 0,
+      "execErrors": 1,
+      "meanLatencyMs": 1019,
+      "byDifficulty": {
+        "easy": {
+          "n": 6,
+          "correct": 4,
+          "pct": 66.7
+        },
+        "medium": {
+          "n": 11,
+          "correct": 9,
+          "pct": 81.8
+        },
+        "hard": {
+          "n": 3,
+          "correct": 3,
+          "pct": 100
+        }
+      }
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "plain",
+      "n": 20,
+      "correct": 14,
+      "correctPct": 70,
+      "exact": 7,
+      "exactPct": 35,
+      "noQuery": 0,
+      "execErrors": 1,
+      "meanLatencyMs": 269,
+      "byDifficulty": {
+        "easy": {
+          "n": 6,
+          "correct": 5,
+          "pct": 83.3
+        },
+        "medium": {
+          "n": 11,
+          "correct": 7,
+          "pct": 63.6
+        },
+        "hard": {
+          "n": 3,
+          "correct": 2,
+          "pct": 66.7
+        }
+      }
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "plain",
+      "n": 20,
+      "correct": 11,
+      "correctPct": 55,
+      "exact": 8,
+      "exactPct": 40,
+      "noQuery": 0,
+      "execErrors": 2,
+      "meanLatencyMs": 898,
+      "byDifficulty": {
+        "easy": {
+          "n": 6,
+          "correct": 2,
+          "pct": 33.3
+        },
+        "medium": {
+          "n": 11,
+          "correct": 8,
+          "pct": 72.7
+        },
+        "hard": {
+          "n": 3,
+          "correct": 1,
+          "pct": 33.3
+        }
+      }
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "production",
+      "n": 20,
+      "correct": 15,
+      "correctPct": 75,
+      "exact": 1,
+      "exactPct": 5,
+      "noQuery": 0,
+      "execErrors": 0,
+      "meanLatencyMs": 1398,
+      "byDifficulty": {
+        "easy": {
+          "n": 6,
+          "correct": 5,
+          "pct": 83.3
+        },
+        "medium": {
+          "n": 11,
+          "correct": 9,
+          "pct": 81.8
+        },
+        "hard": {
+          "n": 3,
+          "correct": 1,
+          "pct": 33.3
+        }
+      }
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "production",
+      "n": 20,
+      "correct": 12,
+      "correctPct": 60,
+      "exact": 1,
+      "exactPct": 5,
+      "noQuery": 0,
+      "execErrors": 2,
+      "meanLatencyMs": 407,
+      "byDifficulty": {
+        "easy": {
+          "n": 6,
+          "correct": 4,
+          "pct": 66.7
+        },
+        "medium": {
+          "n": 11,
+          "correct": 7,
+          "pct": 63.6
+        },
+        "hard": {
+          "n": 3,
+          "correct": 1,
+          "pct": 33.3
+        }
+      }
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "production",
+      "n": 20,
+      "correct": 11,
+      "correctPct": 55,
+      "exact": 0,
+      "exactPct": 0,
+      "noQuery": 0,
+      "execErrors": 2,
+      "meanLatencyMs": 1284,
+      "byDifficulty": {
+        "easy": {
+          "n": 6,
+          "correct": 4,
+          "pct": 66.7
+        },
+        "medium": {
+          "n": 11,
+          "correct": 6,
+          "pct": 54.5
+        },
+        "hard": {
+          "n": 3,
+          "correct": 1,
+          "pct": 33.3
+        }
+      }
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "structured",
+      "n": 20,
+      "correct": 20,
+      "correctPct": 100,
+      "exact": 14,
+      "exactPct": 70,
+      "noQuery": 0,
+      "execErrors": 0,
+      "meanLatencyMs": 1116,
+      "byDifficulty": {
+        "easy": {
+          "n": 6,
+          "correct": 6,
+          "pct": 100
+        },
+        "medium": {
+          "n": 11,
+          "correct": 11,
+          "pct": 100
+        },
+        "hard": {
+          "n": 3,
+          "correct": 3,
+          "pct": 100
+        }
+      }
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "structured",
+      "n": 20,
+      "correct": 19,
+      "correctPct": 95,
+      "exact": 12,
+      "exactPct": 60,
+      "noQuery": 0,
+      "execErrors": 0,
+      "meanLatencyMs": 720,
+      "byDifficulty": {
+        "easy": {
+          "n": 6,
+          "correct": 6,
+          "pct": 100
+        },
+        "medium": {
+          "n": 11,
+          "correct": 11,
+          "pct": 100
+        },
+        "hard": {
+          "n": 3,
+          "correct": 2,
+          "pct": 66.7
+        }
+      }
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "structured",
+      "n": 20,
+      "correct": 18,
+      "correctPct": 90,
+      "exact": 16,
+      "exactPct": 80,
+      "noQuery": 0,
+      "execErrors": 1,
+      "meanLatencyMs": 851,
+      "byDifficulty": {
+        "easy": {
+          "n": 6,
+          "correct": 6,
+          "pct": 100
+        },
+        "medium": {
+          "n": 11,
+          "correct": 11,
+          "pct": 100
+        },
+        "hard": {
+          "n": 3,
+          "correct": 1,
+          "pct": 33.3
+        }
+      }
+    }
+  ],
+  "failureCounts": {
+    "no_query": 0,
+    "exec_error": 9,
+    "hallucinated_schema": 0,
+    "wrong_direction": 1,
+    "wrong_endpoint": 8,
+    "wrong_property": 12,
+    "missed_aggregation": 0,
+    "empty_result": 1,
+    "partial": 10,
+    "wrong": 3
+  },
+  "failureByModel": [
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "production",
+      "no_query": 0,
+      "exec_error": 2,
+      "hallucinated_schema": 0,
+      "wrong_direction": 0,
+      "wrong_endpoint": 2,
+      "wrong_property": 1,
+      "missed_aggregation": 0,
+      "empty_result": 0,
+      "partial": 3,
+      "wrong": 0
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "production",
+      "no_query": 0,
+      "exec_error": 0,
+      "hallucinated_schema": 0,
+      "wrong_direction": 0,
+      "wrong_endpoint": 2,
+      "wrong_property": 0,
+      "missed_aggregation": 0,
+      "empty_result": 0,
+      "partial": 2,
+      "wrong": 1
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "plain",
+      "no_query": 0,
+      "exec_error": 1,
+      "hallucinated_schema": 0,
+      "wrong_direction": 0,
+      "wrong_endpoint": 2,
+      "wrong_property": 2,
+      "missed_aggregation": 0,
+      "empty_result": 0,
+      "partial": 1,
+      "wrong": 0
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "production",
+      "no_query": 0,
+      "exec_error": 2,
+      "hallucinated_schema": 0,
+      "wrong_direction": 1,
+      "wrong_endpoint": 0,
+      "wrong_property": 3,
+      "missed_aggregation": 0,
+      "empty_result": 0,
+      "partial": 2,
+      "wrong": 1
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "plain",
+      "no_query": 0,
+      "exec_error": 1,
+      "hallucinated_schema": 0,
+      "wrong_direction": 0,
+      "wrong_endpoint": 2,
+      "wrong_property": 0,
+      "missed_aggregation": 0,
+      "empty_result": 1,
+      "partial": 0,
+      "wrong": 0
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "plain",
+      "no_query": 0,
+      "exec_error": 2,
+      "hallucinated_schema": 0,
+      "wrong_direction": 0,
+      "wrong_endpoint": 0,
+      "wrong_property": 6,
+      "missed_aggregation": 0,
+      "empty_result": 0,
+      "partial": 0,
+      "wrong": 1
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "structured",
+      "no_query": 0,
+      "exec_error": 1,
+      "hallucinated_schema": 0,
+      "wrong_direction": 0,
+      "wrong_endpoint": 0,
+      "wrong_property": 0,
+      "missed_aggregation": 0,
+      "empty_result": 0,
+      "partial": 1,
+      "wrong": 0
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "structured",
+      "no_query": 0,
+      "exec_error": 0,
+      "hallucinated_schema": 0,
+      "wrong_direction": 0,
+      "wrong_endpoint": 0,
+      "wrong_property": 0,
+      "missed_aggregation": 0,
+      "empty_result": 0,
+      "partial": 0,
+      "wrong": 0
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "structured",
+      "no_query": 0,
+      "exec_error": 0,
+      "hallucinated_schema": 0,
+      "wrong_direction": 0,
+      "wrong_endpoint": 0,
+      "wrong_property": 0,
+      "missed_aggregation": 0,
+      "empty_result": 0,
+      "partial": 1,
+      "wrong": 0
+    }
+  ],
+  "perQuestion": [
+    {
+      "qid": "q01",
+      "difficulty": "easy",
+      "category": "single-hop",
+      "question": "Which works did Fatima Alam Ali write? Follow the WROTE relationship from the Author node.",
+      "results": {
+        "groq/qwen3.8-27b|production": true,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": true,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": true,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q02",
+      "difficulty": "easy",
+      "category": "single-hop",
+      "question": "Who is the author of the work titled 'Aiwan-e-Ghazal'?",
+      "results": {
+        "groq/qwen3.8-27b|production": true,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": true,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": true,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q03",
+      "difficulty": "easy",
+      "category": "single-hop",
+      "question": "List the names of every genre in the database.",
+      "results": {
+        "groq/qwen3.8-27b|production": true,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": false,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": false,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q04",
+      "difficulty": "easy",
+      "category": "single-hop",
+      "question": "Which works were published in the magazine 'Andhra Jyoti'?",
+      "results": {
+        "groq/qwen3.8-27b|production": true,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": true,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": false,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q05",
+      "difficulty": "easy",
+      "category": "single-hop",
+      "question": "Which authors write in Urdu? Use the USES_LANGUAGE relationship.",
+      "results": {
+        "groq/qwen3.8-27b|production": false,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": false,
+        "groq/gpt-oss-120b|plain": false,
+        "groq/gpt-oss-20b|plain": false,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q06",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "What other works were written by the author of 'Aiwan-e-Ghazal'? Exclude 'Aiwan-e-Ghazal' itself.",
+      "results": {
+        "groq/qwen3.8-27b|production": true,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": false,
+        "groq/gpt-oss-20b|production": true,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": true,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q07",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which authors have written at least one work in the 'Short Story' genre? Use the HAS_GENRE relationship.",
+      "results": {
+        "groq/qwen3.8-27b|production": false,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": false,
+        "groq/gpt-oss-20b|production": false,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": false,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q08",
+      "difficulty": "medium",
+      "category": "filter",
+      "question": "Which works are tagged with the keyword 'Hyderabad'? Keywords are a string array property on Work; match case-insensitively.",
+      "results": {
+        "groq/qwen3.8-27b|production": true,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": true,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": true,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q09",
+      "difficulty": "medium",
+      "category": "filter",
+      "question": "Which works have more than 50 keywords?",
+      "results": {
+        "groq/qwen3.8-27b|production": true,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": true,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": true,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q10",
+      "difficulty": "medium",
+      "category": "filter",
+      "question": "Which works have a year that is exactly four digits and earlier than 1950? Ignore works whose year is missing, empty, or not a plain four-digit number.",
+      "results": {
+        "groq/qwen3.8-27b|production": true,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": true,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": true,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q11",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which magazines have published work by an author who writes in Telugu?",
+      "results": {
+        "groq/qwen3.8-27b|production": false,
+        "groq/gpt-oss-120b|production": false,
+        "groq/qwen3.8-27b|plain": false,
+        "groq/gpt-oss-20b|production": false,
+        "groq/gpt-oss-120b|plain": false,
+        "groq/gpt-oss-20b|plain": false,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q12",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which works appeared in the same magazine as 'Mohini'? Exclude 'Mohini' itself.",
+      "results": {
+        "groq/qwen3.8-27b|production": true,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": false,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": true,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q13",
+      "difficulty": "medium",
+      "category": "filter",
+      "question": "Which works share at least one keyword with 'Aiwan-e-Ghazal'? Exclude 'Aiwan-e-Ghazal' itself. Compare keywords case-insensitively.",
+      "results": {
+        "groq/qwen3.8-27b|production": false,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": true,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": false,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q14",
+      "difficulty": "medium",
+      "category": "aggregation",
+      "question": "How many works has each author written? Return the five authors with the most works, highest first, with the count.",
+      "results": {
+        "groq/qwen3.8-27b|production": true,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": true,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": true,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q15",
+      "difficulty": "medium",
+      "category": "aggregation",
+      "question": "How many works are linked to each genre? Return the genre name and the count.",
+      "results": {
+        "groq/qwen3.8-27b|production": false,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": false,
+        "groq/gpt-oss-20b|production": false,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": true,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q16",
+      "difficulty": "easy",
+      "category": "aggregation",
+      "question": "How many authors are associated with each language?",
+      "results": {
+        "groq/qwen3.8-27b|production": false,
+        "groq/gpt-oss-120b|production": false,
+        "groq/qwen3.8-27b|plain": false,
+        "groq/gpt-oss-20b|production": true,
+        "groq/gpt-oss-120b|plain": false,
+        "groq/gpt-oss-20b|plain": false,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q17",
+      "difficulty": "medium",
+      "category": "aggregation",
+      "question": "Among works that have at least one keyword, what is the average number of keywords per work? Round to two decimal places.",
+      "results": {
+        "groq/qwen3.8-27b|production": true,
+        "groq/gpt-oss-120b|production": false,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": false,
+        "groq/gpt-oss-120b|plain": false,
+        "groq/gpt-oss-20b|plain": true,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q18",
+      "difficulty": "hard",
+      "category": "aggregation",
+      "question": "Which authors have written works in more than one distinct genre? Return the author name and the number of distinct genres.",
+      "results": {
+        "groq/qwen3.8-27b|production": true,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": true,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": true,
+        "groq/gpt-oss-20b|structured": true,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q19",
+      "difficulty": "hard",
+      "category": "multi-hop",
+      "question": "Find pairs of distinct works that share three or more keywords. Compare case-insensitively and return each pair only once, with the number of shared keywords.",
+      "results": {
+        "groq/qwen3.8-27b|production": false,
+        "groq/gpt-oss-120b|production": false,
+        "groq/qwen3.8-27b|plain": true,
+        "groq/gpt-oss-20b|production": false,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": false,
+        "groq/gpt-oss-20b|structured": false,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": true
+      }
+    },
+    {
+      "qid": "q20",
+      "difficulty": "hard",
+      "category": "filter",
+      "question": "Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?",
+      "results": {
+        "groq/qwen3.8-27b|production": false,
+        "groq/gpt-oss-120b|production": false,
+        "groq/qwen3.8-27b|plain": false,
+        "groq/gpt-oss-20b|production": false,
+        "groq/gpt-oss-120b|plain": true,
+        "groq/gpt-oss-20b|plain": false,
+        "groq/gpt-oss-20b|structured": false,
+        "groq/gpt-oss-120b|structured": true,
+        "groq/qwen3.8-27b|structured": false
+      }
+    }
+  ],
+  "failures": [
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "production",
+      "qid": "q05",
+      "difficulty": "easy",
+      "category": "single-hop",
+      "question": "Which authors write in Urdu? Use the USES_LANGUAGE relationship.",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language {name: \"Urdu\"}) RETURN a.name AS name",
+      "generated": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:USES_LANGUAGE]->(l:Language)\nWHERE toLower(l.name) = 'urdu'\nRETURN a, w, l\nLIMIT 50",
+      "goldRows": 3,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_endpoint",
+      "detail": "(Work)-[:USES_LANGUAGE]->(Language) does not exist"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "production",
+      "qid": "q07",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which authors have written at least one work in the 'Short Story' genre? Use the HAS_GENRE relationship.",
+      "gold": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(:Genre {name: \"Short Story\"}) RETURN DISTINCT a.name AS name",
+      "generated": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(g:Genre)\nWHERE toLower(g.genre) = 'short story'\nRETURN a, w, g\nLIMIT 50",
+      "goldRows": 12,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_property",
+      "detail": "Genre.genre is not a property of that node type"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "production",
+      "qid": "q11",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which magazines have published work by an author who writes in Telugu?",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(:Language {name: \"Telugu\"}) MATCH (a)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(m:Magazine) RETURN DISTINCT m.name AS name",
+      "generated": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:USES_LANGUAGE]->(l:Language {name: \"Telugu\"})\nMATCH (w)-[:PUBLISHED_IN]->(m:Magazine)\nRETURN a, w, l, m\nLIMIT 50",
+      "goldRows": 12,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_endpoint",
+      "detail": "(Work)-[:USES_LANGUAGE]->(Language) does not exist"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "production",
+      "qid": "q13",
+      "difficulty": "medium",
+      "category": "filter",
+      "question": "Which works share at least one keyword with 'Aiwan-e-Ghazal'? Exclude 'Aiwan-e-Ghazal' itself. Compare keywords case-insensitively.",
+      "gold": "MATCH (t:Work {title: \"Aiwan-e-Ghazal\"}) WITH [k IN t.keywords | toLower(trim(k))] AS target MATCH (w:Work) WHERE w.title <> \"Aiwan-e-Ghazal\" AND any(k IN w.keywords WHERE toLower(trim(k)) IN target) RETURN DISTINCT w.title AS title",
+      "generated": "MATCH (w1:Work {title: 'Aiwan-e-Ghazal'})\nWITH w1\nMATCH (w1)-[:HAS_GENRE|USES_LANGUAGE|PUBLISHED_IN|WROTE]-(other)\nWITH w1, collect(DISTINCT other) AS connectedNodes\nMATCH (w2:Work)\nWHERE w2 <> w1\nAND any(k IN w1.keywords WHERE toLower(k) IN [x IN w2.keywords WHERE toLower(x)])\nMATCH (w2)-[r]-(n)\nRETURN w1, w2, r, n\nLIMIT 50",
+      "goldRows": 32,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "exec_error",
+      "detail": "Type mismatch: expected Boolean but was String (line 7, column 70 (offset: 266))"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "production",
+      "qid": "q15",
+      "difficulty": "medium",
+      "category": "aggregation",
+      "question": "How many works are linked to each genre? Return the genre name and the count.",
+      "gold": "MATCH (w:Work)-[:HAS_GENRE]->(g:Genre) RETURN g.name AS name, count(w) AS works",
+      "generated": "MATCH (w:Work)-[:HAS_GENRE]->(g:Genre)\nWITH g, count(w) AS workCount\nMATCH (w2:Work)-[:HAS_GENRE]->(g)\nRETURN g.name AS genre, workCount, w2\nLIMIT 50",
+      "goldRows": 9,
+      "genRows": 50,
+      "recall": 0.555556,
+      "kind": "partial",
+      "detail": "found 56% of the right answers"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "production",
+      "qid": "q16",
+      "difficulty": "easy",
+      "category": "aggregation",
+      "question": "How many authors are associated with each language?",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language) RETURN l.name AS name, count(a) AS authors",
+      "generated": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:USES_LANGUAGE]->(l:Language)\nWITH l, count(DISTINCT a) AS authorCount\nMATCH (l)-[:USES_LANGUAGE|:USES_LANGUAGE*]-(w2:Work)\nRETURN l, authorCount, w2\nLIMIT 50",
+      "goldRows": 2,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "exec_error",
+      "detail": "The semantics of using colon in the separation of alternative relationship types in conjunction with"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "production",
+      "qid": "q19",
+      "difficulty": "hard",
+      "category": "multi-hop",
+      "question": "Find pairs of distinct works that share three or more keywords. Compare case-insensitively and return each pair only once, with the number of shared keywords.",
+      "gold": "MATCH (a:Work), (b:Work) WHERE a.title < b.title AND size(a.keywords) > 0 AND size(b.keywords) > 0 WITH a, b, [k IN a.keywords | toLower(trim(k))] AS ka, [k IN b.keywords | toLower(trim(k))] AS kb WITH a, b, size([k IN ka WHERE k IN kb]) AS shared WHERE shared >= 3 RETURN a.title AS workA, b.title AS workB, shared ORDER BY shared DESC",
+      "generated": "MATCH (w1:Work)-[:HAS_GENRE]->(g1:Genre),\n      (w2:Work)-[:HAS_GENRE]->(g2:Genre)\nWHERE w1.id < w2.id\nWITH w1, w2,\n     [k IN w1.keywords WHERE any(k2 IN w2.keywords WHERE toLower(k) = toLower(k2))] AS sharedKeywords\nWHERE size(sharedKeywords) >= 3\nRETURN w1, w2, size(sharedKeywords) AS sharedKeywordCount\nLIMIT 50",
+      "goldRows": 7943,
+      "genRows": 50,
+      "recall": 0.173611,
+      "kind": "partial",
+      "detail": "found 17% of the right answers"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "production",
+      "qid": "q20",
+      "difficulty": "hard",
+      "category": "filter",
+      "question": "Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?",
+      "gold": "MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> \"\" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author",
+      "generated": "MATCH (w:Work)\nWHERE w.author IS NOT NULL\n  AND NOT EXISTS {\n    MATCH (w)-[:WROTE*]-(a:Author)\n  }\nRETURN w\nLIMIT 50",
+      "goldRows": 16,
+      "genRows": 16,
+      "recall": 0.592593,
+      "kind": "partial",
+      "detail": "found 59% of the right answers"
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "production",
+      "qid": "q11",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which magazines have published work by an author who writes in Telugu?",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(:Language {name: \"Telugu\"}) MATCH (a)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(m:Magazine) RETURN DISTINCT m.name AS name",
+      "generated": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:USES_LANGUAGE]->(l:Language)\nWHERE toLower(l.name) = \"telugu\"\nMATCH (w)-[:PUBLISHED_IN]->(m:Magazine)\nRETURN m, w, a, l\nLIMIT 50",
+      "goldRows": 12,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_endpoint",
+      "detail": "(Work)-[:USES_LANGUAGE]->(Language) does not exist"
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "production",
+      "qid": "q16",
+      "difficulty": "easy",
+      "category": "aggregation",
+      "question": "How many authors are associated with each language?",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language) RETURN l.name AS name, count(a) AS authors",
+      "generated": "MATCH (l:Language)\nOPTIONAL MATCH (a:Author)-[:WROTE]->(:Work)-[:USES_LANGUAGE]->(l)\nWITH l, count(DISTINCT a) AS authorCount\nMATCH (a:Author)-[:WROTE]->(w:Work)-[:USES_LANGUAGE]->(l)\nRETURN l, a, w, authorCount\nLIMIT 50",
+      "goldRows": 2,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_endpoint",
+      "detail": "(Work)-[:USES_LANGUAGE]->(Language) does not exist, (Work)-[:USES_LANGUAGE]->(Language) does not exist"
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "production",
+      "qid": "q17",
+      "difficulty": "medium",
+      "category": "aggregation",
+      "question": "Among works that have at least one keyword, what is the average number of keywords per work? Round to two decimal places.",
+      "gold": "MATCH (w:Work) WHERE size(w.keywords) > 0 RETURN round(avg(size(w.keywords)), 2) AS avgKeywords",
+      "generated": "MATCH (w:Work) WHERE size(w.keywords) > 0\nWITH avg(size(w.keywords)) AS avgKw\nMATCH (w:Work) WHERE size(w.keywords) > 0\nRETURN w, round(avgKw * 100) / 100 AS averageKeywords\nLIMIT 50",
+      "goldRows": 1,
+      "genRows": 50,
+      "recall": 0,
+      "kind": "wrong",
+      "detail": ""
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "production",
+      "qid": "q19",
+      "difficulty": "hard",
+      "category": "multi-hop",
+      "question": "Find pairs of distinct works that share three or more keywords. Compare case-insensitively and return each pair only once, with the number of shared keywords.",
+      "gold": "MATCH (a:Work), (b:Work) WHERE a.title < b.title AND size(a.keywords) > 0 AND size(b.keywords) > 0 WITH a, b, [k IN a.keywords | toLower(trim(k))] AS ka, [k IN b.keywords | toLower(trim(k))] AS kb WITH a, b, size([k IN ka WHERE k IN kb]) AS shared WHERE shared >= 3 RETURN a.title AS workA, b.title AS workB, shared ORDER BY shared DESC",
+      "generated": "MATCH (w1:Work), (w2:Work)\nWHERE id(w1) < id(w2)\nWITH w1, w2,\n     [k IN coalesce(w1.keywords, []) WHERE any(m IN coalesce(w2.keywords, []) WHERE toLower(m) = toLower(k))] AS shared\nWHERE size(shared) >= 3\nRETURN w1, w2, size(shared) AS sharedKeywordCount\nLIMIT 50",
+      "goldRows": 7943,
+      "genRows": 50,
+      "recall": 0.166667,
+      "kind": "partial",
+      "detail": "found 17% of the right answers"
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "production",
+      "qid": "q20",
+      "difficulty": "hard",
+      "category": "filter",
+      "question": "Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?",
+      "gold": "MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> \"\" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author",
+      "generated": "MATCH (w:Work)\nWHERE w.author IS NOT NULL AND NOT EXISTS { MATCH (:Author)-[:WROTE]->(w) }\nRETURN w\nLIMIT 50",
+      "goldRows": 16,
+      "genRows": 16,
+      "recall": 0.592593,
+      "kind": "partial",
+      "detail": "found 59% of the right answers"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "plain",
+      "qid": "q06",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "What other works were written by the author of 'Aiwan-e-Ghazal'? Exclude 'Aiwan-e-Ghazal' itself.",
+      "gold": "MATCH (:Work {title: \"Aiwan-e-Ghazal\"})<-[:WROTE]-(a:Author)-[:WROTE]->(w:Work) WHERE w.title <> \"Aiwan-e-Ghazal\" RETURN w.title AS title",
+      "generated": "MATCH (w:Work {title: 'Aiwan-e-Ghazal'})-[:WROTE]<(a:Auth",
+      "goldRows": 2,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "exec_error",
+      "detail": "Invalid input '<': expected '-' (line 1, column 50 (offset: 49))"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "plain",
+      "qid": "q07",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which authors have written at least one work in the 'Short Story' genre? Use the HAS_GENRE relationship.",
+      "gold": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(:Genre {name: \"Short Story\"}) RETURN DISTINCT a.name AS name",
+      "generated": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(g:Genre)\nWHERE toLower(g.genre) = 'short story'\nRETURN DISTINCT a",
+      "goldRows": 12,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_property",
+      "detail": "Genre.genre is not a property of that node type"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "plain",
+      "qid": "q11",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which magazines have published work by an author who writes in Telugu?",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(:Language {name: \"Telugu\"}) MATCH (a)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(m:Magazine) RETURN DISTINCT m.name AS name",
+      "generated": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:USES_LANGUAGE]->(l:Language {language: \"Telugu\"})\nMATCH (w)-[:PUBLISHED_IN]->(m:Magazine)\nRETURN DISTINCT m",
+      "goldRows": 12,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_endpoint",
+      "detail": "(Work)-[:USES_LANGUAGE]->(Language) does not exist"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "plain",
+      "qid": "q15",
+      "difficulty": "medium",
+      "category": "aggregation",
+      "question": "How many works are linked to each genre? Return the genre name and the count.",
+      "gold": "MATCH (w:Work)-[:HAS_GENRE]->(g:Genre) RETURN g.name AS name, count(w) AS works",
+      "generated": "MATCH (w:Work)-[:HAS_GENRE]->(g:Genre)\nRETURN g.genre AS genre, count(w) AS workCount",
+      "goldRows": 9,
+      "genRows": 1,
+      "recall": 0,
+      "kind": "wrong_property",
+      "detail": "Genre.genre is not a property of that node type"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "plain",
+      "qid": "q16",
+      "difficulty": "easy",
+      "category": "aggregation",
+      "question": "How many authors are associated with each language?",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language) RETURN l.name AS name, count(a) AS authors",
+      "generated": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:USES_LANGUAGE]->(l:Language)\nRETURN l.name AS language, count(DISTINCT a) AS author_count",
+      "goldRows": 2,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_endpoint",
+      "detail": "(Work)-[:USES_LANGUAGE]->(Language) does not exist"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "plain",
+      "qid": "q20",
+      "difficulty": "hard",
+      "category": "filter",
+      "question": "Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?",
+      "gold": "MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> \"\" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author",
+      "generated": "MATCH (w:Work)\nWHERE w.author IS NOT NULL\n  AND NOT EXISTS {\n    MATCH (a:Author)-[:WROTE]->(w)\n  }\nRETURN w",
+      "goldRows": 16,
+      "genRows": 16,
+      "recall": 0.592593,
+      "kind": "partial",
+      "detail": "found 59% of the right answers"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "production",
+      "qid": "q03",
+      "difficulty": "easy",
+      "category": "single-hop",
+      "question": "List the names of every genre in the database.",
+      "gold": "MATCH (g:Genre) RETURN g.name AS name",
+      "generated": "MATCH (g:Genre)\nOPTIONAL MATCH (w:Work)-[r:HAS_GENRE]->(g)\nRETURN g, r, w\nLIMIT 50",
+      "goldRows": 10,
+      "genRows": 50,
+      "recall": 0.5,
+      "kind": "partial",
+      "detail": "found 50% of the right answers"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "production",
+      "qid": "q05",
+      "difficulty": "easy",
+      "category": "single-hop",
+      "question": "Which authors write in Urdu? Use the USES_LANGUAGE relationship.",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language {name: \"Urdu\"}) RETURN a.name AS name",
+      "generated": "MATCH (a:Author)-[r:USES_LANGUAGE]->(l:Language)\nWHERE toLower(l.language) = \"urdu\"\nRETURN a, r, l\nLIMIT 50",
+      "goldRows": 3,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_property",
+      "detail": "Language.language is not a property of that node type"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "production",
+      "qid": "q07",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which authors have written at least one work in the 'Short Story' genre? Use the HAS_GENRE relationship.",
+      "gold": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(:Genre {name: \"Short Story\"}) RETURN DISTINCT a.name AS name",
+      "generated": "MATCH (a:Author)-[r1:WROTE]->(w:Work)-[r2:HAS_GENRE]->(g:Genre)\nWHERE g.genre = 'Short Story'\nRETURN DISTINCT a, w, g, r1, r2\nLIMIT 50",
+      "goldRows": 12,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_property",
+      "detail": "Genre.genre is not a property of that node type"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "production",
+      "qid": "q11",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which magazines have published work by an author who writes in Telugu?",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(:Language {name: \"Telugu\"}) MATCH (a)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(m:Magazine) RETURN DISTINCT m.name AS name",
+      "generated": "MATCH (a:Author)-[r1:USES_LANGUAGE]->(l:Language),\n      (a)-[r2:WROTE]->(w:Work),\n      (w)-[r3:PUBLISHED_IN]->(m:Magazine)\nWHERE toLower(l.language) = 'telugu'\nRETURN m, w, a, l, r1, r2, r3\nLIMIT 50",
+      "goldRows": 12,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_property",
+      "detail": "Language.language is not a property of that node type"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "production",
+      "qid": "q12",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which works appeared in the same magazine as 'Mohini'? Exclude 'Mohini' itself.",
+      "gold": "MATCH (:Work {title: \"Mohini\"})-[:PUBLISHED_IN]->(m:Magazine)<-[:PUBLISHED_IN]-(w:Work) WHERE w.title <> \"Mohini\" RETURN w.title AS title",
+      "generated": "MATCH (w:Work {title: 'Mohini'})-[:PUBLISHED_IN]->(m:Magazine)<-[:PUBLISHED_IN]-(other:Work)\nWHERE other.title <> 'Mohini'\nRETURN other, m, (other)-[:PUBLISHED_IN]->(m) AS rel\nLIMIT 50",
+      "goldRows": 0,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "exec_error",
+      "detail": "A pattern expression should only be used in order to test the existence of a pattern. It should therefore only be used in contexts that evaluate to a boolean, e"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "production",
+      "qid": "q15",
+      "difficulty": "medium",
+      "category": "aggregation",
+      "question": "How many works are linked to each genre? Return the genre name and the count.",
+      "gold": "MATCH (w:Work)-[:HAS_GENRE]->(g:Genre) RETURN g.name AS name, count(w) AS works",
+      "generated": "MATCH (g:Genre)<-[:HAS_GENRE]-(w:Work)\nWITH g, count(w) AS workCount\nMATCH (g)-[r:HAS_GENRE]->(w)\nRETURN g, r, w, workCount\nLIMIT 50",
+      "goldRows": 9,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_direction",
+      "detail": "(Genre)-[:HAS_GENRE]->(Work)"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "production",
+      "qid": "q17",
+      "difficulty": "medium",
+      "category": "aggregation",
+      "question": "Among works that have at least one keyword, what is the average number of keywords per work? Round to two decimal places.",
+      "gold": "MATCH (w:Work) WHERE size(w.keywords) > 0 RETURN round(avg(size(w.keywords)), 2) AS avgKeywords",
+      "generated": "MATCH (w:Work)\nWHERE size(w.keywords) > 0\nWITH w, size(w.keywords) AS kwCount\nWITH round(avg(kwCount) * 100) / 100 AS avgKw\nMATCH (w2:Work)\nWHERE size(w2.keywords) > 0\nRETURN w2, avgKw\nLIMIT 50",
+      "goldRows": 1,
+      "genRows": 50,
+      "recall": 0,
+      "kind": "wrong",
+      "detail": ""
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "production",
+      "qid": "q19",
+      "difficulty": "hard",
+      "category": "multi-hop",
+      "question": "Find pairs of distinct works that share three or more keywords. Compare case-insensitively and return each pair only once, with the number of shared keywords.",
+      "gold": "MATCH (a:Work), (b:Work) WHERE a.title < b.title AND size(a.keywords) > 0 AND size(b.keywords) > 0 WITH a, b, [k IN a.keywords | toLower(trim(k))] AS ka, [k IN b.keywords | toLower(trim(k))] AS kb WITH a, b, size([k IN ka WHERE k IN kb]) AS shared WHERE shared >= 3 RETURN a.title AS workA, b.title AS workB, shared ORDER BY shared DESC",
+      "generated": "MATCH (w1:Work), (w2:Work)\nWHERE w1 <> w2 AND w1.id < w2.id\nWITH w1, w2,\n     [k IN w1.keywords WHERE any(k2 IN w2.keywords WHERE toLower(k) = toLower(k2))] AS shared\nWHERE size(shared) >= 3\nRETURN w1, w2, size(shared) AS sharedCount\nLIMIT 50",
+      "goldRows": 7943,
+      "genRows": 50,
+      "recall": 0.166667,
+      "kind": "partial",
+      "detail": "found 17% of the right answers"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "production",
+      "qid": "q20",
+      "difficulty": "hard",
+      "category": "filter",
+      "question": "Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?",
+      "gold": "MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> \"\" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author",
+      "generated": "MATCH (w:Work)\nWHERE exists(w.author)\n  AND NOT (w)-[:WROTE]->(:Author)\nRETURN w\nLIMIT 50",
+      "goldRows": 16,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "exec_error",
+      "detail": "The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 7 (off"
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "plain",
+      "qid": "q05",
+      "difficulty": "easy",
+      "category": "single-hop",
+      "question": "Which authors write in Urdu? Use the USES_LANGUAGE relationship.",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language {name: \"Urdu\"}) RETURN a.name AS name",
+      "generated": "MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language {language: \"Urdu\"})\nRETURN DISTINCT a.name AS authorName",
+      "goldRows": 3,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "empty_result",
+      "detail": "gold has 3 rows"
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "plain",
+      "qid": "q11",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which magazines have published work by an author who writes in Telugu?",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(:Language {name: \"Telugu\"}) MATCH (a)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(m:Magazine) RETURN DISTINCT m.name AS name",
+      "generated": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:USES_LANGUAGE]->(l:Language {name: \"Telugu\"}), (w)-[:PUBLISHED_IN]->(m:Magazine)\nRETURN DISTINCT m.name",
+      "goldRows": 12,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_endpoint",
+      "detail": "(Work)-[:USES_LANGUAGE]->(Language) does not exist"
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "plain",
+      "qid": "q16",
+      "difficulty": "easy",
+      "category": "aggregation",
+      "question": "How many authors are associated with each language?",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language) RETURN l.name AS name, count(a) AS authors",
+      "generated": "MATCH (a:Author)-[:WROTE]->(:Work)-[:USES_LANGUAGE]->(l:Language)\nRETURN l.name AS language, count(DISTINCT a) AS authorCount\nORDER BY language",
+      "goldRows": 2,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_endpoint",
+      "detail": "(Work)-[:USES_LANGUAGE]->(Language) does not exist"
+    },
+    {
+      "model": "groq/gpt-oss-120b",
+      "prompt": "plain",
+      "qid": "q17",
+      "difficulty": "medium",
+      "category": "aggregation",
+      "question": "Among works that have at least one keyword, what is the average number of keywords per work? Round to two decimal places.",
+      "gold": "MATCH (w:Work) WHERE size(w.keywords) > 0 RETURN round(avg(size(w.keywords)), 2) AS avgKeywords",
+      "generated": "MATCH (w:Work)\nWHERE exists(w.keywords) AND size(w.keywords) > 0\nRETURN round(avg(size(w.keywords)) * 100) / 100 AS averageKeywordsPerWork",
+      "goldRows": 1,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "exec_error",
+      "detail": "The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 7 (off"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "plain",
+      "qid": "q03",
+      "difficulty": "easy",
+      "category": "single-hop",
+      "question": "List the names of every genre in the database.",
+      "gold": "MATCH (g:Genre) RETURN g.name AS name",
+      "generated": "MATCH (g:Genre) RETURN DISTINCT g.genre",
+      "goldRows": 10,
+      "genRows": 1,
+      "recall": 0,
+      "kind": "wrong_property",
+      "detail": "Genre.genre is not a property of that node type"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "plain",
+      "qid": "q04",
+      "difficulty": "easy",
+      "category": "single-hop",
+      "question": "Which works were published in the magazine 'Andhra Jyoti'?",
+      "gold": "MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine {name: \"Andhra Jyoti\"}) RETURN w.title AS title",
+      "generated": "MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine)\nWHERE m.magazine = 'Andhra Jyoti'\nRETURN w.title",
+      "goldRows": 8,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_property",
+      "detail": "Magazine.magazine is not a property of that node type"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "plain",
+      "qid": "q05",
+      "difficulty": "easy",
+      "category": "single-hop",
+      "question": "Which authors write in Urdu? Use the USES_LANGUAGE relationship.",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language {name: \"Urdu\"}) RETURN a.name AS name",
+      "generated": "MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language)\nWHERE toLower(l.language) = 'urdu'\nRETURN a.name",
+      "goldRows": 3,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_property",
+      "detail": "Language.language is not a property of that node type"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "plain",
+      "qid": "q07",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which authors have written at least one work in the 'Short Story' genre? Use the HAS_GENRE relationship.",
+      "gold": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(:Genre {name: \"Short Story\"}) RETURN DISTINCT a.name AS name",
+      "generated": "MATCH (a:Author)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(g:Genre)\nWHERE g.genre = 'Short Story'\nRETURN DISTINCT a.name",
+      "goldRows": 12,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_property",
+      "detail": "Genre.genre is not a property of that node type"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "plain",
+      "qid": "q11",
+      "difficulty": "medium",
+      "category": "multi-hop",
+      "question": "Which magazines have published work by an author who writes in Telugu?",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(:Language {name: \"Telugu\"}) MATCH (a)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(m:Magazine) RETURN DISTINCT m.name AS name",
+      "generated": "MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language), (a)-[:WROTE]->(w:Work)-[:PUBLISHED_IN]->(m:Magazine)\nWHERE toLower(l.language) = 'telugu'\nRETURN DISTINCT m",
+      "goldRows": 12,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "wrong_property",
+      "detail": "Language.language is not a property of that node type"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "plain",
+      "qid": "q13",
+      "difficulty": "medium",
+      "category": "filter",
+      "question": "Which works share at least one keyword with 'Aiwan-e-Ghazal'? Exclude 'Aiwan-e-Ghazal' itself. Compare keywords case-insensitively.",
+      "gold": "MATCH (t:Work {title: \"Aiwan-e-Ghazal\"}) WITH [k IN t.keywords | toLower(trim(k))] AS target MATCH (w:Work) WHERE w.title <> \"Aiwan-e-Ghazal\" AND any(k IN w.keywords WHERE toLower(trim(k)) IN target) RETURN DISTINCT w.title AS title",
+      "generated": "MATCH (w:Work {title: 'Aiwan-e-Ghazal'})\nWITH w.keywords AS kw\nMATCH (other:Work)\nWHERE other <> w AND any(k IN other.keywords WHERE any(k2 IN kw WHERE toLower(k) = toLower(k2)))\nRETURN DISTINCT other.title",
+      "goldRows": 32,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "exec_error",
+      "detail": "Variable `w` not defined (line 4, column 16 (offset: 97))"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "plain",
+      "qid": "q16",
+      "difficulty": "easy",
+      "category": "aggregation",
+      "question": "How many authors are associated with each language?",
+      "gold": "MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language) RETURN l.name AS name, count(a) AS authors",
+      "generated": "MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language)\nRETURN l.language AS language, count(DISTINCT a) AS authorCount",
+      "goldRows": 2,
+      "genRows": 1,
+      "recall": 0,
+      "kind": "wrong_property",
+      "detail": "Language.language is not a property of that node type"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "plain",
+      "qid": "q19",
+      "difficulty": "hard",
+      "category": "multi-hop",
+      "question": "Find pairs of distinct works that share three or more keywords. Compare case-insensitively and return each pair only once, with the number of shared keywords.",
+      "gold": "MATCH (a:Work), (b:Work) WHERE a.title < b.title AND size(a.keywords) > 0 AND size(b.keywords) > 0 WITH a, b, [k IN a.keywords | toLower(trim(k))] AS ka, [k IN b.keywords | toLower(trim(k))] AS kb WITH a, b, size([k IN ka WHERE k IN kb]) AS shared WHERE shared >= 3 RETURN a.title AS workA, b.title AS workB, shared ORDER BY shared DESC",
+      "generated": "MATCH (w1:Work), (w2:Work)\nWHERE w1.id < w2.id\nUNWIND w1.keywords AS kw1\nUNWIND w2.keywords AS kw2\nWITH w1, w2, toLower(kw1) AS kw1l, toLower(kw2) AS kw2l\nWHERE kw1l = kw2l\nWITH w1, w2, collect(DISTINCT kw1l) AS shared\nWITH w1, w2, size(shared) AS sharedCount\nWHERE sharedCount >= 3\nRETURN w1.id AS work1, w2.id AS work2, sharedCount",
+      "goldRows": 7943,
+      "genRows": 7669,
+      "recall": 0,
+      "kind": "wrong",
+      "detail": ""
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "plain",
+      "qid": "q20",
+      "difficulty": "hard",
+      "category": "filter",
+      "question": "Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?",
+      "gold": "MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> \"\" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author",
+      "generated": "MATCH (w:Work)\nWHERE exists(w.author) AND NOT EXISTS( (w)-[:WROTE]->(:Author) )\nRETURN w",
+      "goldRows": 16,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "exec_error",
+      "detail": "The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 7 (off"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "structured",
+      "qid": "q19",
+      "difficulty": "hard",
+      "category": "multi-hop",
+      "question": "Find pairs of distinct works that share three or more keywords. Compare case-insensitively and return each pair only once, with the number of shared keywords.",
+      "gold": "MATCH (a:Work), (b:Work) WHERE a.title < b.title AND size(a.keywords) > 0 AND size(b.keywords) > 0 WITH a, b, [k IN a.keywords | toLower(trim(k))] AS ka, [k IN b.keywords | toLower(trim(k))] AS kb WITH a, b, size([k IN ka WHERE k IN kb]) AS shared WHERE shared >= 3 RETURN a.title AS workA, b.title AS workB, shared ORDER BY shared DESC",
+      "generated": "MATCH (w1:Work), (w2:Work)\nWHERE w1.id < w2.id\nWITH w1, w2,\n     size([k IN w1.keywords WHERE any(k2 IN w2.keywords WHERE toLower(k) = toLower(k2))]) AS shared\nWHERE shared >= 3\nRETURN w1.title AS work1, w2.title AS work2, shared AS sharedKeywords",
+      "goldRows": 7943,
+      "genRows": 7669,
+      "recall": 0.965278,
+      "kind": "partial",
+      "detail": "found 97% of the right answers"
+    },
+    {
+      "model": "groq/gpt-oss-20b",
+      "prompt": "structured",
+      "qid": "q20",
+      "difficulty": "hard",
+      "category": "filter",
+      "question": "Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?",
+      "gold": "MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> \"\" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author",
+      "generated": "MATCH (w:Work)\nWHERE w.author IS NOT NULL AND w.author <> ''\n  AND NOT EXISTS( (a:Author)-[:WROTE]->(w) )\nRETURN w",
+      "goldRows": 16,
+      "genRows": 0,
+      "recall": 0,
+      "kind": "exec_error",
+      "detail": "PatternExpressions are not allowed to introduce new variables: 'a'. (line 3, column 20 (offset: 80))"
+    },
+    {
+      "model": "groq/qwen3.8-27b",
+      "prompt": "structured",
+      "qid": "q20",
+      "difficulty": "hard",
+      "category": "filter",
+      "question": "Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?",
+      "gold": "MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> \"\" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author",
+      "generated": "MATCH (w:Work)\nWHERE w.author IS NOT NULL\n  AND NOT EXISTS {\n    MATCH (a:Author)-[:WROTE]->(w)\n  }\nRETURN w",
+      "goldRows": 16,
+      "genRows": 16,
+      "recall": 0.592593,
+      "kind": "partial",
+      "detail": "found 59% of the right answers"
+    }
+  ]
+}

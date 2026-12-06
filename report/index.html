@@ -1,0 +1,194 @@
+<title>Text-to-Cypher Results</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --ink: #1b1f27; --ink-soft: #5a6270; --rule: #dde1e7;
+  --accent: #2f5bd3; --accent-soft: #e3eafb; --ok: #1f7a4d; --ok-bg: #e2f3ea; --no: #b3261e; --no-bg: #fbe5e3; --code: #f0f2f5;
+  --f-head: "Space Grotesk", "Inter", system-ui, sans-serif; --f-body: "Inter", system-ui, -apple-system, sans-serif; --f-code: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151b; --surface: #1a1e26; --ink: #e8ebf0; --ink-soft: #9aa3b2; --rule: #2b313c;
+  --accent: #7c9cf2; --accent-soft: #232c45; --ok: #6fcf9b; --ok-bg: #173226; --no: #f08a82; --no-bg: #3a1d1b; --code: #20252e; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #12151b; --surface: #1a1e26; --ink: #e8ebf0; --ink-soft: #9aa3b2; --rule: #2b313c;
+  --accent: #7c9cf2; --accent-soft: #232c45; --ok: #6fcf9b; --ok-bg: #173226; --no: #f08a82; --no-bg: #3a1d1b; --code: #20252e; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6; margin: 0; }
+.page { max-width: 64rem; margin: 0 auto; padding-block: 2.5rem 4rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 2.5rem; }
+h1, h2 { font-family: var(--f-head); line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 4.5vw, 2.6rem); font-weight: 600; }
+h2 { font-size: 1.35rem; font-weight: 600; }
+h4 { margin: 0 0 0.35rem; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
+p { margin: 0; }
+section, .intro { display: grid; gap: 1rem; min-width: 0; }
+.lead { font-size: 1.12rem; max-width: 46rem; }
+.lead-small, .note { color: var(--ink-soft); max-width: 46rem; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem; }
+.facts div { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 0.85rem 1rem; }
+.facts b { display: block; font-family: var(--f-head); font-size: 1.05rem; }
+.facts span { color: var(--ink-soft); font-size: 0.9rem; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--surface); }
+th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+thead th { font-size: 0.82rem; font-weight: 600; color: var(--ink-soft); }
+.sub { display: block; font-size: 0.78rem; color: var(--ink-soft); font-weight: 400; }
+.summary td { min-width: 10rem; }
+.big { font-family: var(--f-head); font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar { display: block; height: 6px; background: var(--accent-soft); border-radius: 3px; margin-top: 0.4rem; overflow: hidden; }
+.bar i, .track i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.num { font-variant-numeric: tabular-nums; }
+.kinds th[scope="row"] { font-weight: 500; min-width: 16rem; }
+.kinds .track { display: block; margin-top: 0.35rem; height: 6px; max-width: 20rem; }
+.change { color: var(--ok); font-weight: 600; }
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; max-width: 48rem; }
+.bars li { display: grid; grid-template-columns: minmax(10rem, 22rem) 1fr 2.5rem; gap: 0.75rem; align-items: center; }
+.track { height: 10px; background: var(--accent-soft); border-radius: 5px; overflow: hidden; }
+.bars .n { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+.examples { display: grid; gap: 1rem; }
+.example { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: grid; gap: 0.7rem; min-width: 0; }
+.example header { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; }
+.kind { font-weight: 600; color: var(--no); }
+.meta { color: var(--ink-soft); font-size: 0.85rem; }
+.q { font-weight: 500; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.75rem; }
+.pair > div { min-width: 0; }
+pre { margin: 0; background: var(--code); border-radius: 6px; padding: 0.7rem 0.8rem; overflow-x: auto; font-family: var(--f-code); font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.detail { color: var(--ink-soft); font-size: 0.9rem; }
+.scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; }
+.grid th[scope="row"] { font-weight: 400; min-width: 18rem; font-size: 0.9rem; }
+.grid td { text-align: center; font-weight: 600; width: 4.5rem; }
+.grid .ok { color: var(--ok); background: var(--ok-bg); }
+.grid .no { color: var(--no); background: var(--no-bg); }
+.qid { color: var(--ink-soft); font-variant-numeric: tabular-nums; margin-right: 0.35rem; }
+ul.plain { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; max-width: 46rem; }
+@media (max-width: 560px) { .bars li { grid-template-columns: 1fr 2.5rem; } .bars .track { grid-column: 1 / -1; grid-row: 2; } }
+</style>
+<div class="page">
+  <header class="intro">
+    <h1>How well do language models write Cypher?</h1>
+    <p class="lead">3 models were asked 20 plain-English questions about a literary archive stored in Neo4j. Each answer was run against the database and counted correct only if it found every result the hand-checked reference query found.</p>
+    <p class="note">Best result: gpt-oss-120b with the structured prompt, 100% correct. Runs 2026-12-06T13-01-18, 2026-12-06T13-01-35, 2026-12-06T13-02-25, 2026-12-06T13-02-28, 2026-12-06T13-03-00, 2026-12-06T13-03-58, 2026-12-06T13-08-35, 2026-12-06T13-08-39, 2026-12-06T13-08-43.</p>
+  </header>
+
+  <section>
+    <h2>Setup</h2>
+    <div class="facts">
+      <div><b>20 questions</b><span>Written and checked by hand, from simple lookups to multi-step and counting questions.</span></div>
+      <div><b>One real graph</b><span>A literary archive of authors, works, languages, magazines and genres: 273 nodes.</span></div>
+      <div><b>3 models via Groq</b><span>gpt-oss-120b, qwen3.8-27b, gpt-oss-20b, at temperature 0.</span></div>
+      <div><b>3 prompts</b><span>App prompt, Neutral prompt, Structured prompt. All list the schema's labels, relationships and properties.</span></div>
+    </div>
+    <ul class="plain note"><li><b>App prompt:</b> The archive app&#39;s own prompt: the schema, plus a rule to return whole nodes so results can be drawn as a graph.</li><li><b>Neutral prompt:</b> A neutral prompt: the same schema lists, no app-specific rules.</li><li><b>Structured prompt:</b> The neutral prompt plus how the schema fits together: which labels each relationship connects, in which direction, and which properties each label has.</li></ul>
+  </section>
+
+  <section>
+    <h2>Accuracy</h2>
+    <div class="tablewrap"><table class="summary"><thead><tr><th scope="col">Model</th><th scope="col">App prompt</th><th scope="col">Neutral prompt</th><th scope="col">Structured prompt</th></tr></thead><tbody><tr><th scope="row">gpt-oss-120b</th><td><span class="big">75%</span><span class="sub">15 of 20 correct, exact 5%</span><span class="bar"><i style="width:75%"></i></span></td><td><span class="big">80%</span><span class="sub">16 of 20 correct, exact 70%</span><span class="bar"><i style="width:80%"></i></span></td><td><span class="big">100%</span><span class="sub">20 of 20 correct, exact 70%</span><span class="bar"><i style="width:100%"></i></span></td></tr><tr><th scope="row">qwen3.8-27b</th><td><span class="big">60%</span><span class="sub">12 of 20 correct, exact 5%</span><span class="bar"><i style="width:60%"></i></span></td><td><span class="big">70%</span><span class="sub">14 of 20 correct, exact 35%</span><span class="bar"><i style="width:70%"></i></span></td><td><span class="big">95%</span><span class="sub">19 of 20 correct, exact 60%</span><span class="bar"><i style="width:95%"></i></span></td></tr><tr><th scope="row">gpt-oss-20b</th><td><span class="big">55%</span><span class="sub">11 of 20 correct, exact 0%</span><span class="bar"><i style="width:55%"></i></span></td><td><span class="big">55%</span><span class="sub">11 of 20 correct, exact 40%</span><span class="bar"><i style="width:55%"></i></span></td><td><span class="big">90%</span><span class="sub">18 of 20 correct, exact 80%</span><span class="bar"><i style="width:90%"></i></span></td></tr></tbody></table></div>
+    <p class="note">Correct means the query found every result the reference found. Exact also needs the same columns and no extra rows. The app prompt rules that out by design, because it asks for whole nodes.</p>
+  </section>
+
+  <section>
+    <h2>What the structured prompt changes</h2>
+    <p class="lead-small">The schema lists alone name every label, relationship and property but not which go together. Most wrong answers came from guessing that pairing. Telling the model fixes most of them, and the smallest model gains the most.</p>
+    <div class="tablewrap"><table class="diff"><thead><tr><th scope="col">Model</th><th scope="col">Neutral prompt</th><th scope="col">Structured prompt</th><th scope="col">Change</th></tr></thead><tbody><tr><th scope="row">gpt-oss-120b</th><td class="num">80%</td><td class="num"><b>100%</b></td><td class="num change">+20 points</td></tr><tr><th scope="row">qwen3.8-27b</th><td class="num">70%</td><td class="num"><b>95%</b></td><td class="num change">+25 points</td></tr><tr><th scope="row">gpt-oss-20b</th><td class="num">55%</td><td class="num"><b>90%</b></td><td class="num change">+35 points</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>By difficulty</h2>
+    <div class="tablewrap"><table class="diff"><thead><tr><th scope="col">Model and prompt</th><th scope="col">easy <span class="sub">6 questions</span></th><th scope="col">medium <span class="sub">11 questions</span></th><th scope="col">hard <span class="sub">3 questions</span></th></tr></thead><tbody><tr><th scope="row">gpt-oss-120b <span class="sub">Neutral prompt</span></th><td class="num">66.7%</td><td class="num">81.8%</td><td class="num">100%</td></tr><tr><th scope="row">qwen3.8-27b <span class="sub">Neutral prompt</span></th><td class="num">83.3%</td><td class="num">63.6%</td><td class="num">66.7%</td></tr><tr><th scope="row">gpt-oss-20b <span class="sub">Neutral prompt</span></th><td class="num">33.3%</td><td class="num">72.7%</td><td class="num">33.3%</td></tr><tr><th scope="row">gpt-oss-120b <span class="sub">App prompt</span></th><td class="num">83.3%</td><td class="num">81.8%</td><td class="num">33.3%</td></tr><tr><th scope="row">qwen3.8-27b <span class="sub">App prompt</span></th><td class="num">66.7%</td><td class="num">63.6%</td><td class="num">33.3%</td></tr><tr><th scope="row">gpt-oss-20b <span class="sub">App prompt</span></th><td class="num">66.7%</td><td class="num">54.5%</td><td class="num">33.3%</td></tr><tr><th scope="row">gpt-oss-120b <span class="sub">Structured prompt</span></th><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr><tr><th scope="row">qwen3.8-27b <span class="sub">Structured prompt</span></th><td class="num">100%</td><td class="num">100%</td><td class="num">66.7%</td></tr><tr><th scope="row">gpt-oss-20b <span class="sub">Structured prompt</span></th><td class="num">100%</td><td class="num">100%</td><td class="num">33.3%</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Why answers were wrong</h2>
+    <p class="lead-small">44 wrong answers across all models and prompts, each sorted by the first kind of mistake that fits.</p>
+    <div class="tablewrap"><table class="kinds"><thead><tr><th scope="col">Kind of mistake</th><th scope="col">App prompt</th><th scope="col">Neutral prompt</th><th scope="col">Structured prompt</th><th scope="col">All</th></tr></thead><tbody><tr><th scope="row">Used a property from a different node type<span class="track"><i style="width:100%"></i></span></th><td class="num">4</td><td class="num">8</td><td class="num">·</td><td class="num"><b>12</b></td></tr><tr><th scope="row">Found some of the right answers, not all<span class="track"><i style="width:83.33333333333334%"></i></span></th><td class="num">7</td><td class="num">1</td><td class="num">2</td><td class="num"><b>10</b></td></tr><tr><th scope="row">Query failed to run<span class="track"><i style="width:75%"></i></span></th><td class="num">4</td><td class="num">4</td><td class="num">1</td><td class="num"><b>9</b></td></tr><tr><th scope="row">Connected node types the relationship never connects<span class="track"><i style="width:66.66666666666666%"></i></span></th><td class="num">4</td><td class="num">4</td><td class="num">·</td><td class="num"><b>8</b></td></tr><tr><th scope="row">Returned the wrong answers<span class="track"><i style="width:25%"></i></span></th><td class="num">2</td><td class="num">1</td><td class="num">·</td><td class="num"><b>3</b></td></tr><tr><th scope="row">Followed a relationship the wrong way<span class="track"><i style="width:8.333333333333332%"></i></span></th><td class="num">1</td><td class="num">·</td><td class="num">·</td><td class="num"><b>1</b></td></tr><tr><th scope="row">Returned nothing<span class="track"><i style="width:8.333333333333332%"></i></span></th><td class="num">·</td><td class="num">1</td><td class="num">·</td><td class="num"><b>1</b></td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Examples</h2>
+    <div class="examples">
+    <article class="example">
+      <header><span class="kind">Followed a relationship the wrong way</span><span class="meta">gpt-oss-20b, App prompt, q15 (medium)</span></header>
+      <p class="q">How many works are linked to each genre? Return the genre name and the count.</p>
+      <div class="pair">
+        <div><h4>Reference query</h4><pre><code>MATCH (w:Work)-[:HAS_GENRE]-&gt;(g:Genre) RETURN g.name AS name, count(w) AS works</code></pre></div>
+        <div><h4>Model's query</h4><pre><code>MATCH (g:Genre)&lt;-[:HAS_GENRE]-(w:Work)
+WITH g, count(w) AS workCount
+MATCH (g)-[r:HAS_GENRE]-&gt;(w)
+RETURN g, r, w, workCount
+LIMIT 50</code></pre></div>
+      </div>
+      <p class="detail">(Genre)-[:HAS_GENRE]-&gt;(Work)</p>
+    </article>
+    <article class="example">
+      <header><span class="kind">Query failed to run</span><span class="meta">qwen3.8-27b, Neutral prompt, q06 (medium)</span></header>
+      <p class="q">What other works were written by the author of &#39;Aiwan-e-Ghazal&#39;? Exclude &#39;Aiwan-e-Ghazal&#39; itself.</p>
+      <div class="pair">
+        <div><h4>Reference query</h4><pre><code>MATCH (:Work {title: &quot;Aiwan-e-Ghazal&quot;})&lt;-[:WROTE]-(a:Author)-[:WROTE]-&gt;(w:Work) WHERE w.title &lt;&gt; &quot;Aiwan-e-Ghazal&quot; RETURN w.title AS title</code></pre></div>
+        <div><h4>Model's query</h4><pre><code>MATCH (w:Work {title: &#39;Aiwan-e-Ghazal&#39;})-[:WROTE]&lt;(a:Auth</code></pre></div>
+      </div>
+      <p class="detail">Invalid input &#39;&lt;&#39;: expected &#39;-&#39; (line 1, column 50 (offset: 49))</p>
+    </article>
+    <article class="example">
+      <header><span class="kind">Found some of the right answers, not all</span><span class="meta">qwen3.8-27b, Neutral prompt, q20 (hard)</span></header>
+      <p class="q">Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?</p>
+      <div class="pair">
+        <div><h4>Reference query</h4><pre><code>MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) &lt;&gt; &quot;&quot; AND NOT ( (:Author)-[:WROTE]-&gt;(w) ) RETURN w.title AS title, w.author AS author</code></pre></div>
+        <div><h4>Model's query</h4><pre><code>MATCH (w:Work)
+WHERE w.author IS NOT NULL
+  AND NOT EXISTS {
+    MATCH (a:Author)-[:WROTE]-&gt;(w)
+  }
+RETURN w</code></pre></div>
+      </div>
+      <p class="detail">found 59% of the right answers</p>
+    </article>
+    <article class="example">
+      <header><span class="kind">Returned the wrong answers</span><span class="meta">gpt-oss-20b, Neutral prompt, q19 (hard)</span></header>
+      <p class="q">Find pairs of distinct works that share three or more keywords. Compare case-insensitively and return each pair only once, with the number of shared keywords.</p>
+      <div class="pair">
+        <div><h4>Reference query</h4><pre><code>MATCH (a:Work), (b:Work) WHERE a.title &lt; b.title AND size(a.keywords) &gt; 0 AND size(b.keywords) &gt; 0 WITH a, b, [k IN a.keywords | toLower(trim(k))] AS ka, [k IN b.keywords | toLower(trim(k))] AS kb WITH a, b, size([k IN ka WHERE k IN kb]) AS shared WHERE shared &gt;= 3 RETURN a.title AS workA, b.title AS workB, shared ORDER BY shared DESC</code></pre></div>
+        <div><h4>Model's query</h4><pre><code>MATCH (w1:Work), (w2:Work)
+WHERE w1.id &lt; w2.id
+UNWIND w1.keywords AS kw1
+UNWIND w2.keywords AS kw2
+WITH w1, w2, toLower(kw1) AS kw1l, toLower(kw2) AS kw2l
+WHERE kw1l = kw2l
+WITH w1, w2, collect(DISTINCT kw1l) AS shared
+WITH w1, w2, size(shared) AS sharedCount
+WHERE sharedCount &gt;= 3
+RETURN w1.id AS work1, w2.id AS work2, sharedCount</code></pre></div>
+      </div>
+      
+    </article>
+    <article class="example">
+      <header><span class="kind">Returned nothing</span><span class="meta">gpt-oss-120b, Neutral prompt, q05 (easy)</span></header>
+      <p class="q">Which authors write in Urdu? Use the USES_LANGUAGE relationship.</p>
+      <div class="pair">
+        <div><h4>Reference query</h4><pre><code>MATCH (a:Author)-[:USES_LANGUAGE]-&gt;(l:Language {name: &quot;Urdu&quot;}) RETURN a.name AS name</code></pre></div>
+        <div><h4>Model's query</h4><pre><code>MATCH (a:Author)-[:USES_LANGUAGE]-&gt;(l:Language {language: &quot;Urdu&quot;})
+RETURN DISTINCT a.name AS authorName</code></pre></div>
+      </div>
+      <p class="detail">gold has 3 rows</p>
+    </article></div>
+  </section>
+
+  <section>
+    <h2>Every question</h2>
+    <div class="scroll"><table class="grid"><thead><tr><th scope="col">Question</th><th scope="col">gpt-oss-120b<span class="sub">neutral</span></th><th scope="col">qwen3.8-27b<span class="sub">neutral</span></th><th scope="col">gpt-oss-20b<span class="sub">neutral</span></th><th scope="col">gpt-oss-120b<span class="sub">app</span></th><th scope="col">qwen3.8-27b<span class="sub">app</span></th><th scope="col">gpt-oss-20b<span class="sub">app</span></th><th scope="col">gpt-oss-120b<span class="sub">structured</span></th><th scope="col">qwen3.8-27b<span class="sub">structured</span></th><th scope="col">gpt-oss-20b<span class="sub">structured</span></th></tr></thead><tbody><tr><th scope="row"><span class="qid">q01</span> Which works did Fatima Alam Ali write? Follow the WROTE relationship from the Author node.</th><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q02</span> Who is the author of the work titled &#39;Aiwan-e-Ghazal&#39;?</th><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q03</span> List the names of every genre in the database.</th><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q04</span> Which works were published in the magazine &#39;Andhra Jyoti&#39;?</th><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q05</span> Which authors write in Urdu? Use the USES_LANGUAGE relationship.</th><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q06</span> What other works were written by the author of &#39;Aiwan-e-Ghazal&#39;? Exclude &#39;Aiwan-e-Ghazal&#39; itself.</th><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q07</span> Which authors have written at least one work in the &#39;Short Story&#39; genre? Use the HAS_GENRE relationship.</th><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q08</span> Which works are tagged with the keyword &#39;Hyderabad&#39;? Keywords are a string array property on Work; match case-insensitively.</th><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q09</span> Which works have more than 50 keywords?</th><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q10</span> Which works have a year that is exactly four digits and earlier than 1950? Ignore works whose year is missing, empty, or not a plain four-digit number.</th><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q11</span> Which magazines have published work by an author who writes in Telugu?</th><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q12</span> Which works appeared in the same magazine as &#39;Mohini&#39;? Exclude &#39;Mohini&#39; itself.</th><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q13</span> Which works share at least one keyword with &#39;Aiwan-e-Ghazal&#39;? Exclude &#39;Aiwan-e-Ghazal&#39; itself. Compare keywords case-insensitively.</th><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q14</span> How many works has each author written? Return the five authors with the most works, highest first, with the count.</th><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q15</span> How many works are linked to each genre? Return the genre name and the count.</th><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q16</span> How many authors are associated with each language?</th><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q17</span> Among works that have at least one keyword, what is the average number of keywords per work? Round to two decimal places.</th><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q18</span> Which authors have written works in more than one distinct genre? Return the author name and the number of distinct genres.</th><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td></tr><tr><th scope="row"><span class="qid">q19</span> Find pairs of distinct works that share three or more keywords. Compare case-insensitively and return each pair only once, with the number of shared keywords.</th><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td></tr><tr><th scope="row"><span class="qid">q20</span> Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?</th><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td><td class="ok" aria-label="correct">✓</td><td class="no" aria-label="wrong">✗</td><td class="no" aria-label="wrong">✗</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Limits of this first round</h2>
+    <ul class="plain note">
+      <li>20 questions is a small set, written by the same team that built the database.</li>
+      <li>One database. A public benchmark, Neo4j's text2cypher-2025v1, comes next so the results are not tied to our data.</li>
+      <li>One run per model. Answers at temperature 0 can still vary slightly between runs.</li>
+      <li>Mistake kinds are assigned by rules over the query text; the examples above were checked by hand.</li>
+    </ul>
+  </section>
+</div>

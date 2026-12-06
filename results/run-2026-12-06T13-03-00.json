@@ -1,0 +1,71 @@
+{
+  "at": "2026-12-06T13:03:00.355Z",
+  "promptProfile": "plain",
+  "dryRun": false,
+  "goldCount": 20,
+  "models": [
+    "groq/gpt-oss-120b"
+  ],
+  "schema": {
+    "labels": [
+      "Author",
+      "Work",
+      "Language",
+      "Magazine",
+      "Genre"
+    ],
+    "relationshipTypes": [
+      "WROTE",
+      "USES_LANGUAGE",
+      "PUBLISHED_IN",
+      "HAS_GENRE"
+    ],
+    "propertyKeys": [
+      "bio",
+      "id",
+      "language",
+      "name",
+      "author",
+      "engInfo",
+      "genre",
+      "keywords",
+      "magazine",
+      "title",
+      "year",
+      "image",
+      "urduInfo",
+      "digitisedText",
+      "description",
+      "publication_date",
+      "type",
+      "keywordsUrdu",
+      "lastContributionBy",
+      "lastContributionAt"
+    ]
+  },
+  "summary": [
+    {
+      "model": "groq/gpt-oss-120b",
+      "provider": "groq",
+      "n": 20,
+      "exact": 14,
+      "entity": 16,
+      "complete": 16,
+      "gen_errors": 0,
+      "exec_errors": 1,
+      "blocked": 0,
+      "mean_latency_ms": 1019,
+      "mean_jaccard": "0.800",
+      "mean_recall": "0.800",
+      "exact_pct": "70.0%",
+      "entity_pct": "80.0%",
+      "complete_pct": "80.0%",
+      "exact_easy": "66.7%",
+      "complete_easy": "66.7%",
+      "exact_medium": "63.6%",
+      "complete_medium": "81.8%",
+      "exact_hard": "100.0%",
+      "complete_hard": "100.0%"
+    }
+  ]
+}

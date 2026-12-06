@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-06T12:59:52.781Z",
+  "promptProfile": "production",
+  "dryRun": false,
+  "goldCount": 5,
+  "models": [
+    "groq/gpt-oss-20b"
+  ],
+  "schema": {
+    "labels": [
+      "Author",
+      "Work",
+      "Language",
+      "Magazine",
+      "Genre"
+    ],
+    "relationshipTypes": [
+      "WROTE",
+      "USES_LANGUAGE",
+      "PUBLISHED_IN",
+      "HAS_GENRE"
+    ],
+    "propertyKeys": [
+      "bio",
+      "id",
+      "language",
+      "name",
+      "author",
+      "engInfo",
+      "genre",
+      "keywords",
+      "magazine",
+      "title",
+      "year",
+      "image",
+      "urduInfo",
+      "digitisedText",
+      "description",
+      "publication_date",
+      "type",
+      "keywordsUrdu",
+      "lastContributionBy",
+      "lastContributionAt"
+    ]
+  },
+  "summary": [
+    {
+      "model": "groq/gpt-oss-20b",
+      "provider": "groq",
+      "n": 5,
+      "exact": 0,
+      "entity": 1,
+      "complete": 4,
+      "gen_errors": 0,
+      "exec_errors": 0,
+      "blocked": 0,
+      "mean_latency_ms": 859,
+      "mean_jaccard": "0.662",
+      "mean_recall": "0.800",
+      "exact_pct": "0.0%",
+      "entity_pct": "20.0%",
+      "complete_pct": "80.0%",
+      "exact_easy": "0.0%",
+      "complete_easy": "80.0%"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+model,provider,model_name,qid,difficulty,category,exact_match,entity_match,entity_complete,entity_recall,entity_jaccard,gold_rows,gen_rows,gen_error,exec_error,blocked_write,gen_latency_ms,gold_exec_ms,gen_exec_ms,question,gold_cypher,generated_cypher
+groq/gpt-oss-20b,groq,openai/gpt-oss-20b,q01,easy,single-hop,false,false,true,1,0.923077,12,12,,,false,1136,639,816,Which works did Fatima Alam Ali write? Follow the WROTE relationship from the Author node.,"MATCH (a:Author {name: ""Fatima Alam Ali""})-[:WROTE]->(w:Work) RETURN w.title AS title","MATCH (a:Author)-[r:WROTE]->(w:Work)
+WHERE toLower(a.name) = toLower(""Fatima Alam Ali"")
+RETURN a, r, w
+LIMIT 50"
+groq/gpt-oss-20b,groq,openai/gpt-oss-20b,q02,easy,single-hop,false,false,true,1,0.5,1,1,,,false,683,829,617,Who is the author of the work titled 'Aiwan-e-Ghazal'?,"MATCH (a:Author)-[:WROTE]->(w:Work {title: ""Aiwan-e-Ghazal""}) RETURN a.name AS name","MATCH (a:Author)-[r:WROTE]->(w:Work {title: 'Aiwan-e-Ghazal'})
+RETURN a, r, w
+LIMIT 50"
+groq/gpt-oss-20b,groq,openai/gpt-oss-20b,q03,easy,single-hop,false,true,true,1,1,10,10,,,false,745,585,587,List the names of every genre in the database.,MATCH (g:Genre) RETURN g.name AS name,"MATCH (g:Genre)
+RETURN g
+LIMIT 50"
+groq/gpt-oss-20b,groq,openai/gpt-oss-20b,q04,easy,single-hop,false,false,true,1,0.888889,8,8,,,false,846,595,1913,Which works were published in the magazine 'Andhra Jyoti'?,"MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine {name: ""Andhra Jyoti""}) RETURN w.title AS title","MATCH (w:Work)-[r:PUBLISHED_IN]->(m:Magazine)
+WHERE m.name = 'Andhra Jyoti'
+RETURN w, r, m
+LIMIT 50"
+groq/gpt-oss-20b,groq,openai/gpt-oss-20b,q05,easy,single-hop,false,false,false,0,0,3,0,,,false,884,595,601,Which authors write in Urdu? Use the USES_LANGUAGE relationship.,"MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language {name: ""Urdu""}) RETURN a.name AS name","MATCH (a:Author)-[r:USES_LANGUAGE]->(l:Language)
+WHERE toLower(l.language) = ""urdu""
+RETURN a, r, l
+LIMIT 50"
