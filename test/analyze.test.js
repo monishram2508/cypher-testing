@@ -45,6 +45,7 @@ test("with the real schema, wrong endpoints and misplaced properties are told ap
   assert.match(endpoint.detail, /\(Work\)-\[:USES_LANGUAGE\]->\(Language\)/);
   assert.equal(classify(row("MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language) WHERE l.language = 'Urdu' RETURN a"), real, known).kind, "wrong_property");
   assert.deepEqual(misplacedProperties("MATCH (w:Work) WHERE w.language = 'Urdu' RETURN w.title", real), []);
+  assert.deepEqual(misplacedProperties("MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language {language: 'Urdu'}) RETURN a.name", real), ["Language.language"]);
   assert.equal(classify(row("MATCH (l:Language)<-[:USES_LANGUAGE]-(a:Author) RETURN a"), real, known).kind, "wrong");
 });
 
@@ -60,5 +61,7 @@ test("only title, name and author columns count as things to find in the referen
   assert.equal(score(gold, nodes).entity_complete, true);
   assert.equal(score(gold, [{ w: node({ title: "Mohini" }) }]).entity_complete, false);
   assert.equal(score([{ title: "Mohini", author: "Sughra Humayun Mirza" }], nodes).entity_complete, false);
+  assert.equal(score([{ title: "Mohini", author: "Sughra Humayun Mirza" }], [{ w: node({ title: "Mohini", author: "Sughra Humayun Mirza" }) }]).entity_complete, true);
   assert.equal(score([{ workA: "Mohini", workB: "Zohra" }], [{ a: "Mohini" }]).entity_complete, false);
+  assert.equal(score([{ name: "Sughra Humayun Mirza" }], [{ w: node({ title: "Mohini", author: "Sughra Humayun Mirza" }) }]).entity_complete, false);
 });

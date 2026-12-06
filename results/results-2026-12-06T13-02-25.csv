@@ -56,7 +56,7 @@ WHERE id(w1) < id(w2)
 WITH w1, w2, [k IN w1.keywords WHERE any(k2 IN w2.keywords WHERE toLower(k) = toLower(k2))] AS shared
 WHERE size(shared) >= 3
 RETURN w1.title AS work1, w2.title AS work2, size(shared) AS sharedKeywordCount"
-groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q20,hard,filter,false,false,false,0.592593,0.592593,16,16,,,false,228,615,637,Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?,"MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> """" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author","MATCH (w:Work)
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q20,hard,filter,false,true,true,1,1,16,16,,,false,228,615,637,Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?,"MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> """" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author","MATCH (w:Work)
 WHERE w.author IS NOT NULL
   AND NOT EXISTS {
     MATCH (a:Author)-[:WROTE]->(w)

@@ -34,8 +34,8 @@ Karlapalem, 31 July 2026.
 
   | Model | App prompt | Neutral | Structured |
   |---|---|---|---|
-  | gpt-oss-120b | 75% | 80% | 100% |
-  | qwen3.8-27b | 60% | 70% | 95% |
+  | gpt-oss-120b | 80% | 80% | 100% |
+  | qwen3.8-27b | 65% | 75% | 100% |
   | gpt-oss-20b | 55% | 55% | 90% |
 
 - Most wrong answers under the app and neutral prompts were not syntax
@@ -47,7 +47,8 @@ Karlapalem, 31 July 2026.
   never says which go together.
 - Added the `structured` prompt: the neutral prompt plus the relationship
   patterns and each label's properties, fetched from the database. It fixed
-  most of those errors; the smallest model gained most (+35 points).
+  most of those errors. Gains over the neutral prompt: +20, +25 and +35
+  points, largest for the smallest model.
 - Added two failure kinds to the sorter for these cases (`wrong_endpoint`,
   `wrong_property`), checked against the patterns fetched from the database.
 - Scoring fix: the reference's text columns all counted as things to find,
@@ -55,6 +56,11 @@ Karlapalem, 31 July 2026.
   for a correct answer. Now only `title`, `name` and `author` columns count
   when present. Re-scored all runs with `rescore.js`; each run changed by one
   answer (q10). Old CSVs are in `results/discarded/scoring-v1/`.
+- Second scoring fix (q20 asks for title and author): when the reference has
+  an `author` column, a returned Work node's `author` property now counts.
+  Only q20 changed (4 answers). Earlier CSVs are in `scoring-v2/` and
+  `scoring-v3/`. The sorter also now catches properties written inside node
+  brackets, e.g. `(l:Language {language: "Urdu"})`.
 - Caveats: 20 questions written by us; one run per model; several questions
   name the relationship to use, which makes them easier; the structured
   prompt's patterns come from the same database being tested.

@@ -85,6 +85,8 @@ function misplacedProperties(cypher, schema) {
   const labelOf = labelMap(text);
   const found = [...text.matchAll(/\b([A-Za-z_]\w*)\.([A-Za-z_]\w*)\b(?!\s*\()/g)]
     .map((m) => [labelOf.get(m[1]), m[2]])
+    .concat([...text.matchAll(/\(\s*`?\w*`?\s*:\s*`?(\w+)`?\s*\{([^{}]*)\}/g)]
+      .flatMap((m) => [...m[2].matchAll(/([A-Za-z_]\w*)\s*:/g)].map((k) => [m[1], k[1]])))
     .filter(([label, prop]) => label && schema.labelProps[label] && !schema.labelProps[label].has(prop) && schema.props.has(prop))
     .map(([label, prop]) => `${label}.${prop}`);
   return [...new Set(found)];

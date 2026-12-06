@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-06T13:14:54.724Z",
+  "at": "2026-12-06T13:25:39.545Z",
   "runs": [
     "2026-12-06T13-01-18",
     "2026-12-06T13-01-35",
@@ -58,8 +58,8 @@
       "model": "groq/qwen3.8-27b",
       "prompt": "plain",
       "n": 20,
-      "correct": 14,
-      "correctPct": 70,
+      "correct": 15,
+      "correctPct": 75,
       "exact": 7,
       "exactPct": 35,
       "noQuery": 0,
@@ -78,8 +78,8 @@
         },
         "hard": {
           "n": 3,
-          "correct": 2,
-          "pct": 66.7
+          "correct": 3,
+          "pct": 100
         }
       }
     },
@@ -116,8 +116,8 @@
       "model": "groq/gpt-oss-120b",
       "prompt": "production",
       "n": 20,
-      "correct": 15,
-      "correctPct": 75,
+      "correct": 16,
+      "correctPct": 80,
       "exact": 1,
       "exactPct": 5,
       "noQuery": 0,
@@ -136,8 +136,8 @@
         },
         "hard": {
           "n": 3,
-          "correct": 1,
-          "pct": 33.3
+          "correct": 2,
+          "pct": 66.7
         }
       }
     },
@@ -145,8 +145,8 @@
       "model": "groq/qwen3.8-27b",
       "prompt": "production",
       "n": 20,
-      "correct": 12,
-      "correctPct": 60,
+      "correct": 13,
+      "correctPct": 65,
       "exact": 1,
       "exactPct": 5,
       "noQuery": 0,
@@ -165,8 +165,8 @@
         },
         "hard": {
           "n": 3,
-          "correct": 1,
-          "pct": 33.3
+          "correct": 2,
+          "pct": 66.7
         }
       }
     },
@@ -232,8 +232,8 @@
       "model": "groq/qwen3.8-27b",
       "prompt": "structured",
       "n": 20,
-      "correct": 19,
-      "correctPct": 95,
+      "correct": 20,
+      "correctPct": 100,
       "exact": 12,
       "exactPct": 60,
       "noQuery": 0,
@@ -252,8 +252,8 @@
         },
         "hard": {
           "n": 3,
-          "correct": 2,
-          "pct": 66.7
+          "correct": 3,
+          "pct": 100
         }
       }
     },
@@ -293,10 +293,10 @@
     "hallucinated_schema": 0,
     "wrong_direction": 1,
     "wrong_endpoint": 8,
-    "wrong_property": 12,
+    "wrong_property": 13,
     "missed_aggregation": 0,
-    "empty_result": 1,
-    "partial": 10,
+    "empty_result": 0,
+    "partial": 6,
     "wrong": 3
   },
   "failureByModel": [
@@ -311,7 +311,7 @@
       "wrong_property": 1,
       "missed_aggregation": 0,
       "empty_result": 0,
-      "partial": 3,
+      "partial": 2,
       "wrong": 0
     },
     {
@@ -325,7 +325,7 @@
       "wrong_property": 0,
       "missed_aggregation": 0,
       "empty_result": 0,
-      "partial": 2,
+      "partial": 1,
       "wrong": 1
     },
     {
@@ -339,7 +339,7 @@
       "wrong_property": 2,
       "missed_aggregation": 0,
       "empty_result": 0,
-      "partial": 1,
+      "partial": 0,
       "wrong": 0
     },
     {
@@ -364,9 +364,9 @@
       "hallucinated_schema": 0,
       "wrong_direction": 0,
       "wrong_endpoint": 2,
-      "wrong_property": 0,
+      "wrong_property": 1,
       "missed_aggregation": 0,
-      "empty_result": 1,
+      "empty_result": 0,
       "partial": 0,
       "wrong": 0
     },
@@ -423,7 +423,7 @@
       "wrong_property": 0,
       "missed_aggregation": 0,
       "empty_result": 0,
-      "partial": 1,
+      "partial": 0,
       "wrong": 0
     }
   ],
@@ -757,15 +757,15 @@
       "category": "filter",
       "question": "Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?",
       "results": {
-        "groq/qwen3.8-27b|production": false,
-        "groq/gpt-oss-120b|production": false,
-        "groq/qwen3.8-27b|plain": false,
+        "groq/qwen3.8-27b|production": true,
+        "groq/gpt-oss-120b|production": true,
+        "groq/qwen3.8-27b|plain": true,
         "groq/gpt-oss-20b|production": false,
         "groq/gpt-oss-120b|plain": true,
         "groq/gpt-oss-20b|plain": false,
         "groq/gpt-oss-20b|structured": false,
         "groq/gpt-oss-120b|structured": true,
-        "groq/qwen3.8-27b|structured": false
+        "groq/qwen3.8-27b|structured": true
       }
     }
   ],
@@ -876,21 +876,6 @@
       "detail": "found 17% of the right answers"
     },
     {
-      "model": "groq/qwen3.8-27b",
-      "prompt": "production",
-      "qid": "q20",
-      "difficulty": "hard",
-      "category": "filter",
-      "question": "Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?",
-      "gold": "MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> \"\" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author",
-      "generated": "MATCH (w:Work)\nWHERE w.author IS NOT NULL\n  AND NOT EXISTS {\n    MATCH (w)-[:WROTE*]-(a:Author)\n  }\nRETURN w\nLIMIT 50",
-      "goldRows": 16,
-      "genRows": 16,
-      "recall": 0.592593,
-      "kind": "partial",
-      "detail": "found 59% of the right answers"
-    },
-    {
       "model": "groq/gpt-oss-120b",
       "prompt": "production",
       "qid": "q11",
@@ -949,21 +934,6 @@
       "recall": 0.166667,
       "kind": "partial",
       "detail": "found 17% of the right answers"
-    },
-    {
-      "model": "groq/gpt-oss-120b",
-      "prompt": "production",
-      "qid": "q20",
-      "difficulty": "hard",
-      "category": "filter",
-      "question": "Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?",
-      "gold": "MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> \"\" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author",
-      "generated": "MATCH (w:Work)\nWHERE w.author IS NOT NULL AND NOT EXISTS { MATCH (:Author)-[:WROTE]->(w) }\nRETURN w\nLIMIT 50",
-      "goldRows": 16,
-      "genRows": 16,
-      "recall": 0.592593,
-      "kind": "partial",
-      "detail": "found 59% of the right answers"
     },
     {
       "model": "groq/qwen3.8-27b",
@@ -1039,21 +1009,6 @@
       "recall": 0,
       "kind": "wrong_endpoint",
       "detail": "(Work)-[:USES_LANGUAGE]->(Language) does not exist"
-    },
-    {
-      "model": "groq/qwen3.8-27b",
-      "prompt": "plain",
-      "qid": "q20",
-      "difficulty": "hard",
-      "category": "filter",
-      "question": "Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?",
-      "gold": "MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> \"\" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author",
-      "generated": "MATCH (w:Work)\nWHERE w.author IS NOT NULL\n  AND NOT EXISTS {\n    MATCH (a:Author)-[:WROTE]->(w)\n  }\nRETURN w",
-      "goldRows": 16,
-      "genRows": 16,
-      "recall": 0.592593,
-      "kind": "partial",
-      "detail": "found 59% of the right answers"
     },
     {
       "model": "groq/gpt-oss-20b",
@@ -1202,8 +1157,8 @@
       "goldRows": 3,
       "genRows": 0,
       "recall": 0,
-      "kind": "empty_result",
-      "detail": "gold has 3 rows"
+      "kind": "wrong_property",
+      "detail": "Language.language is not a property of that node type"
     },
     {
       "model": "groq/gpt-oss-120b",
@@ -1414,21 +1369,6 @@
       "recall": 0,
       "kind": "exec_error",
       "detail": "PatternExpressions are not allowed to introduce new variables: 'a'. (line 3, column 20 (offset: 80))"
-    },
-    {
-      "model": "groq/qwen3.8-27b",
-      "prompt": "structured",
-      "qid": "q20",
-      "difficulty": "hard",
-      "category": "filter",
-      "question": "Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?",
-      "gold": "MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> \"\" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author",
-      "generated": "MATCH (w:Work)\nWHERE w.author IS NOT NULL\n  AND NOT EXISTS {\n    MATCH (a:Author)-[:WROTE]->(w)\n  }\nRETURN w",
-      "goldRows": 16,
-      "genRows": 16,
-      "recall": 0.592593,
-      "kind": "partial",
-      "detail": "found 59% of the right answers"
     }
   ]
 }

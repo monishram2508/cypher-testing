@@ -94,7 +94,7 @@ WITH w1, w2,
 WHERE size(sharedKeywords) >= 3
 RETURN w1, w2, size(sharedKeywords) AS sharedKeywordCount
 LIMIT 50"
-groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q20,hard,filter,false,false,false,0.592593,0.592593,16,16,,,false,265,555,587,Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?,"MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> """" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author","MATCH (w:Work)
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q20,hard,filter,false,true,true,1,1,16,16,,,false,265,555,587,Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?,"MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> """" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author","MATCH (w:Work)
 WHERE w.author IS NOT NULL
   AND NOT EXISTS {
     MATCH (w)-[:WROTE*]-(a:Author)

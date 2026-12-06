@@ -1,0 +1,64 @@
+model,provider,model_name,qid,difficulty,category,exact_match,entity_match,entity_complete,entity_recall,entity_jaccard,gold_rows,gen_rows,gen_error,exec_error,blocked_write,gen_latency_ms,gold_exec_ms,gen_exec_ms,question,gold_cypher,generated_cypher
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q01,easy,single-hop,false,false,true,1,0.923077,12,12,,,false,761,630,610,Which works did Fatima Alam Ali write? Follow the WROTE relationship from the Author node.,"MATCH (a:Author {name: ""Fatima Alam Ali""})-[:WROTE]->(w:Work) RETURN w.title AS title","MATCH (a:Author {name: ""Fatima Alam Ali""})-[:WROTE]->(w:Work)
+RETURN w"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q02,easy,single-hop,true,true,true,1,1,1,1,,,false,221,630,631,Who is the author of the work titled 'Aiwan-e-Ghazal'?,"MATCH (a:Author)-[:WROTE]->(w:Work {title: ""Aiwan-e-Ghazal""}) RETURN a.name AS name","MATCH (a:Author)-[:WROTE]->(w:Work {title: 'Aiwan-e-Ghazal'})
+RETURN a.name"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q03,easy,single-hop,true,true,true,1,1,10,10,,,false,171,622,604,List the names of every genre in the database.,MATCH (g:Genre) RETURN g.name AS name,"MATCH (g:Genre)
+RETURN g.name"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q04,easy,single-hop,false,false,true,1,0.727273,8,8,,,false,332,606,1872,Which works were published in the magazine 'Andhra Jyoti'?,"MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine {name: ""Andhra Jyoti""}) RETURN w.title AS title","MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine)
+WHERE toLower(m.name) = toLower('Andhra Jyoti')
+RETURN w"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q05,easy,single-hop,false,true,true,1,1,3,3,,,false,216,630,628,Which authors write in Urdu? Use the USES_LANGUAGE relationship.,"MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language {name: ""Urdu""}) RETURN a.name AS name",MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language) WHERE toLower(l.name) = 'urdu' RETURN a
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q06,medium,multi-hop,false,false,false,0,0,2,,,"Invalid input '<': expected '-' (line 1, column 50 (offset: 49))",false,204,654,600,What other works were written by the author of 'Aiwan-e-Ghazal'? Exclude 'Aiwan-e-Ghazal' itself.,"MATCH (:Work {title: ""Aiwan-e-Ghazal""})<-[:WROTE]-(a:Author)-[:WROTE]->(w:Work) WHERE w.title <> ""Aiwan-e-Ghazal"" RETURN w.title AS title",MATCH (w:Work {title: 'Aiwan-e-Ghazal'})-[:WROTE]<(a:Auth
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q07,medium,multi-hop,false,false,false,0,0,12,0,,,false,232,632,628,Which authors have written at least one work in the 'Short Story' genre? Use the HAS_GENRE relationship.,"MATCH (a:Author)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(:Genre {name: ""Short Story""}) RETURN DISTINCT a.name AS name","MATCH (a:Author)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(g:Genre)
+WHERE toLower(g.genre) = 'short story'
+RETURN DISTINCT a"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q08,medium,filter,false,false,true,1,0.85,17,17,,,false,207,629,1003,Which works are tagged with the keyword 'Hyderabad'? Keywords are a string array property on Work; match case-insensitively.,"MATCH (w:Work) WHERE any(k IN w.keywords WHERE toLower(trim(k)) = ""hyderabad"") RETURN w.title AS title","MATCH (w:Work)
+WHERE any(k IN w.keywords WHERE toLower(k) = toLower('Hyderabad'))
+RETURN w"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q09,medium,filter,false,false,true,1,0.666667,6,6,,,false,217,636,806,Which works have more than 50 keywords?,MATCH (w:Work) WHERE size(w.keywords) > 50 RETURN w.title AS title,"MATCH (w:Work)
+WHERE size(w.keywords) > 50
+RETURN w"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q10,medium,filter,false,false,true,1,0.578947,22,22,,,false,245,650,641,"Which works have a year that is exactly four digits and earlier than 1950? Ignore works whose year is missing, empty, or not a plain four-digit number.","MATCH (w:Work) WHERE w.year IS NOT NULL AND w.year =~ '\\d{4}' AND toInteger(w.year) < 1950 RETURN w.title AS title, w.year AS year","MATCH (w:Work)
+WHERE w.year IS NOT NULL
+  AND w.year <> ''
+  AND w.year =~ '^\d{4}$'
+  AND toInteger(w.year) < 1950
+RETURN w"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q11,medium,multi-hop,false,false,false,0,0,12,0,,,false,249,700,641,Which magazines have published work by an author who writes in Telugu?,"MATCH (a:Author)-[:USES_LANGUAGE]->(:Language {name: ""Telugu""}) MATCH (a)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(m:Magazine) RETURN DISTINCT m.name AS name","MATCH (a:Author)-[:WROTE]->(w:Work)-[:USES_LANGUAGE]->(l:Language {language: ""Telugu""})
+MATCH (w)-[:PUBLISHED_IN]->(m:Magazine)
+RETURN DISTINCT m"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q12,medium,multi-hop,true,true,true,1,1,0,0,,,false,217,645,617,Which works appeared in the same magazine as 'Mohini'? Exclude 'Mohini' itself.,"MATCH (:Work {title: ""Mohini""})-[:PUBLISHED_IN]->(m:Magazine)<-[:PUBLISHED_IN]-(w:Work) WHERE w.title <> ""Mohini"" RETURN w.title AS title","MATCH (m:Magazine {name: 'Mohini'})<-[:PUBLISHED_IN]-(w:Work)
+WHERE w.title <> 'Mohini'
+RETURN w"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q13,medium,filter,false,false,true,1,0.695652,32,32,,,false,268,644,1026,Which works share at least one keyword with 'Aiwan-e-Ghazal'? Exclude 'Aiwan-e-Ghazal' itself. Compare keywords case-insensitively.,"MATCH (t:Work {title: ""Aiwan-e-Ghazal""}) WITH [k IN t.keywords | toLower(trim(k))] AS target MATCH (w:Work) WHERE w.title <> ""Aiwan-e-Ghazal"" AND any(k IN w.keywords WHERE toLower(trim(k)) IN target) RETURN DISTINCT w.title AS title","MATCH (w1:Work {title: 'Aiwan-e-Ghazal'})
+MATCH (w2:Work)
+WHERE w1 <> w2
+AND any(k1 IN w1.keywords WHERE any(k2 IN w2.keywords WHERE toLower(k1) = toLower(k2)))
+RETURN w2"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q14,medium,aggregation,true,true,true,1,1,5,5,,,false,244,1916,635,"How many works has each author written? Return the five authors with the most works, highest first, with the count.","MATCH (a:Author)-[:WROTE]->(w:Work) RETURN a.name AS name, count(w) AS works ORDER BY works DESC, name ASC LIMIT 5","MATCH (a:Author)-[:WROTE]->(w:Work)
+RETURN a.name AS author, count(w) AS work_count
+ORDER BY work_count DESC
+LIMIT 5"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q15,medium,aggregation,false,false,false,0,0,9,1,,,false,205,625,1884,How many works are linked to each genre? Return the genre name and the count.,"MATCH (w:Work)-[:HAS_GENRE]->(g:Genre) RETURN g.name AS name, count(w) AS works","MATCH (w:Work)-[:HAS_GENRE]->(g:Genre)
+RETURN g.genre AS genre, count(w) AS workCount"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q16,easy,aggregation,false,false,false,0,0,2,0,,,false,233,674,620,How many authors are associated with each language?,"MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language) RETURN l.name AS name, count(a) AS authors","MATCH (a:Author)-[:WROTE]->(w:Work)-[:USES_LANGUAGE]->(l:Language)
+RETURN l.name AS language, count(DISTINCT a) AS author_count"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q17,medium,aggregation,true,true,true,1,1,1,1,,,false,331,1205,614,"Among works that have at least one keyword, what is the average number of keywords per work? Round to two decimal places.","MATCH (w:Work) WHERE size(w.keywords) > 0 RETURN round(avg(size(w.keywords)), 2) AS avgKeywords","MATCH (w:Work)
+WHERE w.keywords IS NOT NULL AND size(w.keywords) > 0
+RETURN round(avg(size(w.keywords)), 2) AS avgKeywords"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q18,hard,aggregation,true,true,true,1,1,4,4,,,false,268,649,651,Which authors have written works in more than one distinct genre? Return the author name and the number of distinct genres.,"MATCH (a:Author)-[:WROTE]->(:Work)-[:HAS_GENRE]->(g:Genre) WITH a, count(DISTINCT g) AS genres WHERE genres > 1 RETURN a.name AS name, genres","MATCH (a:Author)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(g:Genre)
+WITH a, count(DISTINCT g) AS genreCount
+WHERE genreCount > 1
+RETURN a.name AS authorName, genreCount"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q19,hard,multi-hop,true,true,true,1,1,7943,7943,,,false,328,2701,2374,"Find pairs of distinct works that share three or more keywords. Compare case-insensitively and return each pair only once, with the number of shared keywords.","MATCH (a:Work), (b:Work) WHERE a.title < b.title AND size(a.keywords) > 0 AND size(b.keywords) > 0 WITH a, b, [k IN a.keywords | toLower(trim(k))] AS ka, [k IN b.keywords | toLower(trim(k))] AS kb WITH a, b, size([k IN ka WHERE k IN kb]) AS shared WHERE shared >= 3 RETURN a.title AS workA, b.title AS workB, shared ORDER BY shared DESC","MATCH (w1:Work), (w2:Work)
+WHERE id(w1) < id(w2)
+WITH w1, w2, [k IN w1.keywords WHERE any(k2 IN w2.keywords WHERE toLower(k) = toLower(k2))] AS shared
+WHERE size(shared) >= 3
+RETURN w1.title AS work1, w2.title AS work2, size(shared) AS sharedKeywordCount"
+groq/qwen3.8-27b,groq,qwen/qwen3.8-27b,q20,hard,filter,false,true,true,1,1,16,16,,,false,228,615,637,Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?,"MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> """" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author","MATCH (w:Work)
+WHERE w.author IS NOT NULL
+  AND NOT EXISTS {
+    MATCH (a:Author)-[:WROTE]->(w)
+  }
+RETURN w"

@@ -1,0 +1,62 @@
+model,provider,model_name,qid,difficulty,category,exact_match,entity_match,entity_complete,entity_recall,entity_jaccard,gold_rows,gen_rows,gen_error,exec_error,blocked_write,gen_latency_ms,gold_exec_ms,gen_exec_ms,question,gold_cypher,generated_cypher
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q01,easy,single-hop,true,true,true,1,1,12,12,,,false,958,601,590,Which works did Fatima Alam Ali write? Follow the WROTE relationship from the Author node.,"MATCH (a:Author {name: ""Fatima Alam Ali""})-[:WROTE]->(w:Work) RETURN w.title AS title","MATCH (a:Author {name: ""Fatima Alam Ali""})-[:WROTE]->(w:Work)
+RETURN w.title AS title"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q02,easy,single-hop,true,true,true,1,1,1,1,,,false,684,585,586,Who is the author of the work titled 'Aiwan-e-Ghazal'?,"MATCH (a:Author)-[:WROTE]->(w:Work {title: ""Aiwan-e-Ghazal""}) RETURN a.name AS name","MATCH (a:Author)-[:WROTE]->(w:Work {title: 'Aiwan-e-Ghazal'})
+RETURN a.name AS author"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q03,easy,single-hop,true,true,true,1,1,10,10,,,false,619,593,586,List the names of every genre in the database.,MATCH (g:Genre) RETURN g.name AS name,MATCH (g:Genre) RETURN DISTINCT g.name AS name
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q04,easy,single-hop,true,true,true,1,1,8,8,,,false,833,581,1785,Which works were published in the magazine 'Andhra Jyoti'?,"MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine {name: ""Andhra Jyoti""}) RETURN w.title AS title","MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine {name: 'Andhra Jyoti'})
+RETURN w.title AS workTitle"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q05,easy,single-hop,false,false,false,0,0,3,0,,,false,740,591,613,Which authors write in Urdu? Use the USES_LANGUAGE relationship.,"MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language {name: ""Urdu""}) RETURN a.name AS name","MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language {language: ""Urdu""})
+RETURN DISTINCT a.name AS authorName"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q06,medium,multi-hop,true,true,true,1,1,2,2,,,false,1067,596,596,What other works were written by the author of 'Aiwan-e-Ghazal'? Exclude 'Aiwan-e-Ghazal' itself.,"MATCH (:Work {title: ""Aiwan-e-Ghazal""})<-[:WROTE]-(a:Author)-[:WROTE]->(w:Work) WHERE w.title <> ""Aiwan-e-Ghazal"" RETURN w.title AS title","MATCH (a:Author)-[:WROTE]->(w:Work {title: 'Aiwan-e-Ghazal'})
+MATCH (a)-[:WROTE]->(other:Work)
+WHERE other.title <> 'Aiwan-e-Ghazal'
+RETURN DISTINCT other.title AS title"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q07,medium,multi-hop,true,true,true,1,1,12,12,,,false,957,602,594,Which authors have written at least one work in the 'Short Story' genre? Use the HAS_GENRE relationship.,"MATCH (a:Author)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(:Genre {name: ""Short Story""}) RETURN DISTINCT a.name AS name","MATCH (a:Author)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(g:Genre {name: 'Short Story'})
+RETURN DISTINCT a.name AS author"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q08,medium,filter,false,false,true,1,0.85,17,17,,,false,905,591,949,Which works are tagged with the keyword 'Hyderabad'? Keywords are a string array property on Work; match case-insensitively.,"MATCH (w:Work) WHERE any(k IN w.keywords WHERE toLower(trim(k)) = ""hyderabad"") RETURN w.title AS title","MATCH (w:Work)
+WHERE any(k IN w.keywords WHERE toLower(k) = toLower('Hyderabad'))
+RETURN w"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q09,medium,filter,false,true,true,1,1,6,6,,,false,671,576,620,Which works have more than 50 keywords?,MATCH (w:Work) WHERE size(w.keywords) > 50 RETURN w.title AS title,"MATCH (w:Work) WHERE size(w.keywords) > 50 RETURN w.title AS title, w.id AS id"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q10,medium,filter,true,false,true,1,0.611111,22,22,,,false,994,613,667,"Which works have a year that is exactly four digits and earlier than 1950? Ignore works whose year is missing, empty, or not a plain four-digit number.","MATCH (w:Work) WHERE w.year IS NOT NULL AND w.year =~ '\\d{4}' AND toInteger(w.year) < 1950 RETURN w.title AS title, w.year AS year","MATCH (w:Work)
+WHERE w.year IS NOT NULL AND w.year <> '' AND w.year =~ '\\d{4}' AND toInteger(w.year) < 1950
+RETURN w.title AS title, w.year AS year"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q11,medium,multi-hop,false,false,false,0,0,12,0,,,false,1904,597,6228,Which magazines have published work by an author who writes in Telugu?,"MATCH (a:Author)-[:USES_LANGUAGE]->(:Language {name: ""Telugu""}) MATCH (a)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(m:Magazine) RETURN DISTINCT m.name AS name","MATCH (a:Author)-[:WROTE]->(w:Work)-[:USES_LANGUAGE]->(l:Language {name: ""Telugu""}), (w)-[:PUBLISHED_IN]->(m:Magazine)
+RETURN DISTINCT m.name"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q12,medium,multi-hop,true,true,true,1,1,0,0,,,false,1520,600,606,Which works appeared in the same magazine as 'Mohini'? Exclude 'Mohini' itself.,"MATCH (:Work {title: ""Mohini""})-[:PUBLISHED_IN]->(m:Magazine)<-[:PUBLISHED_IN]-(w:Work) WHERE w.title <> ""Mohini"" RETURN w.title AS title","MATCH (target:Work {title: 'Mohini'})-[:PUBLISHED_IN]->(m:Magazine)
+MATCH (w:Work)-[:PUBLISHED_IN]->(m)
+WHERE w.title <> 'Mohini'
+RETURN DISTINCT w.title AS workTitle"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q13,medium,filter,true,true,true,1,1,32,32,,,false,1356,619,625,Which works share at least one keyword with 'Aiwan-e-Ghazal'? Exclude 'Aiwan-e-Ghazal' itself. Compare keywords case-insensitively.,"MATCH (t:Work {title: ""Aiwan-e-Ghazal""}) WITH [k IN t.keywords | toLower(trim(k))] AS target MATCH (w:Work) WHERE w.title <> ""Aiwan-e-Ghazal"" AND any(k IN w.keywords WHERE toLower(trim(k)) IN target) RETURN DISTINCT w.title AS title","MATCH (w0:Work {title: 'Aiwan-e-Ghazal'}) WITH w0, w0.keywords AS kw0 MATCH (w:Work) WHERE w <> w0 AND any(k IN w.keywords WHERE any(k0 IN kw0 WHERE toLower(k) = toLower(k0))) RETURN w.title AS work"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q14,medium,aggregation,true,true,true,1,1,5,5,,,false,560,587,604,"How many works has each author written? Return the five authors with the most works, highest first, with the count.","MATCH (a:Author)-[:WROTE]->(w:Work) RETURN a.name AS name, count(w) AS works ORDER BY works DESC, name ASC LIMIT 5","MATCH (a:Author)-[:WROTE]->(w:Work)
+WITH a.name AS author, count(w) AS workCount
+ORDER BY workCount DESC, author
+LIMIT 5
+RETURN author, workCount"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q15,medium,aggregation,true,true,true,1,1,9,9,,,false,957,1787,613,How many works are linked to each genre? Return the genre name and the count.,"MATCH (w:Work)-[:HAS_GENRE]->(g:Genre) RETURN g.name AS name, count(w) AS works","MATCH (w:Work)-[:HAS_GENRE]->(g:Genre)
+RETURN g.name AS genre, count(w) AS workCount
+ORDER BY workCount DESC"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q16,easy,aggregation,false,false,false,0,0,2,0,,,false,1035,601,624,How many authors are associated with each language?,"MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language) RETURN l.name AS name, count(a) AS authors","MATCH (a:Author)-[:WROTE]->(:Work)-[:USES_LANGUAGE]->(l:Language)
+RETURN l.name AS language, count(DISTINCT a) AS authorCount
+ORDER BY language"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q17,medium,aggregation,false,false,false,0,0,1,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 7 (offset: 21))",false,920,580,1709,"Among works that have at least one keyword, what is the average number of keywords per work? Round to two decimal places.","MATCH (w:Work) WHERE size(w.keywords) > 0 RETURN round(avg(size(w.keywords)), 2) AS avgKeywords","MATCH (w:Work)
+WHERE exists(w.keywords) AND size(w.keywords) > 0
+RETURN round(avg(size(w.keywords)) * 100) / 100 AS averageKeywordsPerWork"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q18,hard,aggregation,true,true,true,1,1,4,4,,,false,661,600,634,Which authors have written works in more than one distinct genre? Return the author name and the number of distinct genres.,"MATCH (a:Author)-[:WROTE]->(:Work)-[:HAS_GENRE]->(g:Genre) WITH a, count(DISTINCT g) AS genres WHERE genres > 1 RETURN a.name AS name, genres","MATCH (a:Author)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(g:Genre)
+WITH a.name AS authorName, count(DISTINCT g) AS genreCount
+WHERE genreCount > 1
+RETURN authorName, genreCount
+ORDER BY genreCount DESC, authorName"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q19,hard,multi-hop,true,true,true,1,1,7943,7943,,,false,2225,2545,2493,"Find pairs of distinct works that share three or more keywords. Compare case-insensitively and return each pair only once, with the number of shared keywords.","MATCH (a:Work), (b:Work) WHERE a.title < b.title AND size(a.keywords) > 0 AND size(b.keywords) > 0 WITH a, b, [k IN a.keywords | toLower(trim(k))] AS ka, [k IN b.keywords | toLower(trim(k))] AS kb WITH a, b, size([k IN ka WHERE k IN kb]) AS shared WHERE shared >= 3 RETURN a.title AS workA, b.title AS workB, shared ORDER BY shared DESC","MATCH (w1:Work), (w2:Work)
+WHERE id(w1) < id(w2)
+WITH w1, w2,
+     [k IN w1.keywords | toLower(k)] AS kw1,
+     [k IN w2.keywords | toLower(k)] AS kw2
+WITH w1, w2,
+     [k IN kw1 WHERE k IN kw2] AS shared
+WHERE size(shared) >= 3
+RETURN w1.title AS work1, w2.title AS work2, size(shared) AS sharedKeywordCount
+ORDER BY sharedKeywordCount DESC, work1, work2"
+groq/gpt-oss-120b,groq,openai/gpt-oss-120b,q20,hard,filter,true,true,true,1,1,16,16,,,false,807,585,592,Which works have an author name recorded in their author property but are not connected to any Author node by a WROTE relationship?,"MATCH (w:Work) WHERE w.author IS NOT NULL AND trim(w.author) <> """" AND NOT ( (:Author)-[:WROTE]->(w) ) RETURN w.title AS title, w.author AS author","MATCH (w:Work)
+WHERE w.author IS NOT NULL AND NOT ( ( :Author)-[:WROTE]->(w) )
+RETURN w.title AS title, w.author AS author"
