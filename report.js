@@ -1,23 +1,32 @@
 const fs = require("fs");
 const path = require("path");
 
+const { repairUnwind } = require("./repair");
+
 const HERE = __dirname;
-const ANALYSIS = path.join(HERE, "results", "analysis.json");
+const ANALYSIS = path.join(HERE, "results", "hard", "analysis.json");
+const MODELS = JSON.parse(fs.readFileSync(path.join(HERE, "models.json"), "utf8")).models;
+const REPAIR = path.join(HERE, "results", "hard", "repair.json");
 const OUT_DIR = path.join(HERE, "report");
 const OUT = path.join(OUT_DIR, "index.html");
-const EXAMPLE_ORDER = ["wrong_endpoint", "wrong_property", "hallucinated_schema", "wrong_direction", "exec_error", "missed_aggregation", "partial", "wrong", "empty_result", "no_query"];
-const EXAMPLE_COUNT = 5;
+const EXAMPLE_ORDER = ["misplaced_where", "extra_rows", "wrong_values", "lost_variable", "wrong_endpoint", "missing_rows"];
+const EXAMPLE_COUNT = 6;
+const CATEGORY_LABELS = { "all-or-none": "All or none", "vs-average": "Averages and shares", "top-per-group": "Top of each group", "several-counts": "Several counts at once", network: "Chains of links", time: "Dates and gaps", keywords: "Keyword overlap", "data-quality": "Data mismatches" };
 const PROMPT_ORDER = ["production", "plain", "structured"];
 const PROMPT_LABELS = { production: "App prompt", plain: "Neutral prompt", structured: "Structured prompt" };
 const PROMPT_SHORT = { production: "app", plain: "neutral", structured: "structured" };
 const PROMPT_NOTES = {
   production: "The archive app's own prompt: the schema, plus a rule to return whole nodes so results can be drawn as a graph.",
-  plain: "A neutral prompt: the same schema lists, no app-specific rules.",
-  structured: "The neutral prompt plus how the schema fits together: which labels each relationship connects, in which direction, and which properties each label has."
+  plain: "Lists the labels, relationships and properties in the database.",
+  structured: "The same, plus which labels each relationship connects, in which direction, and which properties each label has."
 };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
 const short = (model) => model.replace(/^groq\//, "");
+const maker = (model) => MODELS.find((m) => m.id === model)?.maker || "";
+const round = (n) => Math.round(n);
+const meanPct = (a, model) => { const mine = a.summary.filter((s) => s.model === model); return mine.reduce((t, s) => t + s.correctPct, 0) / mine.length; };
+const ranked = (a) => [...new Set(a.summary.map((s) => s.model))].sort((x, y) => meanPct(a, y) - meanPct(a, x));
 const rank = (p) => (PROMPT_ORDER.includes(p) ? PROMPT_ORDER.indexOf(p) : PROMPT_ORDER.length);
 const prompts = (a) => [...new Set(a.summary.map((s) => s.prompt))].sort((x, y) => rank(x) - rank(y));
 
@@ -25,7 +34,7 @@ function pickExamples(failures) {
   const picked = [];
   const seen = new Set();
   for (const kind of EXAMPLE_ORDER) {
-    const pool = failures.filter((f) => f.kind === kind && !seen.has(f.qid));
+    const pool = failures.filter((f) => f.kind === kind && !seen.has(f.qid) && (kind !== "misplaced_where" || repairUnwind(f.generated) !== f.generated));
     const f = pool.find((x) => x.prompt === "plain") || pool[0];
     if (!f) continue;
     picked.push(f);
@@ -37,40 +46,35 @@ function pickExamples(failures) {
 
 function summaryTable(a) {
   const ps = prompts(a);
-  const models = [...new Set(a.summary.map((s) => s.model))];
-  const cell = (m, p) => a.summary.find((s) => s.model === m && s.prompt === p);
   const head = ps.map((p) => `<th scope="col">${esc(PROMPT_LABELS[p] || p)}</th>`).join("");
-  const body = models.map((m) => `<tr><th scope="row">${esc(short(m))}</th>${ps.map((p) => {
-    const s = cell(m, p);
-    return s ? `<td><span class="big">${s.correctPct}%</span><span class="sub">${s.correct} of ${s.n} correct, exact ${s.exactPct}%</span><span class="bar"><i style="width:${s.correctPct}%"></i></span></td>` : "<td>Not run</td>";
+  const body = ranked(a).map((m) => `<tr><th scope="row">${esc(short(m))}<span class="sub">${esc(maker(m))}</span></th>${ps.map((p) => {
+    const s = a.summary.find((x) => x.model === m && x.prompt === p);
+    if (!s) return "<td>Not run</td>";
+    const range = s.runs > 1 ? `${s.runs} runs: ${s.runPcts.map(round).sort((x, y) => x - y).join(", ")}%` : `${s.correct} of ${s.n} correct, one run`;
+    return `<td><span class="big">${round(s.correctPct)}%</span><span class="sub">${range}</span><span class="bar"><i style="width:${s.correctPct}%"></i></span></td>`;
   }).join("")}</tr>`).join("");
   return `<table class="summary"><thead><tr><th scope="col">Model</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
-function difficultyTable(a) {
-  const levels = ["easy", "medium", "hard"];
-  const counts = levels.map((d) => a.perQuestion.filter((q) => q.difficulty === d).length);
-  const head = levels.map((d, i) => `<th scope="col">${d} <span class="sub">${counts[i]} questions</span></th>`).join("");
-  const body = a.summary.map((s) => `<tr><th scope="row">${esc(short(s.model))} <span class="sub">${esc(PROMPT_LABELS[s.prompt] || s.prompt)}</span></th>${levels.map((d) => `<td class="num">${s.byDifficulty[d].pct}%</td>`).join("")}</tr>`).join("");
-  return `<table class="diff"><thead><tr><th scope="col">Model and prompt</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
+function categoryTable(a) {
+  const models = ranked(a);
+  const cats = [...new Set(a.perQuestion.map((q) => q.category))];
+  const share = (m, c) => {
+    const mine = a.summary.filter((s) => s.model === m).map((s) => s.byCategory[c]);
+    return (100 * mine.reduce((t, x) => t + x.correct, 0)) / mine.reduce((t, x) => t + x.n, 0);
+  };
+  const overall = (c) => models.reduce((t, m) => t + share(m, c), 0) / models.length;
+  const rows = cats.sort((x, y) => overall(x) - overall(y)).map((c) => `<tr><th scope="row">${esc(CATEGORY_LABELS[c] || c)}</th>${models.map((m) => `<td class="heat" style="--v:${round(share(m, c))}%">${round(share(m, c))}</td>`).join("")}<td class="num"><b>${round(overall(c))}</b></td></tr>`).join("");
+  return `<table class="diff cats"><thead><tr><th scope="col">Question type</th>${models.map((m) => `<th scope="col">${esc(short(m))}</th>`).join("")}<th scope="col">Average</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-function structureEffect(a) {
-  if (!prompts(a).includes("structured") || !prompts(a).includes("plain")) return "";
-  const models = [...new Set(a.summary.map((s) => s.model))];
-  const get = (m, p) => a.summary.find((s) => s.model === m && s.prompt === p);
-  const rows = models.map((m) => {
-    const before = get(m, "plain");
-    const after = get(m, "structured");
-    if (!before || !after) return "";
-    const change = Math.round((after.correctPct - before.correctPct) * 10) / 10;
-    return `<tr><th scope="row">${esc(short(m))}</th><td class="num">${before.correctPct}%</td><td class="num"><b>${after.correctPct}%</b></td><td class="num change">${change > 0 ? "+" : ""}${change} points</td></tr>`;
+function topMistakes(a) {
+  const rows = ranked(a).map((m) => {
+    const mine = a.failures.filter((f) => f.model === m);
+    const counts = Object.keys(a.kinds).map((k) => [k, mine.filter((f) => f.kind === k).length]).filter(([, n]) => n).sort((x, y) => y[1] - x[1]).slice(0, 2);
+    return `<tr><th scope="row">${esc(short(m))}</th><td class="num">${mine.length} of ${a.summary.filter((s) => s.model === m).reduce((t, s) => t + s.n, 0)}</td><td>${counts.map(([k, n]) => `${esc(a.kinds[k])} (${n})`).join("<br>")}</td></tr>`;
   }).join("");
-  return `<section>
-    <h2>What the structured prompt changes</h2>
-    <p class="lead-small">The schema lists alone name every label, relationship and property but not which go together. Most wrong answers came from guessing that pairing. Telling the model fixes most of them, and the smallest model gains the most.</p>
-    <div class="tablewrap"><table class="diff"><thead><tr><th scope="col">Model</th><th scope="col">Neutral prompt</th><th scope="col">Structured prompt</th><th scope="col">Change</th></tr></thead><tbody>${rows}</tbody></table></div>
-  </section>`;
+  return `<table class="diff"><thead><tr><th scope="col">Model</th><th scope="col">Wrong answers</th><th scope="col">Most common mistakes</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function failureBars(a) {
@@ -85,10 +89,21 @@ function failureBars(a) {
     <div class="tablewrap"><table class="kinds"><thead><tr><th scope="col">Kind of mistake</th>${head}<th scope="col">All</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+function repairSection() {
+  const all = JSON.parse(fs.readFileSync(REPAIR, "utf8"));
+  const rows = Object.entries(all).filter(([, t]) => t.repaired >= 10).sort((x, y) => y[1].correct / y[1].answers - x[1].correct / x[1].answers);
+  const body = rows.map(([m, t]) => `<tr><th scope="row">${esc(short(m))}</th><td class="num">${t.nowCorrect} of ${t.repaired}</td><td class="num">${round((100 * t.correct) / t.answers)}%</td><td class="num"><b>${round((100 * (t.correct + t.nowCorrect)) / t.answers)}%</b></td></tr>`).join("");
+  return `<section>
+    <h2>One grammar slip costs two models more than ten points</h2>
+    <p class="lead-small">Cypher does not allow <code>WHERE</code> straight after <code>UNWIND</code>. It needs <code>WITH *</code> in between. ${esc(rows.map(([m]) => short(m)).join(" and "))} keep forgetting it. When a script added those two words to the saved queries, almost all of them became correct, so the reasoning was right and only the grammar was wrong.</p>
+    <div class="tablewrap"><table class="diff"><thead><tr><th scope="col">Model</th><th scope="col">Correct once repaired</th><th scope="col">Accuracy before</th><th scope="col">Accuracy after</th></tr></thead><tbody>${body}</tbody></table></div>
+  </section>`;
+}
+
 function examples(a) {
   return pickExamples(a.failures).map((f) => `
     <article class="example">
-      <header><span class="kind">${esc(a.kinds[f.kind])}</span><span class="meta">${esc(short(f.model))}, ${esc(PROMPT_LABELS[f.prompt] || f.prompt)}, ${esc(f.qid)} (${esc(f.difficulty)})</span></header>
+      <header><span class="kind">${esc(a.kinds[f.kind])}</span><span class="meta">${esc(short(f.model))}, ${esc(PROMPT_LABELS[f.prompt] || f.prompt)}, ${esc(f.qid)}</span></header>
       <p class="q">${esc(f.question)}</p>
       <div class="pair">
         <div><h4>Reference query</h4><pre><code>${esc(f.gold)}</code></pre></div>
@@ -99,12 +114,15 @@ function examples(a) {
 }
 
 function grid(a) {
-  const keys = a.summary.map((s) => `${s.model}|${s.prompt}`);
-  const head = a.summary.map((s) => `<th scope="col">${esc(short(s.model))}<span class="sub">${esc(PROMPT_SHORT[s.prompt] || s.prompt)}</span></th>`).join("");
+  const order = ranked(a).flatMap((m) => prompts(a).map((p) => a.summary.find((s) => s.model === m && s.prompt === p))).filter(Boolean);
+  const keys = order.map((s) => `${s.model}|${s.prompt}`);
+  const head = order.map((s) => `<th scope="col">${esc(short(s.model))}<span class="sub">${esc(PROMPT_SHORT[s.prompt] || s.prompt)}</span></th>`).join("");
   const body = a.perQuestion.map((q) => `<tr><th scope="row"><span class="qid">${esc(q.qid)}</span> ${esc(q.question)}</th>${keys.map((k) => {
     const v = q.results[k];
     if (v === null || v === undefined) return "<td class=\"na\">·</td>";
-    return v ? "<td class=\"ok\" aria-label=\"correct\">✓</td>" : "<td class=\"no\" aria-label=\"wrong\">✗</td>";
+    if (v === 1) return "<td class=\"ok\" aria-label=\"correct\">✓</td>";
+    if (v === 0) return "<td class=\"no\" aria-label=\"wrong\">✗</td>";
+    return `<td class="mid" aria-label="correct in ${round(v * 100)}% of runs">${round(v * 100)}%</td>`;
   }).join("")}</tr>`).join("");
   return `<div class="scroll"><table class="grid"><thead><tr><th scope="col">Question</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
@@ -167,18 +185,26 @@ pre { margin: 0; background: var(--code); border-radius: 6px; padding: 0.7rem 0.
 .grid td { text-align: center; font-weight: 600; width: 4.5rem; }
 .grid .ok { color: var(--ok); background: var(--ok-bg); }
 .grid .no { color: var(--no); background: var(--no-bg); }
+.grid .mid { color: var(--ink-soft); font-size: 0.8rem; }
+.cats td { text-align: center; font-variant-numeric: tabular-nums; }
+.heat { background: color-mix(in srgb, var(--accent) calc(var(--v) * 0.45), var(--surface)); }
 .qid { color: var(--ink-soft); font-variant-numeric: tabular-nums; margin-right: 0.35rem; }
 ul.plain { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; max-width: 46rem; }
 @media (max-width: 560px) { .bars li { grid-template-columns: 1fr 2.5rem; } .bars .track { grid-column: 1 / -1; grid-row: 2; } }
 `;
 
 function page(a) {
-  const models = [...new Set(a.summary.map((s) => short(s.model)))];
+  const models = ranked(a);
   const ps = prompts(a);
-  const best = [...a.summary].sort((x, y) => y.correctPct - x.correctPct)[0];
+  const makers = [...new Set(models.map(maker))];
+  const top = models[0];
+  const answers = a.summary.reduce((t, s) => t + s.n, 0);
+  const broken = ["sql_habit", "misplaced_where", "lost_variable", "outdated_syntax", "type_error", "exec_error"].reduce((t, k) => t + a.failureCounts[k], 0);
+  const wrong = a.failures.length;
+  const layout = (p) => a.failures.filter((f) => f.prompt === p && ["hallucinated_schema", "wrong_direction", "wrong_endpoint", "wrong_property"].includes(f.kind)).length;
   return `<title>Text-to-Cypher Results</title>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -187,37 +213,32 @@ function page(a) {
 <div class="page">
   <header class="intro">
     <h1>How well do language models write Cypher?</h1>
-    <p class="lead">${models.length} models were asked ${a.goldCount} plain-English questions about a literary archive stored in Neo4j. Each answer was run against the database and counted correct only if it found every result the hand-checked reference query found.</p>
-    <p class="note">Best result: ${esc(short(best.model))} with the ${esc((PROMPT_LABELS[best.prompt] || best.prompt).toLowerCase())}, ${best.correctPct}% correct. Runs ${a.runs.map(esc).join(", ")}.</p>
+    <p class="lead">Round 2 uses harder questions, stricter marking and models from ${makers.length} companies. Scores now run from ${round(meanPct(a, models[models.length - 1]))}% to ${round(meanPct(a, top))}%, averaged over both prompts. ${esc(short(top))} leads.</p>
   </header>
-
-  <section>
-    <h2>Setup</h2>
-    <div class="facts">
-      <div><b>${a.goldCount} questions</b><span>Written and checked by hand, from simple lookups to multi-step and counting questions.</span></div>
-      <div><b>One real graph</b><span>A literary archive of authors, works, languages, magazines and genres: 273 nodes.</span></div>
-      <div><b>${models.length} models via Groq</b><span>${models.map(esc).join(", ")}, at temperature 0.</span></div>
-      <div><b>${ps.length} prompts</b><span>${ps.map((p) => esc(PROMPT_LABELS[p] || p)).join(", ")}. All list the schema's labels, relationships and properties.</span></div>
-    </div>
-    <ul class="plain note">${ps.map((p) => `<li><b>${esc(PROMPT_LABELS[p] || p)}:</b> ${esc(PROMPT_NOTES[p] || "")}</li>`).join("")}</ul>
-  </section>
 
   <section>
     <h2>Accuracy</h2>
     <div class="tablewrap">${summaryTable(a)}</div>
-    <p class="note">Correct means the query found every result the reference found. Exact also needs the same columns and no extra rows. The app prompt rules that out by design, because it asks for whole nodes.</p>
+    <ul class="plain note">${ps.map((p) => `<li><b>${esc(PROMPT_LABELS[p] || p)}:</b> ${esc(PROMPT_NOTES[p] || "")}</li>`).join("")}</ul>
   </section>
 
-  ${structureEffect(a)}
-
   <section>
-    <h2>By difficulty</h2>
-    <div class="tablewrap">${difficultyTable(a)}</div>
+    <h2>Which questions are hard</h2>
+    <p class="lead-small">Percent correct by question type, hardest first, over both prompts. There are five questions of each type.</p>
+    <div class="tablewrap">${categoryTable(a)}</div>
   </section>
 
   <section>
     <h2>Why answers were wrong</h2>
+    <p class="lead-small">${broken} of the ${wrong} wrong answers were queries Neo4j refused or could not finish. The rest ran and returned something wrong, or no query came back. The structured prompt cut mistakes about the database's layout from ${layout("plain")} to ${layout("structured")}. It cannot fix grammar or logic.</p>
     ${failureBars(a)}
+  </section>
+
+  ${repairSection()}
+
+  <section>
+    <h2>Each model fails differently</h2>
+    <div class="tablewrap">${topMistakes(a)}</div>
   </section>
 
   <section>
@@ -226,17 +247,31 @@ function page(a) {
   </section>
 
   <section>
+    <h2>How it was tested</h2>
+    <ul class="plain">
+      <li><b>${a.goldCount} questions</b> about a literary archive of authors, works, languages, magazines and genres. They were written before any model saw them, and none was dropped or changed afterwards.</li>
+      <li><b>Checked answer key.</b> Every reference answer was worked out twice, once in Cypher and once in Python from the raw data. All ${a.goldCount} agree.</li>
+      <li><b>Strict marking.</b> Each query was run on the database. It is correct only if every value asked for is right, with no missing and no extra rows. Column names and row order do not matter.</li>
+      <li><b>Same instructions for all.</b> Both prompts explain how the archive stores years and keywords, so models are not marked down for guessing.</li>
+      <li><b>${answers.toLocaleString("en")} answers</b> in total. ${esc(models.filter((m) => m.startsWith("groq/")).map(short).join(" and "))} ran on Groq, the others on Kaggle's model service.</li>
+    </ul>
+  </section>
+
+  <section>
     <h2>Every question</h2>
+    <p class="lead-small">A percentage means the model was right in some runs and wrong in others.</p>
     ${grid(a)}
   </section>
 
   <section>
-    <h2>Limits of this first round</h2>
+    <h2>Limits</h2>
     <ul class="plain note">
-      <li>${a.goldCount} questions is a small set, written by the same team that built the database.</li>
-      <li>One database. A public benchmark, Neo4j's text2cypher-2025v1, comes next so the results are not tied to our data.</li>
-      <li>One run per model. Answers at temperature 0 can still vary slightly between runs.</li>
-      <li>Mistake kinds are assigned by rules over the query text; the examples above were checked by hand.</li>
+      <li>One small database with four relationship types. A public benchmark, Neo4j's text2cypher-2025v1, would show whether this holds elsewhere.</li>
+      <li>With ${a.goldCount} questions, gaps of under about 15 points between two models may be chance.</li>
+      <li>The questions were drafted with Claude, and a Claude model is among those tested. The answer key does not depend on any model's opinion, but the style of question could favour it.</li>
+      <li>Kaggle's service does not offer every model. Larger GPT and Gemini models were not tested.</li>
+      <li>The two Groq models and Granite ran once, the others three times. Groq's free tier also limits answer length, and gpt-oss-20b ran out of room on ${a.summary.filter((s) => s.model === "groq/gpt-oss-20b").reduce((t, s) => t + s.noQuery, 0)} of its 80 answers.</li>
+      <li>Mistake types are assigned by rules, not by hand.</li>
     </ul>
   </section>
 </div>

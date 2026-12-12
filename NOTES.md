@@ -65,10 +65,74 @@ Karlapalem, 31 July 2026.
   name the relationship to use, which makes them easier; the structured
   prompt's patterns come from the same database being tested.
 
-## Next, before 12 Dec
+## 2026-12-07, round 2
 
-- Grow the question set to about 50, without naming relationships in the
-  question text.
-- Add a sample of Neo4j's public text2cypher-2025v1 benchmark.
-- Repeat each run three times to measure variation.
-- Open models through a Kaggle notebook if Prof. Kamal wants them.
+Prof. Kamal's feedback on round 1: the scores are too close, make the questions
+a little harder, and do not use only Groq models.
+
+- **Questions.** 40 new hard questions (`gold-hard.jsonl`), eight types, five
+  each. None names a relationship to follow. Written before any model was run
+  on them; none dropped or reworded afterwards.
+- **Answer key.** Every answer recomputed in Python from an export of the graph
+  (`tools/check_gold.py`). All 40 agree with the Cypher.
+- **Models.** Eight, from Anthropic, Google, OpenAI, IBM and Alibaba. Six run
+  through Kaggle's model service, two through Groq. Kaggle lists DeepSeek R1
+  and Qwen3-Next but returned "not found" for both. The larger GPT and Gemini
+  models are not callable with a local token.
+- **Marking.** New strict metric, `answer_match`: all values right, no missing
+  and no extra rows. The round 1 metric ignored numbers and extra rows.
+  Re-marking round 1's neutral and structured answers strictly changes at most
+  one answer per run (q19), so round 1 was close because it was easy.
+- **Prompts.** Neutral and structured only. Both now explain how the archive
+  stores years and keywords. The app prompt is left out because it forbids
+  returning counts.
+- **Database access** is now over HTTPS, so campus Wi-Fi works.
+
+Results (percent correct, average over runs):
+
+| Model | Neutral | Structured | Runs |
+|---|---|---|---|
+| claude-sonnet-5 | 92.5% | 98.3% | 3 |
+| gemini-3-flash | 82.5% | 78.3% | 3 |
+| gpt-oss-120b | 70% | 70.8% | 3 |
+| gemini-3.1-flash-lite | 55% | 72.5% | 3 |
+| gpt-oss-20b | 22.5% | 35% | 1 |
+| gpt-5.4-nano | 19.2% | 35% | 3 |
+| qwen3.8-27b | 22.5% | 30% | 1 |
+| granite-4.0-h-small | 0% | 0% | 1 |
+
+- The structured prompt cut layout mistakes (wrong property, direction or
+  endpoint, invented names) from 86 to 7 over all models. It helps the weaker
+  models most, apart from granite. It does little for
+  gpt-oss-120b and gemini-3-flash, whose mistakes are grammar, not schema.
+- **One grammar slip.** gemini-3-flash and gpt-oss-120b write `WHERE` straight
+  after `UNWIND`, which Cypher forbids. `repair.js` inserts `WITH *` into the
+  saved queries: 31 of 32 gpt-oss-120b answers become correct (70% to 83%); 25 of 25 gemini-3-flash answers become correct (80% to 91%).
+- granite-4.0-h-small writes SQL and thinks out loud. Trying every query
+  fragment in its 40 neutral-prompt answers, 2 contained something that runs
+  and none was correct.
+
+Corrections made during the round, applied to every model:
+
+- The safety guard refused `apoc.path`, which only reads. Allowed it and re-ran
+  the saved queries: 2 claude-sonnet-5 answers became correct. Old files are
+  in `results/hard/discarded/`.
+- The failure sorter took fields of temporary maps (`row.cnt`) for invented
+  properties. Fixed, with a test.
+
+Caveats:
+
+- One small database. 40 questions, so gaps under about 15 points between two
+  models may be chance.
+- Five models ran three times, granite and the two Groq models once.
+- gpt-oss-20b had a 6,000-token limit (Groq's free tier), granite 4,000, the
+  others 16,000. gpt-oss-20b ran out
+  on 7 of its 80 answers.
+- The questions were drafted with Claude, and a Claude model is among those
+  tested.
+
+## Next
+
+- Neo4j's public text2cypher-2025v1 benchmark, to test a second database.
+- Try telling the models the `UNWIND` rule in the prompt.
+- Repeat runs for the Groq models.

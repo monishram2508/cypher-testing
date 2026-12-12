@@ -1,0 +1,50 @@
+{
+  "gpt-5.4-nano": {
+    "answers": 240,
+    "correct": 65,
+    "repaired": 1,
+    "nowCorrect": 0
+  },
+  "gemini-3.1-flash-lite": {
+    "answers": 240,
+    "correct": 153,
+    "repaired": 0,
+    "nowCorrect": 0
+  },
+  "gpt-oss-120b": {
+    "answers": 240,
+    "correct": 169,
+    "repaired": 32,
+    "nowCorrect": 31
+  },
+  "claude-sonnet-5": {
+    "answers": 240,
+    "correct": 229,
+    "repaired": 0,
+    "nowCorrect": 0
+  },
+  "granite-4.0-h-small": {
+    "answers": 80,
+    "correct": 0,
+    "repaired": 0,
+    "nowCorrect": 0
+  },
+  "gemini-3-flash": {
+    "answers": 240,
+    "correct": 193,
+    "repaired": 25,
+    "nowCorrect": 25
+  },
+  "groq/qwen3.8-27b": {
+    "answers": 80,
+    "correct": 21,
+    "repaired": 3,
+    "nowCorrect": 1
+  },
+  "groq/gpt-oss-20b": {
+    "answers": 80,
+    "correct": 23,
+    "repaired": 5,
+    "nowCorrect": 0
+  }
+}

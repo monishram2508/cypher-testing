@@ -1,0 +1,130 @@
+{
+  "at": "2026-12-07T09:50:26.653Z",
+  "promptProfile": "structured",
+  "round": "hard",
+  "systemPrompt": "You are a Neo4j Cypher expert.\n          Convert the user's question into a single valid Cypher query.\n          \n          THIS DATABASE'S ACTUAL SCHEMA — use ONLY these:\n          Node labels: Author, Work, Language, Magazine, Genre\n          Relationship types: WROTE, USES_LANGUAGE, PUBLISHED_IN, HAS_GENRE\n          Property keys: bio, id, language, name, author, engInfo, genre, keywords, magazine, title, year, image, urduInfo, digitisedText, description, publication_date, type, keywordsUrdu, lastContributionBy, lastContributionAt\n\n          Never invent labels or relationship types not listed above.\n          \"keywords\" and \"keywordsUrdu\" are STRING ARRAY properties on Work\n          nodes (there is no Keyword node or HAS_KEYWORD relationship).\n          To match by keyword use:\n            any(k IN w.keywords WHERE toLower(k) = toLower(\"term\"))\n\n          How the schema fits together. Relationships exist ONLY in these\n          directions and ONLY between these labels:\n            (:Work)-[:HAS_GENRE]->(:Genre)\n            (:Work)-[:PUBLISHED_IN]->(:Magazine)\n            (:Author)-[:USES_LANGUAGE]->(:Language)\n            (:Author)-[:WROTE]->(:Work)\n\n          Properties each label actually has:\n            Author: bio, id, language, name\n            Genre: id, name, type\n            Language: id, name\n            Magazine: description, id, name, publication_date\n            Work: author, digitisedText, engInfo, genre, id, image, keywords, keywordsUrdu, magazine, title, urduInfo, year\n\n          Return exactly what the question asks for — if it asks for a count or\n          an average, return that value, not the underlying nodes.\n          Return ONLY the Cypher query, no explanation, no markdown, no backticks.\n\n          Conventions for this database:\n          - When a fact is stored both as a property and as a relationship (a\n            work's author, genre or magazine, an author's language), use the\n            relationship, unless the question asks about the property itself.\n          - Work.year is text, such as \"1949\", \"1950-05-28\", \"1926-1929\",\n            \"Not Dated\" or \"\". A work's publication year is the first four\n            characters when they are all digits. Otherwise it is unknown.\n          - Compare keywords ignoring case and surrounding spaces.\n          - Return one row per result, holding the values the question asks\n            for rather than whole nodes or lists.",
+  "dryRun": false,
+  "goldCount": 40,
+  "models": [
+    "groq/gpt-oss-20b"
+  ],
+  "schema": {
+    "labels": [
+      "Author",
+      "Work",
+      "Language",
+      "Magazine",
+      "Genre"
+    ],
+    "relationshipTypes": [
+      "WROTE",
+      "USES_LANGUAGE",
+      "PUBLISHED_IN",
+      "HAS_GENRE"
+    ],
+    "propertyKeys": [
+      "bio",
+      "id",
+      "language",
+      "name",
+      "author",
+      "engInfo",
+      "genre",
+      "keywords",
+      "magazine",
+      "title",
+      "year",
+      "image",
+      "urduInfo",
+      "digitisedText",
+      "description",
+      "publication_date",
+      "type",
+      "keywordsUrdu",
+      "lastContributionBy",
+      "lastContributionAt"
+    ],
+    "patterns": [
+      [
+        "Work",
+        "HAS_GENRE",
+        "Genre"
+      ],
+      [
+        "Work",
+        "PUBLISHED_IN",
+        "Magazine"
+      ],
+      [
+        "Author",
+        "USES_LANGUAGE",
+        "Language"
+      ],
+      [
+        "Author",
+        "WROTE",
+        "Work"
+      ]
+    ],
+    "labelProperties": {
+      "Author": [
+        "bio",
+        "id",
+        "language",
+        "name"
+      ],
+      "Genre": [
+        "id",
+        "name",
+        "type"
+      ],
+      "Language": [
+        "id",
+        "name"
+      ],
+      "Magazine": [
+        "description",
+        "id",
+        "name",
+        "publication_date"
+      ],
+      "Work": [
+        "author",
+        "digitisedText",
+        "engInfo",
+        "genre",
+        "id",
+        "image",
+        "keywords",
+        "keywordsUrdu",
+        "magazine",
+        "title",
+        "urduInfo",
+        "year"
+      ]
+    }
+  },
+  "summary": [
+    {
+      "model": "groq/gpt-oss-20b",
+      "provider": "groq",
+      "n": 40,
+      "correct": 14,
+      "exact": 14,
+      "entity": 17,
+      "complete": 22,
+      "gen_errors": 2,
+      "exec_errors": 7,
+      "blocked": 0,
+      "mean_latency_ms": 2025,
+      "mean_jaccard": "0.517",
+      "mean_recall": "0.603",
+      "correct_pct": "35.0%",
+      "exact_pct": "35.0%",
+      "entity_pct": "42.5%",
+      "complete_pct": "55.0%",
+      "exact_hard": "35.0%",
+      "complete_hard": "55.0%"
+    }
+  ]
+}

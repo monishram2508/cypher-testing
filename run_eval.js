@@ -18,7 +18,10 @@ const {
   buildPrompt
 } = require("./lib/prompts");
 const HERE = __dirname;
-const RESULTS = path.join(HERE, "results");
+const ROUNDS = {
+  first: { gold: "gold.jsonl", results: "results", conventions: false },
+  hard: { gold: "gold-hard.jsonl", results: "results/hard", conventions: true }
+};
 function parseArgs(argv) {
   const a = {
     flags: new Set(),
@@ -37,29 +40,34 @@ function parseArgs(argv) {
   return a;
 }
 function loadEnv() {
-  const candidates = [process.env.EVAL_ENV_FILE, path.join(HERE, ".env"), path.join(HERE, "..", "backend", ".env"), path.join(HERE, "..", "v4", "backend", ".env")].filter(Boolean);
-  for (const file of candidates) {
-    if (!fs.existsSync(file)) continue;
-    fs.readFileSync(file, "utf8").split("\n").forEach(line => {
-      const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*)$/i);
-      if (!m) return;
-      const key = m[1];
-      let val = m[2].trim().replace(/^["']|["']$/g, "");
-      if (process.env[key] === undefined) process.env[key] = val;
-    });
-    return file;
-  }
-  return null;
+  const files = [process.env.EVAL_ENV_FILE || path.join(HERE, ".env"), path.join(HERE, ".env.kaggle")].filter(f => fs.existsSync(f));
+  files.forEach(file => fs.readFileSync(file, "utf8").split("\n").forEach(line => {
+    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*)$/i);
+    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].trim().replace(/^["']|["']$/g, "");
+  }));
+  return files.map(f => path.basename(f)).join(", ");
+}
+async function mapPool(items, size, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: size }, worker));
+  return out;
 }
 const loadJson = f => JSON.parse(fs.readFileSync(f, "utf8"));
-function loadGold(limit) {
-  const file = path.join(HERE, "gold.jsonl");
+function loadGold(name, limit) {
+  const file = path.join(HERE, name);
   if (!fs.existsSync(file)) throw new Error(`No gold set at ${file}`);
   const rows = fs.readFileSync(file, "utf8").split("\n").map(l => l.trim()).filter(Boolean).map((l, i) => {
     try {
       return JSON.parse(l);
     } catch (e) {
-      throw new Error(`gold.jsonl line ${i + 1} is not valid JSON: ${e.message}`);
+      throw new Error(`${name} line ${i + 1} is not valid JSON: ${e.message}`);
     }
   });
   const seen = new Set();
@@ -88,6 +96,7 @@ function summarise(rows, models, gold) {
       model: m.id,
       provider: m.provider,
       n,
+      correct: mine.filter(r => r.answer_match === true).length,
       exact: mine.filter(r => r.exact_match === true).length,
       entity: mine.filter(r => r.entity_match === true).length,
       complete: mine.filter(r => r.entity_complete === true).length,
@@ -98,6 +107,7 @@ function summarise(rows, models, gold) {
       mean_jaccard: n ? (mine.reduce((a, r) => a + (Number(r.entity_jaccard) || 0), 0) / n).toFixed(3) : "0",
       mean_recall: n ? (mine.reduce((a, r) => a + (Number(r.entity_recall) || 0), 0) / n).toFixed(3) : "0"
     };
+    s.correct_pct = pct(s.correct, n);
     s.exact_pct = pct(s.exact, n);
     s.entity_pct = pct(s.entity, n);
     s.complete_pct = pct(s.complete, n);
@@ -109,18 +119,12 @@ function summarise(rows, models, gold) {
     return s;
   });
 }
-function printTable(summary, gold) {
-  const diffs = [...new Set(gold.map(g => g.difficulty || "unknown"))];
-  const cols = [["model", 26], ["n", 3], ["exact_pct", 9], ["complete_pct", 12], ["mean_recall", 11], ["gen_errors", 10], ["exec_errors", 11], ["blocked", 7], ["mean_latency_ms", 15]];
+function printTable(summary) {
+  const cols = [["model", 26], ["n", 3], ["correct_pct", 11], ["exact_pct", 9], ["gen_errors", 10], ["exec_errors", 11], ["blocked", 7], ["mean_latency_ms", 15]];
   const head = cols.map(([c, w]) => c.padEnd(w)).join(" ");
   console.log("\n" + head);
   console.log("-".repeat(head.length));
   summary.forEach(s => console.log(cols.map(([c, w]) => String(s[c]).padEnd(w)).join(" ")));
-  console.log("\nfound every gold entity (entity_complete), by difficulty");
-  const dh = ["model".padEnd(30), ...diffs.map(d => d.padEnd(10))].join(" ");
-  console.log(dh);
-  console.log("-".repeat(dh.length));
-  summary.forEach(s => console.log([s.model.padEnd(30), ...diffs.map(d => String(s[`complete_${d}`]).padEnd(10))].join(" ")));
 }
 async function main() {
   const args = parseArgs(process.argv);
@@ -137,9 +141,12 @@ async function main() {
     return;
   }
   console.log(envFile ? `config: ${envFile}` : "config: no .env found, using process environment");
-  const gold = loadGold(args.opts.limit);
+  const round = ROUNDS[args.opts.round || "hard"];
+  if (!round) throw new Error(`Unknown round. Available: ${Object.keys(ROUNDS).join(", ")}`);
+  const RESULTS = path.join(HERE, round.results);
+  const gold = loadGold(round.gold, args.opts.limit);
   const cfg = loadJson(path.join(HERE, "models.json"));
-  const promptName = args.opts.prompt || "production";
+  const promptName = args.opts.prompt || "plain";
   if (!PROMPTS[promptName]) {
     throw new Error(`Unknown prompt profile "${promptName}". Available: ${Object.keys(PROMPTS).join(", ")}`);
   }
@@ -163,7 +170,7 @@ async function main() {
         username: process.env.ARCHIVE_NEO4J_USERNAME,
         password: process.env.ARCHIVE_NEO4J_PASSWORD
       });
-      console.log(`connected: ${process.env.ARCHIVE_NEO4J_URI}`);
+      console.log("connected to Neo4j over HTTPS");
     } catch (err) {
       console.error("\n" + err.message + "\n");
       process.exit(2);
@@ -209,7 +216,7 @@ async function main() {
     };
     console.log("schema: EMPTY — no database and no cache, so the prompt has no schema to work from");
   }
-  const systemPrompt = buildPrompt(promptName, schema);
+  const systemPrompt = buildPrompt(promptName, schema, round);
   console.log(`prompt profile: ${promptName}`);
   console.log(`gold questions: ${gold.length}`);
   console.log(`models: ${models.map(m => m.id).join(", ")}\n`);
@@ -226,13 +233,13 @@ async function main() {
   const rows = [];
   for (const m of models) {
     process.stdout.write(`${m.id}\n`);
-    for (const g of gold) {
+    const answered = await mapPool(gold, m.concurrency ?? defaults.concurrency ?? 1, async g => {
       const gen = await generate({
         provider: m.provider,
         model: m.model,
         prompt: systemPrompt,
         question: g.question,
-        temperature: m.temperature ?? defaults.temperature ?? 0,
+        temperature: m.temperature === undefined ? defaults.temperature ?? 0 : m.temperature,
         maxTokens: m.maxTokens ?? defaults.maxTokens ?? 600,
         timeoutMs: m.timeoutMs ?? defaults.timeoutMs ?? 60000
       });
@@ -248,8 +255,11 @@ async function main() {
         generated_cypher: gen.cypher,
         gen_error: gen.ok ? "" : gen.error,
         gen_latency_ms: gen.ms,
+        gen_tokens: gen.tokens ?? "",
+        gen_usd: gen.usd ?? "",
         exec_error: "",
         blocked_write: false,
+        answer_match: "",
         exact_match: "",
         entity_match: "",
         entity_complete: "",
@@ -271,6 +281,7 @@ async function main() {
           const s = score(gr.records, cr.records);
           Object.assign(row, s);
         } else {
+          row.answer_match = false;
           row.exact_match = false;
           row.entity_match = false;
           row.entity_complete = false;
@@ -282,18 +293,19 @@ async function main() {
       } else if (gen.ok && !gen.cypher) {
         row.gen_error = "model returned no parseable Cypher";
       }
-      const mark = row.exact_match === true ? "=" : row.entity_complete === true ? "+" : row.gen_error ? "E" : row.blocked_write ? "W" : row.exec_error ? "!" : "x";
+      const mark = row.answer_match === true ? "=" : row.gen_error ? "E" : row.blocked_write ? "W" : row.exec_error ? "!" : "x";
       process.stdout.write(mark);
-      rows.push(row);
-    }
+      return row;
+    });
+    rows.push(...answered);
     process.stdout.write("\n");
   }
   if (driver) await driver.close();
   fs.mkdirSync(RESULTS, {
     recursive: true
   });
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-  const detailCols = ["model", "provider", "model_name", "qid", "difficulty", "category", "exact_match", "entity_match", "entity_complete", "entity_recall", "entity_jaccard", "gold_rows", "gen_rows", "gen_error", "exec_error", "blocked_write", "gen_latency_ms", "gold_exec_ms", "gen_exec_ms", "question", "gold_cypher", "generated_cypher"];
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19) + (args.opts.tag ? `-${args.opts.tag}` : "");
+  const detailCols = ["model", "provider", "model_name", "qid", "difficulty", "category", "answer_match", "row_diff", "exact_match", "entity_match", "entity_complete", "entity_recall", "entity_jaccard", "gold_rows", "gen_rows", "gen_error", "exec_error", "blocked_write", "gen_latency_ms", "gen_tokens", "gen_usd", "gold_exec_ms", "gen_exec_ms", "question", "gold_cypher", "generated_cypher"];
   const detailFile = path.join(RESULTS, `results-${stamp}.csv`);
   fs.writeFileSync(detailFile, toCsv(rows, detailCols));
   const summary = summarise(rows, models, gold);
@@ -305,20 +317,18 @@ async function main() {
   fs.writeFileSync(path.join(RESULTS, `run-${stamp}.json`), JSON.stringify({
     at: new Date().toISOString(),
     promptProfile: promptName,
+    round: args.opts.round || "hard",
+    systemPrompt,
     dryRun,
     goldCount: gold.length,
     models: models.map(m => m.id),
     schema,
     summary
   }, null, 2));
-  printTable(summary, gold);
+  printTable(summary);
   console.log(`\nper-query : ${path.relative(process.cwd(), detailFile)}`);
   console.log(`summary   : ${path.relative(process.cwd(), sumFile)}`);
-  console.log("\nlegend:  = exact   + found every gold entity   x wrong   ! query errored   E generation failed   W blocked as a write");
-  console.log("\nexact_pct is strict: shape and content must match.");
-  console.log("complete_pct asks only whether the model found every entity gold found, ignoring");
-  console.log("extras. That is the fairer read under the production prompt, which REQUIRES");
-  console.log("returning whole nodes for graph rendering instead of a bare projection.");
+  console.log("\nlegend:  = correct   x wrong   ! query errored   E generation failed   W blocked as a write");
 }
 main().catch(err => {
   console.error("\n" + (err && err.message ? err.message : err) + "\n");

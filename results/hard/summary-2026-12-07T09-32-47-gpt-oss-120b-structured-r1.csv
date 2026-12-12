@@ -1,0 +1,2 @@
+model,provider,n,correct,exact,entity,complete,gen_errors,exec_errors,blocked,mean_latency_ms,mean_jaccard,mean_recall,correct_pct,exact_pct,entity_pct,complete_pct,exact_hard,complete_hard
+gpt-oss-120b,kaggle,40,26,24,26,32,0,8,0,2929,0.718,0.800,65.0%,60.0%,65.0%,80.0%,60.0%,80.0%

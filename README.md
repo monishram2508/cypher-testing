@@ -3,67 +3,77 @@
 How accurately do language models turn plain-English questions into Cypher
 queries, and why do the weaker ones fail?
 
-Benchmarks language models on translating natural-language questions into
-Cypher, against a Neo4j graph of a literary archive (273 nodes: works by South
-Asian women writers in Urdu and Telugu). Scoring is by execution: each
-generated query is run and its rows compared with a hand-checked reference
-query.
+Language models are asked plain-English questions about a Neo4j graph of a
+literary archive (works by South Asian women writers in Urdu and Telugu). Each
+generated query is run on the database and its rows are compared with a checked
+reference query.
 
-Independent of the archive website. It needs only a Neo4j connection and a
-Groq key. Running open models is done on Kaggle notebooks, not locally.
+Research log: `NOTES.md`. There are two rounds:
 
-Research log: `NOTES.md`.
+| Round | Questions | Marking | Results |
+|---|---|---|---|
+| `hard` (default) | `gold-hard.jsonl`, 40 hard questions | `answer_match`, strict | `results/hard/` |
+| `first` | `gold.jsonl`, 20 questions | `entity_complete`, lenient | `results/` |
 
 ## Quick start
 
+Needs Node 18 or later, no packages. Copy `.env.example` to `.env` and fill it
+in. The database is reached over HTTPS (port 443), so campus Wi-Fi works.
+
+Most models run through Kaggle's model service, which is free up to a daily
+quota. With the Kaggle CLI (2.2.5 or later) logged in, get a two-hour token:
+
 ```bash
-npm install
-npm run discover            # what models can this machine actually call?
-npm run validate-gold       # do the reference queries run and return what they claim?
-npm run eval                # the benchmark
+kaggle benchmarks init -y --env-file .env.kaggle --example-file /tmp/example_task.py
+kaggle benchmarks quota
 ```
 
-Copy `.env.example` to `.env` and fill it in. Override the location with
-`EVAL_ENV_FILE=/path/to/.env`.
+Then:
 
-Needs `ARCHIVE_NEO4J_URI`, `ARCHIVE_NEO4J_USERNAME`, `ARCHIVE_NEO4J_PASSWORD`,
-and `GROQ_API_KEY`.
-
-Campus networks often block port 7687, which AuraDB uses. If `validate-gold`
-says it cannot reach Neo4j, switch to a phone hotspot.
-
-Groq's free tier limits tokens per minute. When a request is rate limited the
-harness waits for the time Groq asks for and retries, up to 8 times, so a
-full run is slow but complete.
-
-## Options
+```bash
+npm run validate-gold       # do the reference queries run?
+npm run eval -- --models claude-sonnet-5 --prompt structured
+npm run analyze             # merge all runs, sort the failures by kind
+npm run report              # write report/index.html
+npm test
+```
 
 | Flag | Effect |
 |---|---|
-| `--discover` | List callable Groq and Ollama models, write nothing |
-| `--validate-gold` | Run only the gold queries; check they execute and match `expected_rows` |
-| `--models a,b` | Restrict to these model ids from `models.json` |
-| `--prompt plain` | Use the neutral prompt instead of the app's production one |
-| `--prompt structured` | Neutral prompt plus how the schema fits together: relationship patterns and the properties of each label |
-| `--limit 5` | First N gold questions only |
-| `--dry-run` | Generate Cypher, execute nothing (works with the database down) |
+| `--round first` | Use the first round's questions |
+| `--models a,b` | Only these ids from `models.json` |
+| `--prompt plain` | Schema lists only (default) |
+| `--prompt structured` | Adds which labels each relationship connects and which properties each label has |
+| `--prompt production` | The archive app's own prompt |
+| `--limit 5` | First N questions only |
+| `--tag name` | Added to the result file names |
+| `--discover` | List models that can be called |
+| `--dry-run` | Generate queries without running them |
 
-## Analysis and report
+`node rescore.js <label>` re-runs the saved queries in `results/hard/` with the
+current scorer and keeps the old files in `results/hard/discarded/<label>/`.
+
+## The hard questions
+
+Eight types, five questions each: all or none, averages and shares, top of each
+group, several counts at once, chains of links, dates and gaps, keyword
+overlap, data mismatches. No question names a relationship to follow.
+
+They are defined in `tools/build_gold.js`. To check the answer key without
+Cypher, export the graph and recompute every answer in Python:
 
 ```bash
-npm run analyze             # merge the latest run per model and prompt, sort failures by kind
-npm run report              # write report/index.html from results/analysis.json
-npm test                    # self-checks for scoring and the failure sorter
-node rescore.js <label>     # re-run saved queries with the current scorer; old CSVs go to results/discarded/<label>/
+node tools/export_graph.js /tmp/graph.json && python3 tools/check_gold.py /tmp/graph.json
 ```
 
-Failure kinds, in the order they are tested: no query, query failed to run,
-labels/relationships/properties that do not exist, relationship followed the
-wrong way, relationship between node types it never connects, property taken
-from a different node type, missed aggregation, returned nothing, found some
-of the right answers, wrong answers.
+## Strict marking (`answer_match`)
 
-## How scoring works
+A query is correct when some choice of its returned columns gives exactly the
+reference rows. Column names, column order, row order, repeated rows, letter
+case and extra columns do not matter. Wrong numbers, missing rows and extra
+rows do. `row_diff` records how a wrong answer differs.
+
+## First-round scoring
 
 For each (model, question): generate Cypher → safety gate → execute gold and
 candidate → canonicalise → compare.
@@ -72,7 +82,6 @@ candidate → canonicalise → compare.
 
 Applied identically to both sides before comparing:
 
-- Neo4j `Integer` → JS number; temporal types → string
 - Node → its property map, element id discarded
 - Relationship → `{type, properties}`
 - **Arrays are sorted.** Cypher's `collect()` has no guaranteed order without an
@@ -145,24 +154,21 @@ person could write two different correct queries that return different rows.
    `Collection of Short Stories`, `Collection of Short Stories by different
    authors`, `Collection`. "How many short-story works" has no single answer.
 
-5. **104 of 162 works have an empty `keywords` array.** Keyword questions range
-   over 58 works, not 162.
-
-6. **Duplicate entities.** `Mundadugu` exists as two `Work` nodes with
+5. **Duplicate entities.** `Mundadugu` exists as two `Work` nodes with
    conflicting years; `Chalapathi Vijayvardhanam` as two `Author` nodes.
    Questions touching them return two rows where a human expects one.
 
-7. **The production prompt forbids what some questions ask for.** It instructs
+6. **The production prompt forbids what some questions ask for.** It instructs
    the model never to return a bare count or aggregate. The gold set contains
    aggregation questions by design, so those will fail under
    `--prompt production` and largely pass under `--prompt plain`. That gap is a
    real finding about the app, not a defect here. Run both and compare.
 
-8. **`LIMIT 50` is injected by the production prompt.** Where a gold answer
+7. **`LIMIT 50` is injected by the production prompt.** Where a gold answer
    would exceed 50 rows, gold pins `LIMIT` too, or the model is penalised for
    obeying its instructions.
 
-## The gold set
+## The first-round questions
 
 `gold.jsonl`, one JSON object per line:
 
@@ -179,13 +185,6 @@ person could write two different correct queries that return different rows.
 20 questions: 6 easy, 11 medium, 3 hard; 5 each of single-hop, multi-hop,
 filter and aggregation.
 
-> **These are candidates, not gold.** They were written by inspecting a schema
-> dump and have **not been executed against the live database** — the instance
-> was unreachable throughout. Run `npm run validate-gold` first. Any row
-> reporting `ERROR` or `ROWS?` needs correcting before the numbers mean
-> anything. The `expected_rows` values are derived from the 14 September backup,
-> so they will drift if the archive changes.
-
 ## Output
 
 Written to `results/`, timestamped:
@@ -197,10 +196,5 @@ Written to `results/`, timestamped:
 
 ## Adding a model
 
-Edit `models.json`. `npm run discover` lists what is callable. Groq and Ollama
-both speak the OpenAI chat format, so a new provider is an entry in
-`lib/providers.js`, not a new dependency.
-
-Note the Groq free tier carries **no Llama chat models** as of September 2026.
-`whisper-*` are speech, `llama-prompt-guard-*` are safety classifiers; neither
-is usable here.
+Edit `models.json`. Kaggle and Groq both speak the OpenAI chat format, so a new
+provider is one entry in `lib/providers.js`.

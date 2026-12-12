@@ -1,0 +1,2 @@
+model,provider,n,correct,exact,entity,complete,gen_errors,exec_errors,blocked,mean_latency_ms,mean_jaccard,mean_recall,correct_pct,exact_pct,entity_pct,complete_pct,exact_hard,complete_hard
+granite-4.0-h-small,kaggle,40,0,0,0,0,0,40,1,14556,0.000,0.000,0.0%,0.0%,0.0%,0.0%,0.0%,0.0%

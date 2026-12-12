@@ -1,0 +1,308 @@
+model,provider,model_name,qid,difficulty,category,answer_match,row_diff,exact_match,entity_match,entity_complete,entity_recall,entity_jaccard,gold_rows,gen_rows,gen_error,exec_error,blocked_write,gen_latency_ms,gen_tokens,gen_usd,gold_exec_ms,gen_exec_ms,question,gold_cypher,generated_cypher
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h01,hard,all-or-none,true,,true,true,true,1,1,9,9,,,false,2022,376,0.0001791,206,219,Which authors with at least two works have a known publication year for every one of their works? Return the author name.,"MATCH (a:Author)-[:WROTE]->(w:Work) WITH a, count(w) AS n, count(CASE WHEN w.year =~ '\\d{4}.*' THEN toInteger(left(w.year, 4)) END) AS dated WHERE n >= 2 AND dated = n RETURN a.name AS name","MATCH (a:Author)-[:WROTE]->(w:Work)
+WITH a, count(w) AS totalWorks, count(CASE WHEN w.year =~ '^\\d{4}.*' THEN 1 END) AS knownYearWorks
+WHERE totalWorks >= 2 AND knownYearWorks = totalWorks
+RETURN a.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h02,hard,all-or-none,false,,false,false,false,0,0,4,,,"Type mismatch: expected String but was List<Boolean>, List<Float>, List<Integer>, List<Number>, List<Point>, List<String>, List<Duration>, List<Date>, List<Time>, List<LocalTime>, List<LocalDateTime> or List<DateTime> (line 2, column 35 (offset: 79))",false,2820,649,0.00027747,215,191,Which magazines published at least one work in the 1990s but nothing before 1980? Return the magazine name.,"MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine) WITH m, collect(CASE WHEN w.year =~ '\\d{4}.*' THEN toInteger(left(w.year, 4)) END) AS ys WHERE any(y IN ys WHERE y >= 1990 AND y < 2000) AND none(y IN ys WHERE y < 1980) RETURN m.name AS name","MATCH (m:Magazine)<-[:PUBLISHED_IN]-(w:Work)
+WHERE size(w.year) >= 4 AND w.year[0..4] =~ '\\d{4}'
+  AND toInteger(w.year[0..4]) >= 1990 AND toInteger(w.year[0..4]) <= 1999
+WITH DISTINCT m
+WHERE NOT EXISTS {
+  MATCH (m)<-[:PUBLISHED_IN]-(w2:Work)
+  WHERE size(w2.year) >= 4 AND w2.year[0..4] =~ '\\d{4}'
+    AND toInteger(w2.year[0..4]) < 1980
+}
+RETURN m.name AS magazineName"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h03,hard,all-or-none,true,,true,true,true,1,1,9,9,,,false,2596,595,0.00025794,197,217,Which authors with at least one work have had every one of their works published in a magazine? Return the author name.,"MATCH (a:Author)-[:WROTE]->(w:Work) WITH a, count(w) AS n, sum(CASE WHEN EXISTS { (w)-[:PUBLISHED_IN]->(:Magazine) } THEN 1 ELSE 0 END) AS p WHERE n = p RETURN a.name AS name","MATCH (a:Author)-[:WROTE]->(w:Work)
+WITH a, collect(w) AS works, count(w) AS total
+WHERE total > 0 AND all(w IN works WHERE (w)-[:PUBLISHED_IN]->(:Magazine))
+RETURN a.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h04,hard,all-or-none,true,,true,true,true,1,1,5,5,,,false,2798,669,0.00028485,204,234,Which genres contain no work by any author who writes in Telugu? Include genres that have no works at all. Return the genre name.,"MATCH (g:Genre) WHERE NOT EXISTS { (g)<-[:HAS_GENRE]-(:Work)<-[:WROTE]-(:Author)-[:USES_LANGUAGE]->(:Language {name: ""Telugu""}) } RETURN g.name AS name","MATCH (g:Genre)
+WHERE NOT EXISTS {
+    MATCH (w:Work)-[:HAS_GENRE]->(g)
+    MATCH (a:Author)-[:WROTE]->(w)
+    MATCH (a)-[:USES_LANGUAGE]->(l:Language)
+    WHERE toLower(l.name) = 'telugu'
+}
+RETURN g.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h05,hard,all-or-none,true,,true,true,true,1,1,2,2,,,false,3034,587,0.00025542,191,229,Which authors who write in Telugu have at least one work with a genre but have never been published in a magazine? Return the author name.,"MATCH (a:Author)-[:USES_LANGUAGE]->(:Language {name: ""Telugu""}) WHERE EXISTS { (a)-[:WROTE]->(:Work)-[:HAS_GENRE]->(:Genre) } AND NOT EXISTS { (a)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(:Magazine) } RETURN a.name AS name","MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language {name: ""Telugu""})
+WHERE NOT ((a)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(:Magazine))
+MATCH (a)-[:WROTE]->(w:Work)-[:HAS_GENRE]->(:Genre)
+RETURN DISTINCT a.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h06,hard,vs-average,false,,false,false,false,0,0,3,,,"Invalid input 'WHERE': expected 'ORDER BY', 'CALL', 'CREATE', 'LOAD CSV', 'DELETE', 'DETACH', 'FILTER', 'FINISH', 'FOR', 'FOREACH', 'INSERT', 'LET', 'LIMIT', 'MATCH', 'MERGE', 'NEXT', 'NODETACH', 'OFFSET', 'OPTIONAL', 'REMOVE', 'RETURN', 'SET', 'SHOW', 'SKIP', 'TERMINATE', 'UNION', 'UNWIND', 'USE', ",false,2288,514,0.00022968,210,189,Which authors have written more than three times as many works as the average author? Average over all authors in the archive. Return the author name and the number of works.,"MATCH (a:Author) WITH a, COUNT { (a)-[:WROTE]->(:Work) } AS n WITH collect({name: a.name, n: n}) AS rows, avg(n) AS mean UNWIND rows AS r WITH r, mean WHERE r.n > 3 * mean RETURN r.name AS name, r.n AS works","MATCH (a:Author)
+OPTIONAL MATCH (a)-[:WROTE]->(w:Work)
+WITH a, count(w) AS workCount
+WITH collect({author:a, cnt:workCount}) AS authorCounts, avg(workCount) AS avgWorks
+UNWIND authorCounts AS ac
+WHERE ac.cnt > 3 * avgWorks
+RETURN ac.author.name AS author, ac.cnt AS works"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h07,hard,vs-average,false,,false,false,false,0,0,5,,,"Invalid input 'WHERE': expected 'ORDER BY', 'CALL', 'CREATE', 'LOAD CSV', 'DELETE', 'DETACH', 'FILTER', 'FINISH', 'FOR', 'FOREACH', 'INSERT', 'LET', 'LIMIT', 'MATCH', 'MERGE', 'NEXT', 'NODETACH', 'OFFSET', 'OPTIONAL', 'REMOVE', 'RETURN', 'SET', 'SHOW', 'SKIP', 'TERMINATE', 'UNION', 'UNWIND', 'USE', ",false,1990,457,0.00020799,204,181,Which magazines published more works than the average magazine did? Return the magazine name and the number of works.,"MATCH (m:Magazine) WITH m, COUNT { (:Work)-[:PUBLISHED_IN]->(m) } AS n WITH collect({name: m.name, n: n}) AS rows, avg(n) AS mean UNWIND rows AS r WITH r, mean WHERE r.n > mean RETURN r.name AS name, r.n AS works","MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine)
+WITH m, count(w) AS workCount
+WITH collect({magazine:m, count:workCount}) AS data, avg(workCount) AS avgCount
+UNWIND data AS d
+WHERE d.count > avgCount
+RETURN d.magazine.name AS magazine, d.count AS works
+ORDER BY d.count DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h08,hard,vs-average,true,,true,true,true,1,1,1,1,,,false,2468,497,0.00022356,208,259,"What percentage of all works in the archive were written by an author who writes in Urdu? Return a number from 0 to 100, rounded to one decimal place.","MATCH (w:Work) WITH count(w) AS total, sum(CASE WHEN EXISTS { (w)<-[:WROTE]-(:Author)-[:USES_LANGUAGE]->(:Language {name: ""Urdu""}) } THEN 1 ELSE 0 END) AS urdu RETURN round(100.0 * urdu / total, 1) AS pct","MATCH (w:Work)
+WITH count(w) AS total
+MATCH (a:Author)-[:WROTE]->(w2:Work), (a)-[:USES_LANGUAGE]->(l:Language)
+WHERE toLower(l.name) = ""urdu""
+WITH total, count(DISTINCT w2) AS urduCount
+RETURN CASE WHEN total = 0 THEN 0 ELSE round((urduCount * 100.0 / total) * 10) / 10.0 END AS percentage"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h09,hard,vs-average,true,,true,true,true,1,1,1,1,,,false,1511,289,0.00014688,206,218,"What is the median number of works per magazine, counting all magazines?","MATCH (m:Magazine) WITH COUNT { (:Work)-[:PUBLISHED_IN]->(m) } AS n RETURN percentileCont(n, 0.5) AS median","MATCH (m:Magazine)
+OPTIONAL MATCH (w:Work)-[:PUBLISHED_IN]->(m)
+WITH m, count(w) AS workCount
+RETURN percentileCont(workCount, 0.5) AS medianWorksPerMagazine"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h10,hard,vs-average,true,,true,true,true,1,1,1,1,,,false,2515,587,0.00025596,294,232,"What share of the works published in magazines appeared in the three magazines with the most works? Return a percentage from 0 to 100, rounded to one decimal place.","MATCH (m:Magazine) WITH COUNT { (:Work)-[:PUBLISHED_IN]->(m) } AS n ORDER BY n DESC WITH collect(n) AS ns RETURN round(100.0 * reduce(s = 0, x IN ns[0..3] | s + x) / reduce(s = 0, x IN ns | s + x), 1) AS pct","MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine)
+WITH m, count(w) AS cnt
+ORDER BY cnt DESC
+LIMIT 3
+WITH sum(cnt) AS topWorks
+MATCH (w2:Work)-[:PUBLISHED_IN]->()
+WITH topWorks, count(w2) AS totalWorks
+RETURN round(toFloat(topWorks) * 100.0 / totalWorks * 10) / 10.0 AS percentage"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h11,hard,top-per-group,false,,false,false,false,0,0,7,,,"Invalid input 'WHERE': expected 'ORDER BY', 'CALL', 'CREATE', 'LOAD CSV', 'DELETE', 'DETACH', 'FILTER', 'FINISH', 'FOR', 'FOREACH', 'INSERT', 'LET', 'LIMIT', 'MATCH', 'MERGE', 'NEXT', 'NODETACH', 'OFFSET', 'OPTIONAL', 'REMOVE', 'RETURN', 'SET', 'SHOW', 'SKIP', 'TERMINATE', 'UNION', 'UNWIND', 'USE', ",false,4563,1186,0.00047259,277,203,"For each magazine with at least three works, which author has the most works in it? If authors tie, return all of them. Return the magazine name, the author name and that author's number of works in the magazine.","MATCH (m:Magazine) WHERE COUNT { (:Work)-[:PUBLISHED_IN]->(m) } >= 3 MATCH (a:Author)-[:WROTE]->(w:Work)-[:PUBLISHED_IN]->(m) WITH m, a, count(DISTINCT w) AS n WITH m, collect({name: a.name, n: n}) AS rows, max(n) AS best UNWIND rows AS r WITH m, r, best WHERE r.n = best RETURN m.name AS magazine, r.name AS author, r.n AS works","MATCH (m:Magazine)<-[:PUBLISHED_IN]-(w:Work)
+WITH m, collect(w) AS works, count(w) AS totalWorks
+WHERE totalWorks >= 3
+UNWIND works AS w
+MATCH (a:Author)-[:WROTE]->(w)
+WITH m, a, count(w) AS authorWorks
+WITH m, collect({author:a, cnt:authorWorks}) AS authorCounts, max(authorWorks) AS maxCnt
+UNWIND authorCounts AS ac
+WHERE ac.cnt = maxCnt
+RETURN m.name AS magazine, ac.author.name AS author, ac.cnt AS workCount
+ORDER BY magazine, author"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h12,hard,top-per-group,true,,true,false,true,1,0.538462,7,7,,,false,2892,742,0.00031248,260,230,"For each genre, which work has the earliest known publication year? If works tie, return all of them. Leave out genres with no dated work. Return the genre name, the work title and the year.","MATCH (w:Work)-[:HAS_GENRE]->(g:Genre) WITH g, w, CASE WHEN w.year =~ '\\d{4}.*' THEN toInteger(left(w.year, 4)) END AS y WHERE y IS NOT NULL WITH g, min(y) AS first, collect({t: w.title, y: y}) AS rows UNWIND rows AS r WITH g, first, r WHERE r.y = first RETURN g.name AS genre, r.t AS title, first AS year","MATCH (w:Work)-[:HAS_GENRE]->(g:Genre)
+WHERE w.year =~ '^\\d{4}.*'
+WITH g, toInteger(substring(w.year,0,4)) AS yr
+WITH g, min(yr) AS minYr
+MATCH (w2:Work)-[:HAS_GENRE]->(g)
+WHERE w2.year =~ '^\\d{4}.*' AND toInteger(substring(w2.year,0,4)) = minYr
+RETURN g.name AS genre, w2.title AS title, minYr AS year
+ORDER BY genre"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h13,hard,top-per-group,true,,true,false,true,1,0.5,5,5,,,false,5715,1556,0.00060588,247,305,"For each author published in at least two different magazines, in which magazine did they appear in the earliest year? If magazines tie on that year, return all of them. Return the author name, the magazine name and the year.","MATCH (a:Author)-[:WROTE]->(w:Work)-[:PUBLISHED_IN]->(m:Magazine) WITH a, m, min(CASE WHEN w.year =~ '\\d{4}.*' THEN toInteger(left(w.year, 4)) END) AS y WITH a, count(m) AS mags, min(y) AS first, collect({m: m.name, y: y}) AS rows WHERE mags >= 2 UNWIND rows AS r WITH a, first, r WHERE r.y = first RETURN a.name AS author, r.m AS magazine, first AS year","MATCH (a:Author)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(mag:Magazine)
+WITH a, collect(DISTINCT mag) AS mags
+WHERE size(mags) >= 2
+MATCH (a)-[:WROTE]->(w:Work)-[:PUBLISHED_IN]->(m:Magazine)
+WITH a, mags,
+     CASE WHEN w.year =~ '^\\d{4}.*' THEN toInteger(substring(w.year,0,4)) ELSE null END AS pubYear
+WHERE pubYear IS NOT NULL
+WITH a, mags, min(pubYear) AS earliestYear
+MATCH (a)-[:WROTE]->(w2:Work)-[:PUBLISHED_IN]->(mag2:Magazine)
+WHERE (CASE WHEN w2.year =~ '^\\d{4}.*' THEN toInteger(substring(w2.year,0,4)) ELSE null END) = earliestYear
+RETURN a.name AS author, mag2.name AS magazine, earliestYear AS year
+ORDER BY author, magazine"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h14,hard,top-per-group,true,,true,true,true,1,1,1,1,,,false,1993,452,0.00020718,210,217,Which decade has the most works with a known publication year? Return the first year of the decade (for example 1960) and the number of works.,"MATCH (w:Work) WITH CASE WHEN w.year =~ '\\d{4}.*' THEN toInteger(left(w.year, 4)) END AS y WHERE y IS NOT NULL WITH y / 10 * 10 AS decade, count(*) AS n ORDER BY n DESC LIMIT 1 RETURN decade, n AS works","MATCH (w:Work)
+WHERE w.year =~ '\\d{4}.*'
+WITH toInteger(substring(w.year,0,4)) AS yr
+WITH floor(yr/10)*10 AS decadeStart, count(*) AS workCount
+RETURN decadeStart, workCount
+ORDER BY workCount DESC
+LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h15,hard,top-per-group,false,,false,false,false,0,0,1,,,"Invalid input 'WHERE': expected 'ORDER BY', 'CALL', 'CREATE', 'LOAD CSV', 'DELETE', 'DETACH', 'FILTER', 'FINISH', 'FOR', 'FOREACH', 'INSERT', 'LET', 'LIMIT', 'MATCH', 'MERGE', 'NEXT', 'NODETACH', 'OFFSET', 'OPTIONAL', 'REMOVE', 'RETURN', 'SET', 'SHOW', 'SKIP', 'TERMINATE', 'UNION', 'UNWIND', 'USE', ",false,4885,1255,0.00049725,243,186,"Among authors who have been published in a magazine, who has the second-highest total number of works in the archive? If authors tie for second, return all of them. Return the author name and the total.","MATCH (a:Author) WHERE EXISTS { (a)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(:Magazine) } WITH a, COUNT { (a)-[:WROTE]->(:Work) } AS n WITH collect({name: a.name, n: n}) AS rows, collect(DISTINCT n) AS ns WITH rows, apoc.coll.sort(ns)[-2] AS second UNWIND rows AS r WITH r, second WHERE r.n = second RETURN r.name AS name, r.n AS works","MATCH (a:Author)-[:WROTE]->(w:Work)
+WITH a, count(w) AS totalWorks
+WHERE EXISTS {
+  MATCH (a)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(:Magazine)
+}
+WITH a.name AS name, totalWorks
+ORDER BY totalWorks DESC
+WITH collect({name:name, total:totalWorks}) AS rows, collect(DISTINCT totalWorks) AS distinctTotals
+UNWIND distinctTotals AS dt
+WITH rows, dt
+ORDER BY dt DESC
+WITH rows, collect(dt) AS sortedTotals
+WITH rows, sortedTotals[1] AS secondTotal
+UNWIND rows AS r
+WHERE r.total = secondTotal
+RETURN r.name AS name, r.total AS total"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h16,hard,several-counts,false,wrong_values,false,true,true,1,1,14,14,,,false,2162,517,0.00023166,201,221,"For each author who has been published in at least one magazine, return the author name, their total number of works, the number of different magazines they appeared in, and the number of different genres across all their works.","MATCH (a:Author)-[:WROTE]->(w:Work) OPTIONAL MATCH (w)-[:PUBLISHED_IN]->(m:Magazine) OPTIONAL MATCH (w)-[:HAS_GENRE]->(g:Genre) WITH a, count(DISTINCT w) AS works, count(DISTINCT m) AS mags, count(DISTINCT g) AS genres WHERE mags > 0 RETURN a.name AS name, works, mags, genres","MATCH (a:Author)-[:WROTE]->(w:Work)-[:PUBLISHED_IN]->(m:Magazine)
+OPTIONAL MATCH (w)-[:HAS_GENRE]->(g:Genre)
+WITH a, count(DISTINCT w) AS totalWorks, count(DISTINCT m) AS magazineCount, count(DISTINCT g) AS genreCount
+RETURN a.name AS authorName, totalWorks, magazineCount, genreCount
+ORDER BY authorName"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h17,hard,several-counts,true,,true,true,true,1,1,2,2,,,false,3209,751,0.00031518,180,235,"For each language, return its name, the number of authors who write in it, the number of works by those authors, and the number of different magazines those works appeared in.","MATCH (l:Language) OPTIONAL MATCH (l)<-[:USES_LANGUAGE]-(a:Author) OPTIONAL MATCH (a)-[:WROTE]->(w:Work) OPTIONAL MATCH (w)-[:PUBLISHED_IN]->(m:Magazine) RETURN l.name AS name, count(DISTINCT a) AS authors, count(DISTINCT w) AS works, count(DISTINCT m) AS mags","MATCH (l:Language)<-[:USES_LANGUAGE]-(a:Author)
+OPTIONAL MATCH (a)-[:WROTE]->(w:Work)
+OPTIONAL MATCH (w)-[:PUBLISHED_IN]->(m:Magazine)
+WITH l, a, w, m
+WITH l,
+     collect(DISTINCT a) AS authors,
+     collect(DISTINCT w) AS works,
+     collect(DISTINCT m) AS mags
+RETURN l.name AS language,
+       size(authors) AS authorCount,
+       size(works) AS workCount,
+       size(mags) AS magazineCount
+ORDER BY language"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h18,hard,several-counts,true,,true,true,true,1,1,12,12,,,false,2820,733,0.00030789,197,245,"For each magazine, return its name, the number of works published in it, and how many of those works have no linked author.","MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine) RETURN m.name AS name, count(w) AS works, sum(CASE WHEN EXISTS { (:Author)-[:WROTE]->(w) } THEN 0 ELSE 1 END) AS orphans","MATCH (m:Magazine)
+OPTIONAL MATCH (w:Work)-[:PUBLISHED_IN]->(m)
+WITH m, w
+WITH m,
+     count(w) AS totalWorks,
+     sum(CASE WHEN w IS NOT NULL AND NOT EXISTS((:Author)-[:WROTE]->(w)) THEN 1 ELSE 0 END) AS worksWithoutAuthor
+RETURN m.name AS name, totalWorks, worksWithoutAuthor
+ORDER BY name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h19,hard,several-counts,true,,true,true,true,1,1,3,3,,,false,2976,721,0.00030474,202,228,"Genres have a type, such as Fiction. For each type, return the type, the number of genres of that type (including genres with no works), and the number of works in those genres.","MATCH (g:Genre) OPTIONAL MATCH (w:Work)-[:HAS_GENRE]->(g) RETURN g.type AS type, count(DISTINCT g) AS genres, count(DISTINCT w) AS works","MATCH (g:Genre)
+OPTIONAL MATCH (w:Work)-[:HAS_GENRE]->(g)
+WITH g.type AS type, count(DISTINCT g) AS genreCount, count(DISTINCT w) AS workCount
+RETURN type, genreCount, workCount ORDER BY type"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h20,hard,several-counts,false,no_rows,false,false,false,0,0,3,0,,,false,5326,1412,0.00055242,181,279,"For each author who writes in Urdu, return the author name, their number of works, and the number of different keywords across those works.","MATCH (a:Author)-[:USES_LANGUAGE]->(:Language {name: ""Urdu""}) MATCH (a)-[:WROTE]->(w:Work) UNWIND (CASE WHEN size(coalesce(w.keywords, [])) = 0 THEN [null] ELSE w.keywords END) AS k RETURN a.name AS name, count(DISTINCT w) AS works, count(DISTINCT toLower(trim(k))) AS keywords","MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language)
+WHERE toLower(l.language) = 'urdu'
+OPTIONAL MATCH (a)-[:WROTE]->(w:Work)
+WITH a, count(DISTINCT w) AS workCount, collect(DISTINCT w) AS works
+UNWIND CASE WHEN size(works) = 0 THEN [null] ELSE works END AS w
+UNWIND CASE WHEN w IS NULL THEN [] ELSE w.keywords END AS kw
+WITH a, workCount, collect(DISTINCT toLower(trim(kw))) AS distinctKw
+RETURN a.name AS author, workCount, size(distinctKw) AS keywordCount
+ORDER BY author"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h21,hard,network,true,,true,true,true,1,1,3,3,,,false,7487,1942,0.00074448,198,307,"Which authors never appeared in the same magazine as Achanta Sarada Devi, but did appear in the same magazine as some other author who shared a magazine with Achanta Sarada Devi? Return the author name.","MATCH (s:Author {name: ""Achanta Sarada Devi""})-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(:Magazine)<-[:PUBLISHED_IN]-(:Work)<-[:WROTE]-(b:Author) WHERE b <> s WITH s, collect(DISTINCT b) AS direct UNWIND direct AS b MATCH (b)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(:Magazine)<-[:PUBLISHED_IN]-(:Work)<-[:WROTE]-(c:Author) WHERE c <> s AND NOT c IN direct RETURN DISTINCT c.name AS name","MATCH (a:Author {name: ""Achanta Sarada Devi""})
+MATCH (a)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(magA:Magazine)
+WITH a, collect(distinct magA) AS achantaMags
+MATCH (b:Author)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(magShared:Magazine)
+WHERE b <> a AND magShared IN achantaMags
+MATCH (b)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(magB:Magazine)
+WITH a, achantaMags, b, collect(distinct magB) AS bMags
+UNWIND bMags AS mb
+MATCH (authorA:Author)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(mb)
+WHERE authorA <> a AND authorA <> b
+AND NOT EXISTS {
+    MATCH (authorA)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(magX:Magazine)
+    WHERE magX IN achantaMags
+}
+RETURN DISTINCT authorA.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h22,hard,network,true,,true,true,true,1,1,1,1,,,false,1564,328,0.00016281,193,226,"Using only authorship and magazine-publication links, how many relationships long is the shortest path between the authors Dvivedula Vishalakshi and Achanta Sarada Devi?","MATCH p = shortestPath((a:Author {name: ""Dvivedula Vishalakshi""})-[:WROTE|PUBLISHED_IN*]-(b:Author {name: ""Achanta Sarada Devi""})) RETURN length(p) AS hops","MATCH (a:Author {name: ""Dvivedula Vishalakshi""}), (b:Author {name: ""Achanta Sarada Devi""}), p = shortestPath((a)-[:WROTE|PUBLISHED_IN*]-(b))
+RETURN length(p) AS shortestPathLength"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h23,hard,network,true,,true,true,true,1,1,1,1,,,false,3541,887,0.00036387,183,276,"Which pairs of magazines have at least two authors in common? Return each pair once, with the alphabetically first magazine name first, and the number of shared authors.","MATCH (m:Magazine)<-[:PUBLISHED_IN]-(:Work)<-[:WROTE]-(a:Author)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(n:Magazine) WHERE m.name < n.name WITH m, n, count(DISTINCT a) AS shared WHERE shared >= 2 RETURN m.name AS first, n.name AS second, shared","MATCH (a:Author)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(m:Magazine)
+WITH m, collect(DISTINCT a) AS authors
+MATCH (m2:Magazine)
+WHERE m.name < m2.name
+MATCH (a2:Author)-[:WROTE]->(:Work)-[:PUBLISHED_IN]->(m2)
+WITH m, authors, m2, collect(DISTINCT a2) AS authors2
+WITH m.name AS mag1, m2.name AS mag2, [a IN authors WHERE a IN authors2] AS shared
+WHERE size(shared) >= 2
+RETURN mag1, mag2, size(shared) AS sharedAuthors
+ORDER BY mag1, mag2"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h24,hard,network,true,,false,false,true,1,0.666667,2,2,,,false,3394,899,0.000369,214,262,"Which pairs of different authors were published in the same magazine in the same year? Return each pair once per magazine and year, with the alphabetically first author name first, then the magazine name and the year.","MATCH (a:Author)-[:WROTE]->(v:Work)-[:PUBLISHED_IN]->(m:Magazine)<-[:PUBLISHED_IN]-(w:Work)<-[:WROTE]-(b:Author) WHERE a.name < b.name WITH a, b, m, CASE WHEN v.year =~ '\\d{4}.*' THEN toInteger(left(v.year, 4)) END AS y, CASE WHEN w.year =~ '\\d{4}.*' THEN toInteger(left(w.year, 4)) END AS z WHERE y = z RETURN DISTINCT a.name AS first, b.name AS second, m.name AS magazine, y AS year","MATCH (a1:Author)-[:WROTE]->(w1:Work)-[:PUBLISHED_IN]->(m:Magazine)
+WHERE w1.year =~ '\\d{4}.*'
+WITH a1, m, substring(w1.year,0,4) AS yr
+MATCH (a2:Author)-[:WROTE]->(w2:Work)-[:PUBLISHED_IN]->(m)
+WHERE w2.year =~ '\\d{4}.*' AND substring(w2.year,0,4)=yr AND a1 <> a2
+WITH a1.name AS name1, a2.name AS name2, m.name AS mag, yr
+WHERE name1 < name2
+RETURN DISTINCT name1 AS author1, name2 AS author2, mag AS magazine, yr AS year
+ORDER BY mag, yr, author1, author2"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h25,hard,network,true,,true,true,true,1,1,1,1,,,false,8367,2252,0.00085554,199,262,"Two authors are linked if they appeared in the same magazine. Starting from T.V Ratnavali and following such links any number of times, how many other authors can be reached?","MATCH (s:Author {name: ""T.V Ratnavali""})-[:WROTE|PUBLISHED_IN*1..24]-(b:Author) WHERE b <> s RETURN count(DISTINCT b) AS reachable","MATCH (start:Author {name: ""T.V Ratnavali""})
+MATCH (start)-[:WROTE*0..]->(:Work)-[:PUBLISHED_IN*0..]->(:Magazine)<-[:PUBLISHED_IN*0..]-(:Work)<-[:WROTE*0..]-(other:Author)
+WHERE other <> start
+RETURN count(DISTINCT other) AS reachableAuthors"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h26,hard,time,true,,true,true,true,1,1,3,3,,,false,2043,470,0.00021339,208,237,Which three authors have the longest span between the earliest and latest known publication year of their works? Return the author name and the span in years.,"MATCH (a:Author)-[:WROTE]->(w:Work) WITH a, CASE WHEN w.year =~ '\\d{4}.*' THEN toInteger(left(w.year, 4)) END AS y WHERE y IS NOT NULL WITH a, max(y) - min(y) AS span ORDER BY span DESC LIMIT 3 RETURN a.name AS name, span","MATCH (a:Author)-[:WROTE]->(w:Work)
+WHERE w.year =~ '\\d{4}.*'
+WITH a, toInteger(substring(w.year, 0, 4)) AS yr
+WITH a, min(yr) AS minYear, max(yr) AS maxYear
+WITH a, (maxYear - minYear) AS span
+RETURN a.name AS author, span
+ORDER BY span DESC, author
+LIMIT 3"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h27,hard,time,true,,true,true,true,1,1,9,9,,,false,3466,901,0.00036936,211,236,"How many works with a known publication year did authors who write in Telugu produce in each decade? Return the first year of the decade and the number of works, leaving out decades with none.","MATCH (:Language {name: ""Telugu""})<-[:USES_LANGUAGE]-(:Author)-[:WROTE]->(w:Work) WITH DISTINCT w, CASE WHEN w.year =~ '\\d{4}.*' THEN toInteger(left(w.year, 4)) END AS y WHERE y IS NOT NULL RETURN y / 10 * 10 AS decade, count(w) AS works","MATCH (a:Author)-[:WROTE]->(w:Work), (a)-[:USES_LANGUAGE]->(l:Language)
+WHERE (l.name = ""Telugu"" OR l.language = ""Telugu"") AND w.year =~ '^\\d{4}.*'
+WITH toInteger(substring(w.year,0,4)) AS yr
+WITH (toInteger(yr/10)*10) AS decade, count(*) AS workCount
+RETURN decade AS decadeStart, workCount
+ORDER BY decadeStart"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h28,hard,time,true,,false,false,false,0,0,8,8,,,false,2018,455,0.00020745,190,211,In which years did works appear in at least two different magazines? Return the year and the number of different magazines.,"MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine) WITH CASE WHEN w.year =~ '\\d{4}.*' THEN toInteger(left(w.year, 4)) END AS y, count(DISTINCT m) AS mags WHERE y IS NOT NULL AND mags >= 2 RETURN y AS year, mags","MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine)
+WHERE w.year IS NOT NULL AND w.year =~ '^\\d{4}.*'
+WITH substring(w.year, 0, 4) AS year, m
+WITH year, collect(DISTINCT m) AS mags
+WHERE size(mags) >= 2
+RETURN year, size(mags) AS magazineCount
+ORDER BY year"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h29,hard,time,false,wrong_values,false,true,true,1,1,7,7,,,false,3127,784,0.00032751,215,222,"For each magazine with at least two dated works, sort its works by publication year. What is the longest gap, in years, between one work and the next? Return the magazine name and the gap.","MATCH (w:Work)-[:PUBLISHED_IN]->(m:Magazine) WITH m, CASE WHEN w.year =~ '\\d{4}.*' THEN toInteger(left(w.year, 4)) END AS y WHERE y IS NOT NULL WITH m, y ORDER BY y WITH m, collect(y) AS ys WHERE size(ys) >= 2 UNWIND range(0, size(ys) - 2) AS i RETURN m.name AS name, max(ys[i + 1] - ys[i]) AS gap","MATCH (m:Magazine)<-[:PUBLISHED_IN]-(w:Work)
+WHERE w.year =~ '^\\d{4}.*'
+WITH m, toInteger(substring(w.year,0,4)) AS yr
+ORDER BY m.name, yr
+WITH m, collect(yr) AS years
+WHERE size(years) >= 2
+WITH m, [i IN range(0, size(years)-2) | years[i+1] - years[i]] AS gaps
+RETURN m.name AS magazine, max(gaps) AS longestGap
+ORDER BY longestGap DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h30,hard,time,false,,false,false,false,0,0,8,,,"Invalid input 'WHERE': expected 'ORDER BY', 'CALL', 'CREATE', 'LOAD CSV', 'DELETE', 'DETACH', 'FILTER', 'FINISH', 'FOR', 'FOREACH', 'INSERT', 'LET', 'LIMIT', 'MATCH', 'MERGE', 'NEXT', 'NODETACH', 'OFFSET', 'OPTIONAL', 'REMOVE', 'RETURN', 'SET', 'SHOW', 'SKIP', 'TERMINATE', 'UNION', 'UNWIND', 'USE', ",false,1960,459,0.00020907,211,187,Which authors have works in two consecutive calendar years? Return the author name and the earlier year of each such pair of years.,"MATCH (a:Author)-[:WROTE]->(w:Work) WITH a, collect(DISTINCT CASE WHEN w.year =~ '\\d{4}.*' THEN toInteger(left(w.year, 4)) END) AS ys UNWIND ys AS y WITH a, ys, y WHERE (y + 1) IN ys RETURN a.name AS name, y AS year","MATCH (a:Author)-[:WROTE]->(w:Work)
+WHERE w.year =~ '\\d{4}.*'
+WITH a, toInteger(substring(w.year, 0, 4)) AS yr
+WITH a, collect(DISTINCT yr) AS years
+UNWIND years AS y1
+WHERE y1 + 1 IN years
+RETURN a.name AS author, y1 AS earlierYear
+ORDER BY a.name, y1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h31,hard,keywords,true,,true,true,true,1,1,1,1,,,false,7653,2006,0.00076779,195,279,"Leaving out 'women', 'telugu' and 'women's writing', which keyword is used by the largest number of different authors? If keywords tie, return all of them. Return the keyword and the number of authors.","MATCH (a:Author)-[:WROTE]->(w:Work) UNWIND w.keywords AS raw WITH toLower(trim(raw)) AS k, a WHERE NOT k IN [""women"", ""telugu"", ""women's writing""] WITH k, count(DISTINCT a) AS n WITH collect({k: k, n: n}) AS rows, max(n) AS best UNWIND rows AS r WITH r, best WHERE r.n = best RETURN r.k AS keyword, r.n AS authors","MATCH (a:Author)-[:WROTE]->(w:Work)
+UNWIND w.keywords AS kw
+WITH a, trim(toLower(kw)) AS kwNorm
+WHERE NOT kwNorm IN ['women','telugu',""women's writing""]
+WITH kwNorm, collect(DISTINCT a.id) AS authorIds
+WITH kwNorm, size(authorIds) AS authorCount
+WITH max(authorCount) AS maxCount
+MATCH (a:Author)-[:WROTE]->(w:Work)
+UNWIND w.keywords AS kw
+WITH a, trim(toLower(kw)) AS kwNorm, maxCount
+WHERE NOT kwNorm IN ['women','telugu',""women's writing""]
+WITH kwNorm, collect(DISTINCT a.id) AS authorIds, maxCount
+WITH kwNorm, size(authorIds) AS authorCount, maxCount
+WHERE authorCount = maxCount
+RETURN kwNorm AS keyword, authorCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h32,hard,keywords,true,,true,true,true,1,1,9,9,,,false,3814,919,0.00037413,211,228,Which keywords appear on works by all of the authors who write in Urdu? Return the keyword.,"MATCH (a:Author)-[:USES_LANGUAGE]->(:Language {name: ""Urdu""}) WITH collect(a) AS urdu UNWIND urdu AS a MATCH (a)-[:WROTE]->(w:Work) UNWIND w.keywords AS raw WITH size(urdu) AS total, toLower(trim(raw)) AS k, count(DISTINCT a) AS n WHERE n = total RETURN k AS keyword","MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language) WHERE toLower(l.name) = ""urdu""
+WITH collect(DISTINCT a) AS urduAuthors, count(DISTINCT a) AS totalAuthors
+UNWIND urduAuthors AS ua
+MATCH (ua)-[:WROTE]->(w:Work)
+UNWIND w.keywords AS kw
+WITH toLower(trim(kw)) AS keyword, ua.id AS authorId, totalAuthors
+WITH keyword, collect(DISTINCT authorId) AS authors, totalAuthors
+WHERE size(authors) = totalAuthors
+RETURN DISTINCT keyword"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h33,hard,keywords,false,,false,false,false,0,0,1,,,"Invalid input 'WHERE': expected 'ORDER BY', 'CALL', 'CREATE', 'LOAD CSV', 'DELETE', 'DETACH', 'FILTER', 'FINISH', 'FOR', 'FOREACH', 'INSERT', 'LET', 'LIMIT', 'MATCH', 'MERGE', 'NEXT', 'NODETACH', 'OFFSET', 'OPTIONAL', 'REMOVE', 'RETURN', 'SET', 'SHOW', 'SKIP', 'TERMINATE', 'UNION', 'UNWIND', 'USE', ",false,5079,1242,0.00049266,469,194,"Among pairs of works by two different authors, which pair shares the most keywords? If pairs tie, return all of them. Return both titles, with the alphabetically first title first, and the number of shared keywords.","MATCH (a:Author)-[:WROTE]->(v:Work), (b:Author)-[:WROTE]->(w:Work) WHERE a <> b AND v.title < w.title AND size(v.keywords) > 0 AND size(w.keywords) > 0 WITH DISTINCT v, w WITH v, w, apoc.coll.toSet([k IN coalesce(v.keywords, []) | toLower(trim(k))]) AS kv, [k IN coalesce(w.keywords, []) | toLower(trim(k))] AS kw WITH v, w, size([k IN kv WHERE k IN kw]) AS n WITH collect({v: v.title, w: w.title, n: n}) AS rows, max(n) AS best UNWIND rows AS r WITH r, best WHERE r.n = best RETURN DISTINCT r.v AS first, r.w AS second, r.n AS shared","MATCH (a1:Author)-[:WROTE]->(w1:Work), (a2:Author)-[:WROTE]->(w2:Work)
+WHERE a1 <> a2 AND id(w1) < id(w2)
+WITH w1, w2,
+     size([k IN w1.keywords WHERE any(k2 IN w2.keywords WHERE toLower(trim(k2)) = toLower(trim(k)))]) AS sharedCount
+WHERE sharedCount > 0
+WITH w1.title AS t1, w2.title AS t2, sharedCount,
+     CASE WHEN w1.title <= w2.title THEN w1.title ELSE w2.title END AS titleA,
+     CASE WHEN w1.title <= w2.title THEN w2.title ELSE w1.title END AS titleB
+WITH collect({titleA:titleA, titleB:titleB, sharedCount:sharedCount}) AS pairs,
+     max(sharedCount) AS maxCount
+UNWIND pairs AS p
+WHERE p.sharedCount = maxCount
+RETURN p.titleA AS title1, p.titleB AS title2, p.sharedCount AS sharedKeywords
+ORDER BY title1, title2"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h34,hard,keywords,true,,true,true,true,1,1,5,5,,,false,2686,598,0.00025965,228,278,Which works have the keyword 'hyderabad' but share no keyword other than 'hyderabad' with any work by a different author? Return the title.,"MATCH (a:Author)-[:WROTE]->(w:Work) WITH w, collect(a) AS authors, [k IN coalesce(w.keywords, []) | toLower(trim(k))] AS kw WHERE ""hyderabad"" IN kw AND NOT EXISTS { MATCH (b:Author)-[:WROTE]->(v:Work) WHERE NOT b IN authors AND any(k IN v.keywords WHERE toLower(trim(k)) <> ""hyderabad"" AND toLower(trim(k)) IN kw) } RETURN w.title AS title","MATCH (a:Author)-[:WROTE]->(w:Work)
+WHERE any(k IN w.keywords WHERE toLower(k) = 'hyderabad')
+AND NOT EXISTS {
+    MATCH (a2:Author)-[:WROTE]->(w2:Work)
+    WHERE a2 <> a
+    AND any(k1 IN w.keywords WHERE toLower(k1) <> 'hyderabad' AND any(k2 IN w2.keywords WHERE toLower(k2) = toLower(k1)))
+}
+RETURN w.title AS title"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h35,hard,keywords,true,,true,true,true,1,1,9,9,,,false,1854,399,0.00018873,215,235,"For each genre that has works, what is the average number of keywords per work? Works with no keywords count as zero. Round to one decimal place. Return the genre name and the average.","MATCH (w:Work)-[:HAS_GENRE]->(g:Genre) RETURN g.name AS name, round(avg(size(coalesce(w.keywords, []))), 1) AS average","MATCH (w:Work)-[:HAS_GENRE]->(g:Genre)
+WITH g.name AS genre, coalesce(size(w.keywords), 0) AS kwCount
+WITH genre, avg(kwCount) AS avgKw
+RETURN genre, round(avgKw * 10) / 10.0 AS averageKeywords
+ORDER BY genre"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h36,hard,data-quality,true,,true,false,true,1,0.571429,4,4,,,false,1461,285,0.00014652,192,225,Which works name a magazine in their own magazine property but are not linked to any magazine? Return the title and the magazine named.,"MATCH (w:Work) WHERE trim(coalesce(w.magazine, """")) <> """" AND NOT EXISTS { (w)-[:PUBLISHED_IN]->(:Magazine) } RETURN w.title AS title, w.magazine AS magazine","MATCH (w:Work)
+WHERE w.magazine IS NOT NULL AND trim(w.magazine) <> '' AND NOT (w)-[:PUBLISHED_IN]->(:Magazine)
+RETURN w.title AS title, w.magazine AS magazine"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h37,hard,data-quality,true,,true,false,true,1,0.333333,1,1,,,false,1417,266,0.00014022,211,210,"Which works have a genre property that differs from the name of the genre they are linked to? Return the title, the property value and the linked genre name.","MATCH (w:Work)-[:HAS_GENRE]->(g:Genre) WHERE w.genre IS NOT NULL AND w.genre <> g.name RETURN w.title AS title, w.genre AS property, g.name AS linked","MATCH (w:Work)-[:HAS_GENRE]->(g:Genre)
+WHERE w.genre IS NOT NULL AND w.genre <> g.name
+RETURN w.title AS title, w.genre AS propertyGenre, g.name AS linkedGenre"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h38,hard,data-quality,true,,true,true,true,1,1,5,5,,,false,1499,314,0.00015849,203,236,"Some works have no linked author even though their author property matches the name of an author in the archive, ignoring upper and lower case. Which works are they? Return the title and the name of the matching author.","MATCH (w:Work) WHERE NOT EXISTS { (:Author)-[:WROTE]->(w) } MATCH (a:Author) WHERE toLower(trim(a.name)) = toLower(trim(w.author)) RETURN w.title AS title, a.name AS name","MATCH (w:Work)
+WHERE NOT ( ( :Author )-[:WROTE]->(w) )
+  AND w.author IS NOT NULL
+MATCH (a:Author)
+WHERE toLower(a.name) = toLower(w.author)
+RETURN w.title AS title, a.name AS authorName"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h39,hard,data-quality,false,no_rows,false,false,false,0,0,1,0,,,false,1347,253,0.0001359,195,229,"Which titles are used by more than one work? For each, return the title, the number of works with that title, and the number of different authors linked to those works.","MATCH (w:Work) WITH w.title AS title, collect(w) AS ws WHERE size(ws) > 1 UNWIND ws AS w OPTIONAL MATCH (a:Author)-[:WROTE]->(w) RETURN title, count(DISTINCT w) AS works, count(DISTINCT a) AS authors","MATCH (w:Work)-[:WROTE]->(a:Author)
+WITH w.title AS title, count(w) AS workCount, count(DISTINCT a) AS authorCount
+WHERE workCount > 1
+RETURN title, workCount, authorCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,h40,hard,data-quality,true,,true,true,true,1,1,1,1,,,false,2966,690,0.00029295,200,235,"For each author who is not linked to any language, return the author name, their number of works, and how many of those works have a known publication year.","MATCH (a:Author) WHERE NOT EXISTS { (a)-[:USES_LANGUAGE]->(:Language) } OPTIONAL MATCH (a)-[:WROTE]->(w:Work) RETURN a.name AS name, count(w) AS works, count(CASE WHEN w.year =~ '\\d{4}.*' THEN toInteger(left(w.year, 4)) END) AS dated","MATCH (a:Author)
+WHERE NOT (a)-[:USES_LANGUAGE]->()
+OPTIONAL MATCH (a)-[:WROTE]->(w:Work)
+WITH a, collect(w) AS ws
+RETURN a.name AS authorName,
+       size(ws) AS totalWorks,
+       size([w IN ws WHERE w.year IS NOT NULL AND w.year =~ '^\\d{4}']) AS knownYearWorks"

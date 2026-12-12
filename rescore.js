@@ -5,9 +5,9 @@ const { score } = require("./lib/score");
 const { parseCsv } = require("./analyze");
 
 const HERE = __dirname;
-const RESULTS = path.join(HERE, "results");
+const RESULTS = path.join(HERE, "results/hard");
 const BACKUP = path.join(RESULTS, "discarded", process.argv[2] || "scoring-previous");
-const METRICS = ["exact_match", "entity_match", "entity_complete", "entity_recall", "entity_jaccard", "gold_rows", "gen_rows"];
+const METRICS = ["answer_match", "row_diff", "exact_match", "entity_match", "entity_complete", "entity_recall", "entity_jaccard", "gold_rows", "gen_rows"];
 
 function loadEnv() {
   const file = process.env.EVAL_ENV_FILE || path.join(HERE, ".env");
@@ -41,17 +41,20 @@ async function main() {
   for (const file of files) {
     const full = path.join(RESULTS, file);
     const text = fs.readFileSync(full, "utf8");
-    const cols = text.slice(0, text.indexOf("\n")).split(",");
+    const head = text.slice(0, text.indexOf("\n")).split(",");
+    const cols = [...head, ...METRICS.filter((k) => !head.includes(k))];
     const rows = parseCsv(text);
     let changed = 0;
     for (const row of rows) {
-      if (row.gen_error || row.exec_error || row.blocked_write === "true" || !row.generated_cypher) continue;
+      if (row.gen_error || !row.generated_cypher) continue;
       const gold = await goldRun(row.gold_cypher);
       const gen = await runRead(driver, row.generated_cypher);
-      if (!gold.ok || !gen.ok) throw new Error(`${file} ${row.model} ${row.qid}: ${gold.error || gen.error}`);
-      const fresh = score(gold.records, gen.records);
-      if (METRICS.some((k) => String(fresh[k]) !== row[k])) changed += 1;
-      METRICS.forEach((k) => { row[k] = fresh[k]; });
+      if (!gold.ok) throw new Error(`${file} ${row.qid}: ${gold.error}`);
+      const before = row.answer_match;
+      row.blocked_write = gen.blocked;
+      row.exec_error = gen.error;
+      if (gen.ok) Object.assign(row, score(gold.records, gen.records));
+      if (String(row.answer_match) !== before) changed += 1;
     }
     fs.copyFileSync(full, path.join(BACKUP, file));
     fs.writeFileSync(full, [cols.join(","), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(","))].join("\n") + "\n");

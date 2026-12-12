@@ -1,36 +1,74 @@
 {
   "defaults": {
     "temperature": 0,
-    "maxTokens": 2000,
-    "timeoutMs": 60000
+    "maxTokens": 16000,
+    "timeoutMs": 300000,
+    "concurrency": 5
   },
   "models": [
     {
+      "id": "claude-sonnet-5",
+      "maker": "Anthropic",
+      "provider": "kaggle",
+      "model": "anthropic/claude-sonnet-5@default",
+      "temperature": null
+    },
+    {
+      "id": "gemini-3-flash",
+      "maker": "Google",
+      "provider": "kaggle",
+      "model": "google/gemini-3-flash-preview"
+    },
+    {
+      "id": "gemini-3.1-flash-lite",
+      "maker": "Google",
+      "provider": "kaggle",
+      "model": "google/gemini-3.1-flash-lite-preview"
+    },
+    {
+      "id": "gpt-5.4-nano",
+      "maker": "OpenAI",
+      "provider": "kaggle",
+      "model": "openai/gpt-5.4-nano-2026-03-17",
+      "temperature": null
+    },
+    {
+      "id": "gpt-oss-120b",
+      "maker": "OpenAI",
+      "provider": "kaggle",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "id": "granite-4.0-h-small",
+      "maker": "IBM",
+      "provider": "kaggle",
+      "model": "ibm/granite-4.0-h-small",
+      "maxTokens": 4000
+    },
+    {
       "id": "groq/gpt-oss-120b",
+      "maker": "OpenAI",
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
-      "enabled": true,
-      "note": "what the app ships with today — this is the baseline to beat"
+      "enabled": false,
+      "maxTokens": 6000,
+      "concurrency": 1
     },
     {
       "id": "groq/gpt-oss-20b",
+      "maker": "OpenAI",
       "provider": "groq",
       "model": "openai/gpt-oss-20b",
-      "enabled": true,
-      "note": "smaller sibling; is the 120b worth it?"
+      "maxTokens": 6000,
+      "concurrency": 1
     },
     {
       "id": "groq/qwen3.8-27b",
+      "maker": "Alibaba",
       "provider": "groq",
       "model": "qwen/qwen3.8-27b",
-      "enabled": true
-    },
-    {
-      "id": "groq/compound-mini",
-      "provider": "groq",
-      "model": "groq/compound-mini",
-      "enabled": false,
-      "note": "agentic system rather than a plain chat model; may ignore the output format"
+      "maxTokens": 6000,
+      "concurrency": 1
     }
   ]
 }

@@ -1,0 +1,2 @@
+model,provider,n,correct,exact,entity,complete,gen_errors,exec_errors,blocked,mean_latency_ms,mean_jaccard,mean_recall,correct_pct,exact_pct,entity_pct,complete_pct,exact_hard,complete_hard
+groq/qwen3.8-27b,groq,40,9,9,7,11,0,21,0,837,0.224,0.287,22.5%,22.5%,17.5%,27.5%,22.5%,27.5%

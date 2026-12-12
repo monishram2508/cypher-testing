@@ -13,6 +13,7 @@ const row = (generated, extra = {}) => ({ gen_error: "", exec_error: "", generat
 test("made-up labels, relationships and properties are caught, strings are ignored", () => {
   assert.deepEqual(unknownSchema('MATCH (a:Writer)-[:AUTHORED]->(w:Work {titel: "x:y"}) WHERE w.title = "a.b:c" RETURN w.yr, toLower(a.name)', schema),
     ["label :Writer", "relationship :AUTHORED", "property .yr", "property .titel"]);
+  assert.deepEqual(unknownSchema("MATCH (a:Author) WITH collect({n: a.name}) AS list UNWIND list AS item RETURN item.n", schema), []);
   assert.deepEqual(unknownSchema("MATCH (a:Author)-[r:WROTE|PUBLISHED_IN*1..2]->(w) RETURN count(w), date.truncate('year', date())", schema), []);
 });
 
@@ -47,6 +48,15 @@ test("with the real schema, wrong endpoints and misplaced properties are told ap
   assert.deepEqual(misplacedProperties("MATCH (w:Work) WHERE w.language = 'Urdu' RETURN w.title", real), []);
   assert.deepEqual(misplacedProperties("MATCH (a:Author)-[:USES_LANGUAGE]->(l:Language {language: 'Urdu'}) RETURN a.name", real), ["Language.language"]);
   assert.equal(classify(row("MATCH (l:Language)<-[:USES_LANGUAGE]-(a:Author) RETURN a"), real, known).kind, "wrong");
+});
+
+test("queries that fail to run are sorted by the kind of error", () => {
+  const kind = (cypher, exec_error) => classify(row(cypher, { exec_error }), schema, expected).kind;
+  assert.equal(kind("SELECT name FROM Author", "Invalid input 'SELECT'"), "sql_habit");
+  assert.equal(kind("UNWIND list AS x WHERE x.n > 1 RETURN x", "Invalid input 'WHERE': expected 'ORDER BY'"), "misplaced_where");
+  assert.equal(kind("MATCH (a:Author) WITH count(a) AS n RETURN a", "Variable `a` not defined"), "lost_variable");
+  assert.equal(kind("MATCH (a:Author) WHERE exists(a.name) RETURN a", "The property existence syntax is no longer supported"), "outdated_syntax");
+  assert.equal(kind("RETURN toInteger([1])", "Type mismatch: expected String"), "type_error");
 });
 
 test("CSV cells keep commas, quotes and newlines", () => {

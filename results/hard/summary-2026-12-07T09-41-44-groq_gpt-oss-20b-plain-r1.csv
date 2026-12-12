@@ -1,0 +1,2 @@
+model,provider,n,correct,exact,entity,complete,gen_errors,exec_errors,blocked,mean_latency_ms,mean_jaccard,mean_recall,correct_pct,exact_pct,entity_pct,complete_pct,exact_hard,complete_hard
+groq/gpt-oss-20b,groq,40,9,9,11,15,5,12,0,2421,0.325,0.389,22.5%,22.5%,27.5%,37.5%,22.5%,37.5%

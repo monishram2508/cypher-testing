@@ -2,23 +2,42 @@ const fs = require("fs");
 const path = require("path");
 
 const HERE = __dirname;
-const RESULTS = path.join(HERE, "results");
+const ROUND = process.argv[2] === "first" ? "first" : "hard";
+const RESULTS = path.join(HERE, ROUND === "hard" ? "results/hard" : "results");
+const GOLD = path.join(HERE, ROUND === "hard" ? "gold-hard.jsonl" : "gold.jsonl");
 const OUT = path.join(RESULTS, "analysis.json");
-const NAMESPACES = new Set(["apoc", "db", "gds", "date", "datetime", "duration", "point", "math", "string", "localdatetime", "localtime", "time"]);
 const AGGREGATES = /\b(count|sum|avg|min|max|collect)\s*\(/i;
 
 const KINDS = [
   ["no_query", "No query produced"],
-  ["exec_error", "Query failed to run"],
+  ["sql_habit", "Wrote SQL instead of Cypher"],
+  ["misplaced_where", "Put WHERE straight after UNWIND or somewhere else Cypher forbids"],
+  ["lost_variable", "Used a variable that was no longer available"],
+  ["outdated_syntax", "Used old Cypher that Neo4j has removed"],
+  ["type_error", "Gave a function the wrong kind of value"],
+  ["exec_error", "Other syntax error or failed query"],
   ["hallucinated_schema", "Used labels, relationships or properties that do not exist"],
   ["wrong_direction", "Followed a relationship the wrong way"],
   ["wrong_endpoint", "Connected node types the relationship never connects"],
   ["wrong_property", "Used a property from a different node type"],
   ["missed_aggregation", "Missed a count or other aggregation"],
   ["empty_result", "Returned nothing"],
-  ["partial", "Found some of the right answers, not all"],
+  ["wrong_values", "Right rows, wrong numbers"],
+  ["extra_rows", "Right answers plus extra ones"],
+  ["missing_rows", "Some right answers missing"],
+  ["partial", "Some right rows, some wrong"],
   ["wrong", "Returned the wrong answers"]
 ];
+const SQL_WORDS = /\bSELECT\b|\bNOT\s+IN\b|\bHAVING\b|\bOVER\s*\(|\bJOIN\b|\bFROM\s+\w+/i;
+
+function errorKind(error, cypher) {
+  if (SQL_WORDS.test(stripStrings(cypher))) return "sql_habit";
+  if (/^Invalid input 'WHERE'/.test(error)) return "misplaced_where";
+  if (/Variable `.*` not defined|not possible to access variables declared before/.test(error)) return "lost_variable";
+  if (/no longer (supported|be used)|Unknown function|semantics of using colon/.test(error)) return "outdated_syntax";
+  if (/^Type mismatch/.test(error)) return "type_error";
+  return "exec_error";
+}
 
 function parseCsv(text) {
   const rows = [];
@@ -55,10 +74,11 @@ function schemaWords(cypher) {
     .flatMap((m) => m[1].split(":").map((x) => x.replace(/[`\s]/g, "")).filter(Boolean));
   const rels = [...text.matchAll(/\[\s*`?\w*`?\s*:\s*([`\w|:\s]+?)\s*(?:\*[\d.]*)?\s*(?:\{|\])/g)]
     .flatMap((m) => m[1].split(/[|:]/).map((x) => x.replace(/[`\s]/g, "")).filter(Boolean));
+  const nodes = labelMap(text);
   const props = [...text.matchAll(/\b([A-Za-z_]\w*)\.([A-Za-z_]\w*)\b(?!\s*\()/g)]
-    .filter((m) => !NAMESPACES.has(m[1].toLowerCase()))
+    .filter((m) => nodes.has(m[1]))
     .map((m) => m[2]);
-  const mapKeys = [...text.matchAll(/\(\s*`?\w*`?\s*(?::\s*`?\w+`?\s*)*\{([^{}]*)\}/g)]
+  const mapKeys = [...text.matchAll(/\(\s*`?\w*`?\s*(?::\s*`?\w+`?\s*)+\{([^{}]*)\}/g)]
     .flatMap((m) => [...m[1].matchAll(/([A-Za-z_]\w*)\s*:/g)].map((k) => k[1]));
   return { labels, rels, props: [...props, ...mapKeys] };
 }
@@ -111,7 +131,7 @@ function directedTriples(cypher) {
 
 function classify(row, schema, expected) {
   if (row.gen_error || !row.generated_cypher) return { kind: "no_query", detail: row.gen_error || "empty answer" };
-  if (row.exec_error) return { kind: "exec_error", detail: row.exec_error.slice(0, 160) };
+  if (row.exec_error) return { kind: errorKind(row.exec_error, row.generated_cypher), detail: row.exec_error.slice(0, 160) };
   const unknown = unknownSchema(row.generated_cypher, schema);
   if (unknown.length) return { kind: "hallucinated_schema", detail: unknown.join(", ") };
   const triples = directedTriples(row.generated_cypher).filter(([a, t, b]) => !expected.has(`${a}|${t}|${b}`));
@@ -122,6 +142,7 @@ function classify(row, schema, expected) {
   if (misplaced.length) return { kind: "wrong_property", detail: `${misplaced.join(", ")} is not a property of that node type` };
   if (AGGREGATES.test(row.gold_cypher) && !AGGREGATES.test(row.generated_cypher)) return { kind: "missed_aggregation", detail: "" };
   if (Number(row.gen_rows) === 0) return { kind: "empty_result", detail: `gold has ${row.gold_rows} rows` };
+  if (row.row_diff) return { kind: row.row_diff === "mixed_rows" ? "partial" : row.row_diff, detail: `returned ${row.gen_rows} rows, the reference has ${row.gold_rows}` };
   if (Number(row.entity_recall) > 0) return { kind: "partial", detail: `found ${Math.round(Number(row.entity_recall) * 100)}% of the right answers` };
   return { kind: "wrong", detail: "" };
 }
@@ -157,22 +178,15 @@ function buildSchema(source) {
 function main() {
   const runs = loadRuns();
   if (!runs.length) throw new Error("No completed runs in results/.");
-  const latest = new Map();
-  for (const r of runs) for (const m of r.run.models) latest.set(`${m}|${r.run.promptProfile}`, r);
-
   const schemaSource = [...runs].reverse().map((r) => r.run.schema).find((s) => s && s.patterns && s.patterns.length) || runs[runs.length - 1].run.schema;
   const schema = buildSchema(schemaSource);
-  const gold = fs.readFileSync(path.join(HERE, "gold.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  const gold = fs.readFileSync(GOLD, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
   const expected = schema.patternsKnown
     ? new Set(schemaSource.patterns.map((t) => t.join("|")))
     : new Set(gold.flatMap((g) => directedTriples(g.cypher)).map((t) => t.join("|")));
 
-  const rows = [...latest.entries()].flatMap(([key, r]) => {
-    const [model, prompt] = key.split("|");
-    return r.rows.filter((row) => row.model === model).map((row) => ({ ...row, prompt, stamp: r.stamp }));
-  });
-
-  const correct = (row) => !row.gen_error && !row.exec_error && truthy(row.entity_complete);
+  const rows = runs.flatMap((r) => r.rows.map((row) => ({ ...row, prompt: r.run.promptProfile, stamp: r.stamp })));
+  const correct = (row) => !row.gen_error && !row.exec_error && truthy(row.answer_match ?? row.entity_complete);
   const groups = new Map();
   for (const row of rows) {
     const key = `${row.model}|${row.prompt}`;
@@ -182,8 +196,12 @@ function main() {
 
   const summary = [...groups.entries()].map(([key, list]) => {
     const [model, prompt] = key.split("|");
-    const byDifficulty = Object.fromEntries(["easy", "medium", "hard"].map((d) => {
-      const sub = list.filter((r) => r.difficulty === d);
+    const runPcts = [...new Set(list.map((r) => r.stamp))].map((stamp) => {
+      const mine = list.filter((r) => r.stamp === stamp);
+      return pct(mine.filter(correct).length, mine.length);
+    });
+    const byCategory = Object.fromEntries([...new Set(gold.map((g) => g.category))].map((d) => {
+      const sub = list.filter((r) => r.category === d);
       return [d, { n: sub.length, correct: sub.filter(correct).length, pct: pct(sub.filter(correct).length, sub.length) }];
     }));
     return {
@@ -195,7 +213,8 @@ function main() {
       noQuery: list.filter((r) => r.gen_error).length,
       execErrors: list.filter((r) => r.exec_error).length,
       meanLatencyMs: Math.round(list.reduce((s, r) => s + Number(r.gen_latency_ms || 0), 0) / list.length),
-      byDifficulty
+      usd: list.reduce((t, r) => t + Number(r.gen_usd || 0), 0),
+      runs: runPcts.length, runPcts, byCategory
     };
   }).sort((a, b) => a.prompt.localeCompare(b.prompt) || b.correctPct - a.correctPct);
 
@@ -215,21 +234,21 @@ function main() {
   const perQuestion = gold.map((g) => ({
     qid: g.id, difficulty: g.difficulty, category: g.category, question: g.question,
     results: Object.fromEntries([...groups.keys()].map((key) => {
-      const row = rows.find((r) => `${r.model}|${r.prompt}` === key && r.qid === g.id);
-      return [key, row ? correct(row) : null];
+      const mine = groups.get(key).filter((r) => r.qid === g.id);
+      return [key, mine.length ? mine.filter(correct).length / mine.length : null];
     }))
   }));
 
   const analysis = {
     at: new Date().toISOString(),
-    runs: [...new Set([...latest.values()].map((r) => r.stamp))],
+    round: ROUND,
     goldCount: gold.length,
     kinds: Object.fromEntries(KINDS),
     summary, failureCounts, failureByModel, perQuestion, failures
   };
   fs.writeFileSync(OUT, JSON.stringify(analysis, null, 2));
 
-  console.log("\ncorrect = found every right answer (entity_complete)\n");
+  console.log(`\nround: ${ROUND}\n`);
   console.log("prompt      model                  correct   exact   no query  failed to run");
   for (const s of summary) {
     console.log(`${s.prompt.padEnd(11)} ${s.model.padEnd(22)} ${`${s.correct}/${s.n}`.padEnd(5)} ${String(s.correctPct).padStart(5)}%  ${String(s.exactPct).padStart(5)}%  ${String(s.noQuery).padStart(8)}  ${String(s.execErrors).padStart(13)}`);
