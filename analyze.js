@@ -1,11 +1,8 @@
 const fs = require("fs");
 const path = require("path");
+const { pickRound, loadGold } = require("./lib/setup");
 
 const HERE = __dirname;
-const ROUND = process.argv[2] === "first" ? "first" : "hard";
-const RESULTS = path.join(HERE, ROUND === "hard" ? "results/hard" : "results");
-const GOLD = path.join(HERE, ROUND === "hard" ? "gold-hard.jsonl" : "gold.jsonl");
-const OUT = path.join(RESULTS, "analysis.json");
 const AGGREGATES = /\b(count|sum|avg|min|max|collect)\s*\(/i;
 
 const KINDS = [
@@ -147,14 +144,14 @@ function classify(row, schema, expected) {
   return { kind: "wrong", detail: "" };
 }
 
-function loadRuns() {
-  return fs.readdirSync(RESULTS)
+function loadRuns(dir) {
+  return fs.readdirSync(dir)
     .filter((f) => /^run-.*\.json$/.test(f))
     .sort()
     .map((f) => {
       const stamp = f.slice(4, -5);
-      const run = JSON.parse(fs.readFileSync(path.join(RESULTS, f), "utf8"));
-      const csv = path.join(RESULTS, `results-${stamp}.csv`);
+      const run = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+      const csv = path.join(dir, `results-${stamp}.csv`);
       return fs.existsSync(csv) && !run.dryRun ? { stamp, run, rows: parseCsv(fs.readFileSync(csv, "utf8")) } : null;
     })
     .filter(Boolean);
@@ -176,11 +173,15 @@ function buildSchema(source) {
 }
 
 function main() {
-  const runs = loadRuns();
-  if (!runs.length) throw new Error("No completed runs in results/.");
+  const roundName = process.argv[2] || "hard";
+  const round = pickRound(roundName);
+  const results = path.join(HERE, round.results);
+  const out = path.join(results, "analysis.json");
+  const runs = fs.existsSync(results) ? loadRuns(results) : [];
+  if (!runs.length) throw new Error(`No completed runs in ${round.results}/.`);
   const schemaSource = [...runs].reverse().map((r) => r.run.schema).find((s) => s && s.patterns && s.patterns.length) || runs[runs.length - 1].run.schema;
   const schema = buildSchema(schemaSource);
-  const gold = fs.readFileSync(GOLD, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  const gold = loadGold(round.gold);
   const expected = schema.patternsKnown
     ? new Set(schemaSource.patterns.map((t) => t.join("|")))
     : new Set(gold.flatMap((g) => directedTriples(g.cypher)).map((t) => t.join("|")));
@@ -241,21 +242,21 @@ function main() {
 
   const analysis = {
     at: new Date().toISOString(),
-    round: ROUND,
+    round: roundName,
     goldCount: gold.length,
     kinds: Object.fromEntries(KINDS),
     summary, failureCounts, failureByModel, perQuestion, failures
   };
-  fs.writeFileSync(OUT, JSON.stringify(analysis, null, 2));
+  fs.writeFileSync(out, JSON.stringify(analysis, null, 2));
 
-  console.log(`\nround: ${ROUND}\n`);
+  console.log(`\nround: ${roundName}\n`);
   console.log("prompt      model                  correct   exact   no query  failed to run");
   for (const s of summary) {
     console.log(`${s.prompt.padEnd(11)} ${s.model.padEnd(22)} ${`${s.correct}/${s.n}`.padEnd(5)} ${String(s.correctPct).padStart(5)}%  ${String(s.exactPct).padStart(5)}%  ${String(s.noQuery).padStart(8)}  ${String(s.execErrors).padStart(13)}`);
   }
   console.log("\nwhy answers were wrong (all models and prompts)");
   for (const [k, label] of KINDS) console.log(`  ${String(failureCounts[k]).padStart(3)}  ${label}`);
-  console.log(`\nwritten: ${path.relative(HERE, OUT)}`);
+  console.log(`\nwritten: ${path.relative(HERE, out)}`);
 }
 
 if (require.main === module) main();

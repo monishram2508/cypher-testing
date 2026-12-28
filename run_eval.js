@@ -2,12 +2,11 @@
 const fs = require("fs");
 const path = require("path");
 const {
-  connect,
-  runRead,
-  fetchSchema
+  runRead
 } = require("./lib/db");
 const {
-  generate,
+  ask,
+  checkLogin,
   discover
 } = require("./lib/providers");
 const {
@@ -17,68 +16,21 @@ const {
   PROMPTS,
   buildPrompt
 } = require("./lib/prompts");
+const {
+  schemaText,
+  toStandard
+} = require("./lib/standard");
+const {
+  pickRound,
+  parseArgs,
+  loadEnv,
+  mapPool,
+  loadJson,
+  loadGold,
+  pickModels,
+  openRound
+} = require("./lib/setup");
 const HERE = __dirname;
-const ROUNDS = {
-  first: { gold: "gold.jsonl", results: "results", conventions: false },
-  hard: { gold: "gold-hard.jsonl", results: "results/hard", conventions: true }
-};
-function parseArgs(argv) {
-  const a = {
-    flags: new Set(),
-    opts: {}
-  };
-  for (let i = 2; i < argv.length; i++) {
-    const t = argv[i];
-    if (!t.startsWith("--")) continue;
-    const key = t.slice(2);
-    const next = argv[i + 1];
-    if (next && !next.startsWith("--")) {
-      a.opts[key] = next;
-      i++;
-    } else a.flags.add(key);
-  }
-  return a;
-}
-function loadEnv() {
-  const files = [process.env.EVAL_ENV_FILE || path.join(HERE, ".env"), path.join(HERE, ".env.kaggle")].filter(f => fs.existsSync(f));
-  files.forEach(file => fs.readFileSync(file, "utf8").split("\n").forEach(line => {
-    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*)$/i);
-    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].trim().replace(/^["']|["']$/g, "");
-  }));
-  return files.map(f => path.basename(f)).join(", ");
-}
-async function mapPool(items, size, fn) {
-  const out = new Array(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const i = next++;
-      out[i] = await fn(items[i]);
-    }
-  };
-  await Promise.all(Array.from({ length: size }, worker));
-  return out;
-}
-const loadJson = f => JSON.parse(fs.readFileSync(f, "utf8"));
-function loadGold(name, limit) {
-  const file = path.join(HERE, name);
-  if (!fs.existsSync(file)) throw new Error(`No gold set at ${file}`);
-  const rows = fs.readFileSync(file, "utf8").split("\n").map(l => l.trim()).filter(Boolean).map((l, i) => {
-    try {
-      return JSON.parse(l);
-    } catch (e) {
-      throw new Error(`${name} line ${i + 1} is not valid JSON: ${e.message}`);
-    }
-  });
-  const seen = new Set();
-  rows.forEach(r => {
-    if (!r.id) throw new Error("every gold row needs an id");
-    if (seen.has(r.id)) throw new Error(`duplicate gold id: ${r.id}`);
-    seen.add(r.id);
-    if (!r.question || !r.cypher) throw new Error(`gold ${r.id} is missing question or cypher`);
-  });
-  return limit ? rows.slice(0, Number(limit)) : rows;
-}
 const csvCell = v => {
   const s = v === null || v === undefined ? "" : String(v);
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -128,7 +80,9 @@ function printTable(summary) {
 }
 async function main() {
   const args = parseArgs(process.argv);
-  const envFile = loadEnv();
+  const roundName = args.opts.round || "hard";
+  const round = pickRound(roundName);
+  const envFile = loadEnv(round);
   if (args.flags.has("discover")) {
     console.log("Callable models right now:\n");
     const d = await discover();
@@ -141,36 +95,35 @@ async function main() {
     return;
   }
   console.log(envFile ? `config: ${envFile}` : "config: no .env found, using process environment");
-  const round = ROUNDS[args.opts.round || "hard"];
-  if (!round) throw new Error(`Unknown round. Available: ${Object.keys(ROUNDS).join(", ")}`);
   const RESULTS = path.join(HERE, round.results);
   const gold = loadGold(round.gold, args.opts.limit);
-  const cfg = loadJson(path.join(HERE, "models.json"));
+  if (args.flags.has("export-standard")) {
+    const schema = schemaText(loadJson(round.schema));
+    const rows = loadGold(round.gold).map(g => toStandard(g, { schema, database: round.database, round: roundName }));
+    const file = path.join(HERE, "standard", `${round.database}-${roundName}.jsonl`);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, rows.map(r => JSON.stringify(r)).join("\n") + "\n");
+    console.log(`${rows.length} questions written to ${path.relative(process.cwd(), file)}`);
+    return;
+  }
+  const cfg = loadJson("models.json");
   const promptName = args.opts.prompt || "plain";
   if (!PROMPTS[promptName]) {
     throw new Error(`Unknown prompt profile "${promptName}". Available: ${Object.keys(PROMPTS).join(", ")}`);
   }
-  let models = (cfg.models || []).filter(m => m.enabled !== false);
-  if (args.opts.models) {
-    const want = new Set(args.opts.models.split(",").map(s => s.trim()));
-    models = (cfg.models || []).filter(m => want.has(m.id));
-    const missing = [...want].filter(w => !models.some(m => m.id === w));
-    if (missing.length) throw new Error(`Not in models.json: ${missing.join(", ")}`);
-  }
+  const models = pickModels(cfg, args.opts.models);
   const validateOnly = args.flags.has("validate-gold");
   if (!validateOnly && !models.length) {
     throw new Error("No models enabled. Edit models.json, or run --discover to see what is callable.");
   }
+  if (!validateOnly) models.forEach(checkLogin);
   let driver = null;
+  let schema;
   const dryRun = args.flags.has("dry-run");
   if (!dryRun) {
     try {
-      driver = await connect({
-        uri: process.env.ARCHIVE_NEO4J_URI,
-        username: process.env.ARCHIVE_NEO4J_USERNAME,
-        password: process.env.ARCHIVE_NEO4J_PASSWORD
-      });
-      console.log("connected to Neo4j over HTTPS");
+      ({ db: driver, schema } = await openRound(roundName));
+      console.log("connected to Neo4j");
     } catch (err) {
       console.error("\n" + err.message + "\n");
       process.exit(2);
@@ -192,22 +145,15 @@ async function main() {
     await driver.close();
     process.exit(bad ? 1 : 0);
   }
-  const schemaCache = path.join(HERE, "schema-cache.json");
-  let schema;
+  const schemaCache = path.join(HERE, round.schema);
   if (driver) {
-    schema = await fetchSchema(driver);
-    fs.writeFileSync(schemaCache, JSON.stringify({
+    if (round.database === "archive") fs.writeFileSync(schemaCache, JSON.stringify({
       at: new Date().toISOString(),
       ...schema
     }, null, 2));
   } else if (fs.existsSync(schemaCache)) {
-    const c = loadJson(schemaCache);
-    schema = {
-      labels: c.labels,
-      relationshipTypes: c.relationshipTypes,
-      propertyKeys: c.propertyKeys
-    };
-    console.log(`schema: from cache (${c.at ? c.at.slice(0, 10) : "unknown date"}) — database not connected`);
+    schema = loadJson(schemaCache);
+    console.log(`schema: from ${round.schema} — database not connected`);
   } else {
     schema = {
       labels: [],
@@ -234,15 +180,7 @@ async function main() {
   for (const m of models) {
     process.stdout.write(`${m.id}\n`);
     const answered = await mapPool(gold, m.concurrency ?? defaults.concurrency ?? 1, async g => {
-      const gen = await generate({
-        provider: m.provider,
-        model: m.model,
-        prompt: systemPrompt,
-        question: g.question,
-        temperature: m.temperature === undefined ? defaults.temperature ?? 0 : m.temperature,
-        maxTokens: m.maxTokens ?? defaults.maxTokens ?? 600,
-        timeoutMs: m.timeoutMs ?? defaults.timeoutMs ?? 60000
-      });
+      const gen = await ask(m, defaults, systemPrompt, g.question);
       const row = {
         model: m.id,
         provider: m.provider,
@@ -317,7 +255,7 @@ async function main() {
   fs.writeFileSync(path.join(RESULTS, `run-${stamp}.json`), JSON.stringify({
     at: new Date().toISOString(),
     promptProfile: promptName,
-    round: args.opts.round || "hard",
+    round: roundName,
     systemPrompt,
     dryRun,
     goldCount: gold.length,

@@ -8,6 +8,8 @@
     "eval": "node run_eval.js",
     "discover": "node run_eval.js --discover",
     "validate-gold": "node run_eval.js --validate-gold",
+    "export-standard": "node run_eval.js --export-standard",
+    "roundtrip": "node roundtrip.js",
     "analyze": "node analyze.js",
     "test": "node --test test/*.test.js",
     "report": "node report.js"

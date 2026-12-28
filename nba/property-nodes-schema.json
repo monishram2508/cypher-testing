@@ -1,0 +1,216 @@
+{
+  "labels": [
+    "Team",
+    "Player",
+    "Venue",
+    "Division",
+    "Position",
+    "Award",
+    "Conference",
+    "Owner",
+    "Coach",
+    "Country",
+    "Place",
+    "School"
+  ],
+  "relationshipTypes": [
+    "playsFor",
+    "draftedBy",
+    "playsPosition",
+    "receivesAward",
+    "hasHomeVenue",
+    "partOfDivision",
+    "partOfConference",
+    "ownedBy",
+    "coachedBy",
+    "citizenOf",
+    "bornIn",
+    "attended"
+  ],
+  "propertyKeys": [
+    "name",
+    "inception_year",
+    "mass_kg",
+    "gender",
+    "date_of_birth",
+    "height_cm",
+    "nicknames",
+    "date_of_death",
+    "handedness",
+    "sport_number",
+    "start_year",
+    "end_year",
+    "year"
+  ],
+  "patterns": [
+    [
+      "Player",
+      "attended",
+      "School"
+    ],
+    [
+      "Player",
+      "bornIn",
+      "Place"
+    ],
+    [
+      "Player",
+      "citizenOf",
+      "Country"
+    ],
+    [
+      "Team",
+      "coachedBy",
+      "Coach"
+    ],
+    [
+      "Player",
+      "draftedBy",
+      "Team"
+    ],
+    [
+      "Team",
+      "hasHomeVenue",
+      "Venue"
+    ],
+    [
+      "Team",
+      "ownedBy",
+      "Owner"
+    ],
+    [
+      "Division",
+      "partOfConference",
+      "Conference"
+    ],
+    [
+      "Team",
+      "partOfDivision",
+      "Division"
+    ],
+    [
+      "Player",
+      "playsFor",
+      "Team"
+    ],
+    [
+      "Player",
+      "playsPosition",
+      "Position"
+    ],
+    [
+      "Player",
+      "receivesAward",
+      "Award"
+    ]
+  ],
+  "labelProperties": {
+    "Award": [
+      "name"
+    ],
+    "Coach": [
+      "name"
+    ],
+    "Conference": [
+      "name"
+    ],
+    "Country": [
+      "name"
+    ],
+    "Division": [
+      "name"
+    ],
+    "Owner": [
+      "name"
+    ],
+    "Place": [
+      "name"
+    ],
+    "Player": [
+      "date_of_birth",
+      "date_of_death",
+      "gender",
+      "handedness",
+      "height_cm",
+      "mass_kg",
+      "name",
+      "nicknames"
+    ],
+    "Position": [
+      "name"
+    ],
+    "School": [
+      "name"
+    ],
+    "Team": [
+      "inception_year",
+      "name"
+    ],
+    "Venue": [
+      "name"
+    ]
+  },
+  "propertyTypes": {
+    "Award": {
+      "name": "STRING"
+    },
+    "Coach": {
+      "name": "STRING"
+    },
+    "Conference": {
+      "name": "STRING"
+    },
+    "Country": {
+      "name": "STRING"
+    },
+    "Division": {
+      "name": "STRING"
+    },
+    "Owner": {
+      "name": "STRING"
+    },
+    "Place": {
+      "name": "STRING"
+    },
+    "Player": {
+      "date_of_birth": "DATE",
+      "date_of_death": "DATE",
+      "gender": "STRING",
+      "handedness": "STRING",
+      "height_cm": "FLOAT",
+      "mass_kg": "FLOAT",
+      "name": "STRING",
+      "nicknames": "LIST"
+    },
+    "Position": {
+      "name": "STRING"
+    },
+    "School": {
+      "name": "STRING"
+    },
+    "Team": {
+      "inception_year": "INTEGER",
+      "name": "STRING"
+    },
+    "Venue": {
+      "name": "STRING"
+    }
+  },
+  "relationshipProperties": {
+    "draftedBy": {
+      "year": "INTEGER"
+    },
+    "hasHomeVenue": {
+      "end_year": "INTEGER",
+      "start_year": "INTEGER"
+    },
+    "playsFor": {
+      "end_year": "INTEGER",
+      "sport_number": "INTEGER",
+      "start_year": "INTEGER"
+    },
+    "receivesAward": {
+      "year": "INTEGER"
+    }
+  }
+}

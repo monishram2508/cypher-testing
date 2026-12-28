@@ -1,0 +1,166 @@
+{
+  "labels": [
+    "Team",
+    "Player",
+    "Venue",
+    "Division",
+    "Position",
+    "Award",
+    "Conference"
+  ],
+  "relationshipTypes": [
+    "playsFor",
+    "draftedBy",
+    "playsPosition",
+    "receivesAward",
+    "hasHomeVenue",
+    "partOfDivision",
+    "partOfConference"
+  ],
+  "propertyKeys": [
+    "name",
+    "head_coach",
+    "inception_year",
+    "owners",
+    "place_of_birth",
+    "mass_kg",
+    "schools_attended",
+    "gender",
+    "country_of_citizenship",
+    "date_of_birth",
+    "height_cm",
+    "nicknames",
+    "date_of_death",
+    "handedness",
+    "sport_number",
+    "start_year",
+    "end_year",
+    "year"
+  ],
+  "patterns": [
+    [
+      "Player",
+      "draftedBy",
+      "Team"
+    ],
+    [
+      "Team",
+      "hasHomeVenue",
+      "Venue"
+    ],
+    [
+      "Division",
+      "partOfConference",
+      "Conference"
+    ],
+    [
+      "Team",
+      "partOfDivision",
+      "Division"
+    ],
+    [
+      "Player",
+      "playsFor",
+      "Team"
+    ],
+    [
+      "Player",
+      "playsPosition",
+      "Position"
+    ],
+    [
+      "Player",
+      "receivesAward",
+      "Award"
+    ]
+  ],
+  "labelProperties": {
+    "Award": [
+      "name"
+    ],
+    "Conference": [
+      "name"
+    ],
+    "Division": [
+      "name"
+    ],
+    "Player": [
+      "country_of_citizenship",
+      "date_of_birth",
+      "date_of_death",
+      "gender",
+      "handedness",
+      "height_cm",
+      "mass_kg",
+      "name",
+      "nicknames",
+      "place_of_birth",
+      "schools_attended"
+    ],
+    "Position": [
+      "name"
+    ],
+    "Team": [
+      "head_coach",
+      "inception_year",
+      "name",
+      "owners"
+    ],
+    "Venue": [
+      "name"
+    ]
+  },
+  "propertyTypes": {
+    "Award": {
+      "name": "STRING"
+    },
+    "Conference": {
+      "name": "STRING"
+    },
+    "Division": {
+      "name": "STRING"
+    },
+    "Player": {
+      "country_of_citizenship": "LIST",
+      "date_of_birth": "DATE",
+      "date_of_death": "DATE",
+      "gender": "STRING",
+      "handedness": "STRING",
+      "height_cm": "FLOAT",
+      "mass_kg": "FLOAT",
+      "name": "STRING",
+      "nicknames": "LIST",
+      "place_of_birth": "STRING",
+      "schools_attended": "LIST"
+    },
+    "Position": {
+      "name": "STRING"
+    },
+    "Team": {
+      "head_coach": "STRING",
+      "inception_year": "INTEGER",
+      "name": "STRING",
+      "owners": "LIST"
+    },
+    "Venue": {
+      "name": "STRING"
+    }
+  },
+  "relationshipProperties": {
+    "draftedBy": {
+      "year": "INTEGER"
+    },
+    "hasHomeVenue": {
+      "end_year": "INTEGER",
+      "start_year": "INTEGER"
+    },
+    "playsFor": {
+      "end_year": "INTEGER",
+      "sport_number": "INTEGER",
+      "start_year": "INTEGER"
+    },
+    "receivesAward": {
+      "year": "INTEGER"
+    }
+  }
+}

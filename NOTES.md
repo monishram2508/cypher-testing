@@ -131,8 +131,52 @@ Caveats:
 - The questions were drafted with Claude, and a Claude model is among those
   tested.
 
+## 2026-12-26
+
+- Both question sets can now be exported in the columns of Neo4j's public
+  text2cypher-2025v1 dataset (`npm run export-standard`).
+- The archive database did not resolve today (paused or deleted). The property
+  types in `schema-cache.json` were therefore read from the backup of
+  2026-09-14, which has every property in the December schema. The next run
+  with the database connected replaces them.
+- That backup gives the same number of rows as round 2 for 39 of the 40
+  reference answers. h34 gives 6 instead of 5.
+- CypherBench's NBA graph now runs locally in Docker, in its original schema and
+  four changed ones. All 270 rewritten queries return the published answers in
+  every version. No model has been run on it yet. See `nba/README.md`.
+
+## 2026-12-28
+
+No real model has been called yet for anything in this entry.
+
+- **NBA questions.** 13 of the 270 are left out, so 257 are asked. The reasons
+  are in `nba/README.md`. All 270 were checked again first and still match the
+  published answers in all five versions.
+- **NBA prompts.** The archive's text about keywords is gone. The structured
+  prompt now also says which relationship holds which property, so the years
+  are as visible in `original` as in `middle-nodes`. With merged labels, both
+  prompts list the `type` values. Both explain what counts as current, because
+  most `playsFor` links have no start year. The archive prompts are unchanged:
+  a test rebuilds all 36 round 2 prompts and compares them.
+- **Running models on NBA.** Each version is now a round, for example
+  `--round combined`. The run stops if the database holds another version.
+- **Exact match** is now shown beside our own marking in the report. It is
+  stricter on 72 of the 1,440 round 2 answers and never more lenient.
+  claude-sonnet-5 goes from 98.3% to 92.5% on the structured prompt.
+- **Round trip.** `roundtrip.js` does Cypher -> English -> Cypher with every
+  model describing and every model rewriting. Descriptions that copy schema
+  names are flagged, and the original question is included for comparison.
+- Both scripts were tested from start to finish against a fake local model
+  server. One that always answers correctly scores 257 of 257. One that answers
+  for the original schema scores 77 of 257 on `combined`.
+
 ## Next
 
+- First NBA run: `original` against `combined`, with claude-sonnet-5,
+  gemini-3.1-flash-lite and gpt-oss-120b. About $7.40 for both prompts at round
+  2's prices, or $3.90 for the structured prompt only.
+- First round trip run: seven models (without granite) on 40 questions is 2,520
+  calls, about $8.50. Without gemini-3-flash it is 1,920 calls, about $2.50.
 - Neo4j's public text2cypher-2025v1 benchmark, to test a second database.
 - Try telling the models the `UNWIND` rule in the prompt.
 - Repeat runs for the Groq models.

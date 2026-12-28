@@ -1,0 +1,141 @@
+{
+  "labels": [
+    "Team",
+    "Player",
+    "Entity"
+  ],
+  "relationshipTypes": [
+    "playsFor",
+    "draftedBy",
+    "playsPosition",
+    "receivesAward",
+    "hasHomeVenue",
+    "partOfDivision",
+    "partOfConference"
+  ],
+  "propertyKeys": [
+    "name",
+    "head_coach",
+    "inception_year",
+    "owners",
+    "place_of_birth",
+    "mass_kg",
+    "schools_attended",
+    "gender",
+    "country_of_citizenship",
+    "date_of_birth",
+    "height_cm",
+    "nicknames",
+    "date_of_death",
+    "handedness",
+    "type",
+    "sport_number",
+    "start_year",
+    "end_year",
+    "year"
+  ],
+  "patterns": [
+    [
+      "Player",
+      "draftedBy",
+      "Team"
+    ],
+    [
+      "Team",
+      "hasHomeVenue",
+      "Entity"
+    ],
+    [
+      "Entity",
+      "partOfConference",
+      "Entity"
+    ],
+    [
+      "Team",
+      "partOfDivision",
+      "Entity"
+    ],
+    [
+      "Player",
+      "playsFor",
+      "Team"
+    ],
+    [
+      "Player",
+      "playsPosition",
+      "Entity"
+    ],
+    [
+      "Player",
+      "receivesAward",
+      "Entity"
+    ]
+  ],
+  "labelProperties": {
+    "Entity": [
+      "name",
+      "type"
+    ],
+    "Player": [
+      "country_of_citizenship",
+      "date_of_birth",
+      "date_of_death",
+      "gender",
+      "handedness",
+      "height_cm",
+      "mass_kg",
+      "name",
+      "nicknames",
+      "place_of_birth",
+      "schools_attended"
+    ],
+    "Team": [
+      "head_coach",
+      "inception_year",
+      "name",
+      "owners"
+    ]
+  },
+  "propertyTypes": {
+    "Entity": {
+      "name": "STRING",
+      "type": "STRING"
+    },
+    "Player": {
+      "country_of_citizenship": "LIST",
+      "date_of_birth": "DATE",
+      "date_of_death": "DATE",
+      "gender": "STRING",
+      "handedness": "STRING",
+      "height_cm": "FLOAT",
+      "mass_kg": "FLOAT",
+      "name": "STRING",
+      "nicknames": "LIST",
+      "place_of_birth": "STRING",
+      "schools_attended": "LIST"
+    },
+    "Team": {
+      "head_coach": "STRING",
+      "inception_year": "INTEGER",
+      "name": "STRING",
+      "owners": "LIST"
+    }
+  },
+  "relationshipProperties": {
+    "draftedBy": {
+      "year": "INTEGER"
+    },
+    "hasHomeVenue": {
+      "end_year": "INTEGER",
+      "start_year": "INTEGER"
+    },
+    "playsFor": {
+      "end_year": "INTEGER",
+      "sport_number": "INTEGER",
+      "start_year": "INTEGER"
+    },
+    "receivesAward": {
+      "year": "INTEGER"
+    }
+  }
+}

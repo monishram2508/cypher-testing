@@ -8,7 +8,8 @@ literary archive (works by South Asian women writers in Urdu and Telugu). Each
 generated query is run on the database and its rows are compared with a checked
 reference query.
 
-Research log: `NOTES.md`. There are two rounds:
+Research log: `NOTES.md`. There are two rounds on the archive, and the same scripts
+also run on [five versions of an NBA graph](#nba-graph):
 
 | Round | Questions | Marking | Results |
 |---|---|---|---|
@@ -33,14 +34,15 @@ Then:
 ```bash
 npm run validate-gold       # do the reference queries run?
 npm run eval -- --models claude-sonnet-5 --prompt structured
-npm run analyze             # merge all runs, sort the failures by kind
+npm run analyze             # merge all runs, sort the failures by kind (add -- combined for an NBA round)
 npm run report              # write report/index.html
 npm test
 ```
 
 | Flag | Effect |
 |---|---|
-| `--round first` | Use the first round's questions |
+| `--round first` | Use the first round's questions (default: `hard`) |
+| `--round combined` | Use an NBA version: `original`, `middle-nodes`, `property-nodes`, `merged-labels` or `combined` |
 | `--models a,b` | Only these ids from `models.json` |
 | `--prompt plain` | Schema lists only (default) |
 | `--prompt structured` | Adds which labels each relationship connects and which properties each label has |
@@ -72,6 +74,30 @@ A query is correct when some choice of its returned columns gives exactly the
 reference rows. Column names, column order, row order, repeated rows, letter
 case and extra columns do not matter. Wrong numbers, missing rows and extra
 rows do. `row_diff` records how a wrong answer differs.
+
+The report also shows `exact_match`, which is closer to the execution accuracy
+other papers report. It fails an answer with an extra column or a repeated row.
+
+## Round trip: Cypher to English and back
+
+`npm run roundtrip` asks every model to describe each reference query as an
+English question, then asks every model to turn every question back into Cypher.
+A round trip works when the final query returns the reference query's rows.
+
+```bash
+npm run roundtrip -- --round hard --models claude-sonnet-5,gpt-oss-120b --limit 40
+```
+
+- It takes the same `--round`, `--models`, `--limit` and `--prompt` flags, and
+  uses the structured prompt unless told otherwise.
+- With M models and N questions it makes N x M x (M + 2) calls.
+- The `human` row starts from the original question, so a low score there is the
+  rewriting model's own weakness and not a loss in translation.
+- A description that copies names such as `start_year` or `playsFor` is flagged,
+  and the scores are also shown without those.
+- Answers are saved one by one in `results/roundtrip/`. The same command run
+  again only repeats failed calls. Delete the file to start over, for example
+  after changing a prompt.
 
 ## First-round scoring
 
@@ -193,6 +219,35 @@ Written to `results/`, timestamped:
   metrics, errors and latencies
 - `summary-<stamp>.csv` — execution accuracy per model
 - `run-<stamp>.json` — the full run including the schema and prompt profile used
+
+## Standard format
+
+`npm run export-standard` writes the questions to `standard/archive-hard.jsonl`
+in the same six columns as Neo4j's public
+[text2cypher-2025v1](https://huggingface.co/datasets/neo4j/text2cypher-2025v1)
+dataset: `question`, `schema`, `cypher`, `data_source`, `instance_id`,
+`database_reference_alias`. Add `-- --round first` for the first round.
+
+It needs no database: the schema comes from `schema-cache.json`, which every
+eval run refreshes. The `gold*.jsonl` files stay the source; edit those, not the
+exported copy.
+
+## NBA graph
+
+CypherBench's NBA graph in five schema versions, described in
+[nba/README.md](nba/README.md). It needs Docker running and about 1.5 GB of
+memory. Download the data once (17 MB):
+
+```bash
+B=https://huggingface.co/datasets/megagonlabs/cypherbench/resolve/main
+curl -fL --create-dirs --output-dir data/cypherbench -O $B/graphs/simplekg/nba_simplekg.json -O $B/test.json
+```
+
+- `node tools/nba.js load merged-labels` starts a local Neo4j with that version
+  at http://localhost:7474. The login is written to `.env.nba`.
+- `node tools/nba.js check` loads each version, compares all 270 answers with the
+  published ones and saves the 257 questions to ask.
+- `docker rm -f -v cypher-nba` stops it and frees the memory.
 
 ## Adding a model
 

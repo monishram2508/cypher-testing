@@ -93,5 +93,43 @@
       "urduInfo",
       "year"
     ]
-  }
+  },
+  "propertyTypes": {
+    "Author": {
+      "bio": "STRING",
+      "id": "INTEGER",
+      "language": "STRING",
+      "name": "STRING"
+    },
+    "Genre": {
+      "id": "INTEGER",
+      "name": "STRING",
+      "type": "STRING"
+    },
+    "Language": {
+      "id": "INTEGER",
+      "name": "STRING"
+    },
+    "Magazine": {
+      "description": "STRING",
+      "id": "INTEGER",
+      "name": "STRING",
+      "publication_date": "STRING"
+    },
+    "Work": {
+      "author": "STRING",
+      "digitisedText": "STRING",
+      "engInfo": "STRING",
+      "genre": "STRING",
+      "id": "INTEGER",
+      "image": "STRING",
+      "keywords": "LIST",
+      "keywordsUrdu": "LIST",
+      "magazine": "STRING",
+      "title": "STRING",
+      "urduInfo": "STRING",
+      "year": "STRING"
+    }
+  },
+  "relationshipProperties": {}
 }

@@ -51,7 +51,7 @@ function summaryTable(a) {
     const s = a.summary.find((x) => x.model === m && x.prompt === p);
     if (!s) return "<td>Not run</td>";
     const range = s.runs > 1 ? `${s.runs} runs: ${s.runPcts.map(round).sort((x, y) => x - y).join(", ")}%` : `${s.correct} of ${s.n} correct, one run`;
-    return `<td><span class="big">${round(s.correctPct)}%</span><span class="sub">${range}</span><span class="bar"><i style="width:${s.correctPct}%"></i></span></td>`;
+    return `<td><span class="big">${round(s.correctPct)}%</span><span class="sub">${range}</span><span class="sub">${s.exactPct}% by exact match</span><span class="bar"><i style="width:${s.correctPct}%"></i></span></td>`;
   }).join("")}</tr>`).join("");
   return `<table class="summary"><thead><tr><th scope="col">Model</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
@@ -201,6 +201,7 @@ function page(a) {
   const answers = a.summary.reduce((t, s) => t + s.n, 0);
   const broken = ["sql_habit", "misplaced_where", "lost_variable", "outdated_syntax", "type_error", "exec_error"].reduce((t, k) => t + a.failureCounts[k], 0);
   const wrong = a.failures.length;
+  const stricter = a.summary.reduce((t, s) => t + s.correct - s.exact, 0);
   const layout = (p) => a.failures.filter((f) => f.prompt === p && ["hallucinated_schema", "wrong_direction", "wrong_endpoint", "wrong_property"].includes(f.kind)).length;
   return `<title>Text-to-Cypher Results</title>
 <meta charset="utf-8">
@@ -219,7 +220,7 @@ function page(a) {
   <section>
     <h2>Accuracy</h2>
     <div class="tablewrap">${summaryTable(a)}</div>
-    <ul class="plain note">${ps.map((p) => `<li><b>${esc(PROMPT_LABELS[p] || p)}:</b> ${esc(PROMPT_NOTES[p] || "")}</li>`).join("")}</ul>
+    <ul class="plain note">${ps.map((p) => `<li><b>${esc(PROMPT_LABELS[p] || p)}:</b> ${esc(PROMPT_NOTES[p] || "")}</li>`).join("")}<li><b>Exact match:</b> close to the execution accuracy other papers report. The returned rows must be identical, so an extra column or a repeated row counts as wrong. That fails ${stricter} answers that this page's own marking accepts.</li></ul>
   </section>
 
   <section>
