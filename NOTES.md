@@ -325,6 +325,19 @@ parts held for all three models. 771 calls, no failed calls, $0.97, one run each
 What the NBA runs say together: these models cope with vague names. They fail when a
 fact is stored several steps away and the prompt does not show the steps.
 
+## 2026-12-28, evening: a weaker model and the first round trip
+
+Predictions, committed before either run:
+
+- **gpt-5.4-nano on `original` and `combined`, plain and structured prompt.** It scores
+  below the other three in all four cases. With the plain prompt it loses at least 10
+  points on `combined`. The structured prompt wins back less than half of that loss,
+  because the model is weak at Cypher itself and not only short of the schema.
+- **Round trip on `original`, first 40 questions, four models, samples prompt.** Every
+  model writes at least as many correct queries from the AI descriptions, averaged over
+  the describers, as from the original questions, because a description is made from
+  the query itself. gpt-5.4-nano is the weakest describer and the weakest writer.
+
 ## Next
 
 - The same comparison with weaker models. All three used so far are strong enough
