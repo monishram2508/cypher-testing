@@ -277,13 +277,40 @@ the `type` filter instead of 10. 771 calls, no failed calls, $0.59, one run each
   to an `Entity`. Both questions that need that path (n018, n150) are wrong for all
   three models here and right for all three on `original`. Over the 15 conference
   questions, correct answers fall from 43 to 35 of 45.
-- Only the samples prompt was run, so this says nothing about vague names without an
-  explanation.
+
+**The same graph with the plain prompt.** 771 calls, no failed calls, $0.82, one run
+each. In brackets: after `tools/respell.js`.
+
+| Model, plain prompt | Original | Vague links | Combined |
+|---|---|---|---|
+| claude-sonnet-5 | 73.2% (86.8%) | 75.1% (87.5%) | 53.7% (66.5%) |
+| gpt-oss-120b | 75.1% (82.9%) | 77.0% (83.3%) | 46.7% (51.8%) |
+| gemini-3.1-flash-lite | 69.3% (73.2%) | 70.4% (72.4%) | 54.5% (60.3%) |
+
+- **Vague names cost nothing even without an explanation.** The small gains are
+  within chance, and correcting misspelt names does not uncover a loss.
+- **So the drop on `combined` comes from its extra steps, not from complexity in
+  general.** Splitting the plain-prompt scores by how many middle nodes the
+  reference query passes through:
+
+| Plain prompt, original -> combined | No extra step (79) | One (98) | Two or more (80) |
+|---|---|---|---|
+| claude-sonnet-5 | 81% -> 78% | 62% -> 45% | 79% -> 40% |
+| gemini-3.1-flash-lite | 90% -> 76% | 56% -> 48% | 65% -> 41% |
+| gpt-oss-120b | 81% -> 77% | 64% -> 34% | 83% -> 33% |
+
+- With the structured prompt, which shows every step, no group falls by more than 6
+  points.
+
+What the NBA runs say together: these models cope with vague names. They fail when a
+fact is stored several steps away and the prompt does not show the steps.
 
 ## Next
 
-- `vague-links` with the plain prompt, to see whether vague names hurt when the
-  schema is not explained. 771 calls, about $0.80.
+- The same comparison with weaker models. All three used so far are strong enough
+  to hide small effects.
+- `middle-nodes` alone with the plain prompt, to confirm the cause directly: the
+  split above was made after seeing the results.
 - Repeat the samples run twice, to see how much a score moves by itself.
 - First round trip run: seven models (without granite) on 40 questions is 2,520
   calls, about $8.50. Without gemini-3-flash it is 1,920 calls, about $2.50.
