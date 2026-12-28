@@ -302,6 +302,26 @@ each. In brackets: after `tools/respell.js`.
 - With the structured prompt, which shows every step, no group falls by more than 6
   points.
 
+**Confirming the cause (`middle-nodes`), plain prompt.** This version adds only the
+extra steps. Prediction, committed before the run (3ba67d0): each model scores at
+least 10 points below its plain score on `original`, the loss grows with the number of
+extra steps, and questions without an extra step lose less than 5 points. All three
+parts held for all three models. 771 calls, no failed calls, $0.97, one run each.
+
+| Plain prompt, original -> middle-nodes | All (257) | No extra step (79) | One (98) | Two or more (80) |
+|---|---|---|---|---|
+| claude-sonnet-5 | 73.2% -> 59.1% | 81% -> 85% | 62% -> 49% | 79% -> 46% |
+| gemini-3.1-flash-lite | 69.3% -> 56.4% | 90% -> 87% | 56% -> 49% | 65% -> 35% |
+| gpt-oss-120b | 75.1% -> 51.8% | 81% -> 82% | 64% -> 43% | 83% -> 33% |
+
+- 190 of the 341 wrong answers connect node types that are not connected, the same
+  mistake as on `combined`.
+- The extra steps explain most of the loss on `combined`: 13 to 23 points of its 15 to
+  28. The rest may come from the property nodes, but no single model's gap between
+  the two versions is clearly beyond chance.
+- For gemini-3.1-flash-lite the loss with one extra step (7 points) is within chance
+  by itself. The loss with two or more is clear for every model.
+
 What the NBA runs say together: these models cope with vague names. They fail when a
 fact is stored several steps away and the prompt does not show the steps.
 
@@ -309,11 +329,6 @@ fact is stored several steps away and the prompt does not show the steps.
 
 - The same comparison with weaker models. All three used so far are strong enough
   to hide small effects.
-- `middle-nodes` alone with the plain prompt, to confirm the cause directly: the
-  split above was made after seeing the results. Prediction, written before the
-  run: each model scores at least 10 points below its plain score on `original`,
-  the loss grows with the number of extra steps, and questions without an extra
-  step lose less than 5 points.
 - Repeat the samples run twice, to see how much a score moves by itself.
 - First round trip run: seven models (without granite) on 40 questions is 2,520
   calls, about $8.50. Without gemini-3-flash it is 1,920 calls, about $2.50.

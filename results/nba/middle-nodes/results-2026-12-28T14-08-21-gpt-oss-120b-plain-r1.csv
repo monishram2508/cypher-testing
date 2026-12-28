@@ -1,0 +1,816 @@
+model,provider,model_name,qid,difficulty,category,answer_match,row_diff,exact_match,entity_match,entity_complete,entity_recall,entity_jaccard,gold_rows,gen_rows,gen_error,exec_error,blocked_write,gen_latency_ms,gen_tokens,gen_usd,gold_exec_ms,gen_exec_ms,question,gold_cypher,generated_cypher
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n001,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1036,160,0.00009225,18,31,How many players have been part of either the Sacramento Kings or the Chicago Bulls at any time?,"CALL { MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Sacramento Kings'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Chicago Bulls'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)-[:withTeam]->(t:Team) 
+WHERE t.name IN ['Sacramento Kings', 'Chicago Bulls'] 
+RETURN count(DISTINCT p) AS playerCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n002,,special_union,true,,true,true,true,1,1,1,1,,,false,968,147,0.00008739,16,39,How many players are there who play as either a shooting guard or a swingman?,"CALL { MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'shooting guard'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)-[:playsPosition]->(pos:Position) 
+WHERE pos.name IN ['shooting guard', 'swingman'] 
+RETURN count(DISTINCT p)"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n003,,special_three-node-groupby,true,,true,true,true,1,1,2,2,,,false,1680,358,0.00016461,9,62,"What are the names of positions played by players who have received the ACB Most Valuable Player Award, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'ACB Most Valuable Player Award'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award {name: 'ACB Most Valuable Player Award'})
+MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN pos.name AS position, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n004,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,1643,347,0.00015948,13,69,What are the names of the teams Robert Reid played for during the year 1983?,MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Robert Reid'}) WHERE r0.start_year <= 1983 AND (r0.end_year >= 1983 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: 'Robert Reid'})-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+WHERE s.start_year <= 1983 AND (s.end_year IS NULL OR s.end_year >= 1983)
+RETURN t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n005,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1902,414,0.00018342,15,46,How many awards have been received by either Wilt Chamberlain or Bob Lanier?,"CALL { MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player {name: 'Wilt Chamberlain'}) RETURN n, m0 as m UNION MATCH (n:Award)<-[:ofAward]-(r1:AwardWin)<-[:hasAwardWin]-(m1:Player {name: 'Bob Lanier'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player) WHERE p.name IN ['Wilt Chamberlain','Bob Lanier'] MATCH (p)-[:hasAwardWin]->(aw:AwardWin) RETURN count(DISTINCT aw)"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n006,,basic_(n),true,,true,true,true,1,1,1,1,,,false,379,46,0.00005004,12,27,How many conferences are there?,MATCH (n:Conference) WITH DISTINCT n RETURN count(DISTINCT n),MATCH (c:Conference) RETURN count(c)
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n007,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,2382,671,0.00027603,16,64,How many teams are either part of the Southwest Division or have drafted Lucious Harris?,"CALL { MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southwest Division'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Lucious Harris'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)
+OPTIONAL MATCH (t)-[:partOfDivision]->(d:Division {name: 'Southwest Division'})
+OPTIONAL MATCH (t)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player {name: 'Lucious Harris'})
+WHERE d IS NOT NULL OR p IS NOT NULL
+RETURN count(DISTINCT t) as count"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n008,,special_three-node-groupby,false,no_rows,false,false,false,0,0,1524,0,,,false,1581,408,0.00018234,44,48,"Provide the names of players who have been part of teams in the Central Division, along with the number of such teams each has played for.","MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Central Division'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)-[:partOfDivision]->(d:Division {name: 'Central'})
+RETURN p.name AS player, count(DISTINCT t) AS teamCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n009,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1452,300,0.00014355,16,68,"Which teams have had the Chicago Coliseum and the International Amphitheatre as their home venues at some point, and who are their head coaches?","MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Chicago Coliseum'}),(n:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'International Amphitheatre'}) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (t:Team)-[:hasTenancy]->(v:Venue)
+WHERE v.name IN ['Chicago Coliseum','International Amphitheatre']
+WITH t, collect(DISTINCT v.name) AS venues
+WHERE all(x IN ['Chicago Coliseum','International Amphitheatre'] WHERE x IN venues)
+RETURN t.name AS team, t.head_coach AS head_coach"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n010,,special_union,true,,true,true,true,1,1,1,1,,,false,691,158,0.00009126,42,42,How many positions are played by either Buddy Hield or John Laskowski?,"CALL { MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Buddy Hield'}) RETURN n, m0 as m UNION MATCH (n:Position)<-[r1:playsPosition]-(m1:Player {name: 'John Laskowski'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)-[:playsPosition]->(pos:Position) 
+WHERE p.name IN ['Buddy Hield','John Laskowski'] 
+RETURN count(DISTINCT pos) AS positionCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n011,,special_optional-match,true,,true,true,true,1,1,2,2,,,false,1772,451,0.00019782,9,105,"Provide the names of all players who have received the ACB Most Valuable Player Award, along with the number of positions each player has played.","MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'ACB Most Valuable Player Award'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: 'ACB Most Valuable Player Award'})
+OPTIONAL MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN p.name AS playerName, count(DISTINCT pos) AS positionCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n012,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,7,7,,,false,2521,661,0.00027261,16,63,What are the names of awards received by players who have been part of the Detroit Pistons?,MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Detroit Pistons'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: 'Detroit Pistons'})
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN DISTINCT a.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n013,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,1,1,,,false,1292,342,0.00015723,20,42,How many divisions have teams that Howard Eisley has played for?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Howard Eisley'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Player {name: 'Howard Eisley'})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)-[:partOfDivision]->(d:Division)
+RETURN count(DISTINCT d) AS divisionCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n014,,special_optional-match,true,,true,true,true,1,1,5,5,,,false,1191,304,0.00014508,10,56,"What are the names of all teams in the Northwest Division, and how many venues have each of them called home at any time, past or present?","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Northwest Division'}) OPTIONAL MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: ""Northwest Division""})
+OPTIONAL MATCH (t)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue)
+RETURN t.name AS team, count(DISTINCT v) AS venueCount
+ORDER BY t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n015,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,72,0,,,false,2004,562,0.00023796,32,69,"What are the names of players drafted by the same team that drafted James Ray, sorted by their date of birth from the most recent to the oldest?",MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'James Ray'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth DESC,"MATCH (t:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player {name: 'James Ray'})
+MATCH (t)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p2:Player)
+WHERE p2 <> p
+RETURN p2.name
+ORDER BY p2.date_of_birth DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n016,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,2007,532,0.00022545,11,51,Who is the oldest player drafted by the Miami Heat?,MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Miami Heat'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth ASC LIMIT 1,"MATCH (t:Team {name: 'Miami Heat'})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)
+RETURN p.name
+ORDER BY p.date_of_birth ASC
+LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n018,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,15,0,,,false,764,169,0.00009477,16,38,What are the names of teams in the Western Conference?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division)-[r1:partOfConference]->(m1:Conference {name: 'Western Conference'}) WITH DISTINCT n RETURN n.name,MATCH (t:Team)-[:partOfConference]->(c:Conference) WHERE c.name = 'Western Conference' RETURN t.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n019,,basic_(n)-(m0)-(m1*),false,wrong_values,false,true,true,1,1,1,1,,,false,1930,490,0.00021105,11,50,What is the earliest founding year of teams that have had players drafted by the San Antonio Spurs?,MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'San Antonio Spurs'}) WITH DISTINCT n RETURN min(n.inception_year),"MATCH (spurs:Team {name: 'San Antonio Spurs'})<-[:withTeam]-(dp:DraftPick)<-[:hasDraftPick]-(p:Player)-[:withTeam]->(team:Team)
+RETURN min(team.inception_year) AS earliest_founding_year"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n020,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,169,0,,,false,1482,378,0.00017127,15,37,"Who are the players drafted by the New York Knicks, listed from the oldest to the youngest based on their date of birth?",MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'New York Knicks'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth ASC,"MATCH (t:Team {name: 'New York Knicks'})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)
+RETURN p.name
+ORDER BY p.date_of_birth ASC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n021,,special_three-node-groupby,false,no_rows,false,false,false,0,0,5,0,,,false,1247,302,0.00014409,21,41,"What are the positions played by players who have been part of the Portland Trail Blazers, and how many players have played each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Portland Trail Blazers'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:withTeam]->(t:Team {name: 'Portland Trail Blazers'}), (p)-[:playsPosition]->(pos:Position)
+RETURN pos.name AS position, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n022,,special_three-node-groupby,false,no_rows,false,false,false,0,0,8,0,,,false,1297,317,0.00014913,10,45,"What are the names of awards received by swingman players, and how many swingman players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: 'Swingman'}), (p)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award) RETURN a.name AS award, count(DISTINCT p) AS playerCount ORDER BY award"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n023,,special_three-node-groupby,false,,false,false,false,0,0,30,,,"Invalid input 'WHERE': expected 'FOREACH', 'ORDER BY', 'CALL', 'CREATE', 'LOAD CSV', 'DELETE', 'DETACH', 'FINISH', 'INSERT', 'LIMIT', 'MATCH', 'MERGE', 'NODETACH', 'OFFSET', 'OPTIONAL', 'REMOVE', 'RETURN', 'SET', 'SKIP', 'UNION', 'UNWIND', 'USE', 'WITH' or <EOF> (line 6, column 1 (offset: 287))",false,3651,1017,0.0004014,10,24,"Which teams have players who were drafted by the Utah Jazz, and how many such players have played for each team at any time?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Utah Jazz'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(d:Team {name: 'Utah Jazz'})
+OPTIONAL MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(team1:Team)
+OPTIONAL MATCH (p)-[:withTeam]->(team2:Team)
+WITH p, collect(DISTINCT team1) + collect(DISTINCT team2) AS teams
+UNWIND teams AS team
+WHERE team IS NOT NULL
+RETURN team.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n024,,special_optional-match,true,,true,true,true,1,1,2,2,,,false,1725,440,0.00019359,16,61,"What are the names of all the awards received by Russell Westbrook, and how many players have received each of those awards?","MATCH (n:Award)<-[:ofAward]-(r1:AwardWin)<-[:hasAwardWin]-(m1:Player {name: 'Russell Westbrook'}) OPTIONAL MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name: 'Russell Westbrook'})-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+WITH a
+MATCH (other:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a)
+RETURN a.name AS award, count(DISTINCT other) AS playerCount
+ORDER BY a.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n025,,basic_(n)-(m0*),true,,true,true,true,1,1,5,5,,,false,900,198,0.00010575,7,55,What are the names of teams in the Southeast Division and who are their head coaches?,"MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southeast Division'}) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: 'Southeast Division'})
+RETURN t.name AS team, t.head_coach AS head_coach"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n027,,special_three-node-groupby,false,no_rows,false,false,false,0,0,2,0,,,false,2111,490,0.00021204,11,54,"Which teams have players who have received the Champion des champions français de L'Équipe award, and how many such players have been part of each team?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Champion des champions français de L\'Équipe'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: ""Champion des champions français de L'Équipe""})
+MATCH (p)-[:withTeam]->(t:Team)
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n028,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1429,345,0.0001593,13,65,How many teams are either part of the Atlantic Division or have had Jim McMillian as a player at some point?,"CALL { MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Atlantic Division'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Jim McMillian'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (team:Team)
+WHERE (team)-[:partOfDivision]->(:Division {name: 'Atlantic'})
+   OR (:Player {name: 'Jim McMillian'})-[:withTeam]->(team)
+RETURN count(DISTINCT team) AS teamCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n030,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,1298,313,0.00014652,12,16,Which teams currently call Ball Arena their home venue?,MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Ball Arena'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:hasTenancy]->(ten:Tenancy)-[:atVenue]->(v:Venue {name: 'Ball Arena'})
+WHERE ten.start_year IS NOT NULL AND ten.end_year IS NULL
+RETURN t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n031,,special_optional-match,false,no_rows,false,false,false,0,0,71,0,,,false,1382,327,0.00015273,7,56,"Provide the names of all players drafted by the Indiana Pacers, along with the number of positions each player plays.","MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Indiana Pacers'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (team:Team {name: 'Indiana Pacers'})-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)
+OPTIONAL MATCH (p)-[:playsPosition]->(pos:Position)
+WITH p.name AS playerName, count(DISTINCT pos) AS positionCount
+RETURN playerName, positionCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n032,,special_three-node-groupby,true,,true,true,true,1,1,11,11,,,false,1525,408,0.00018225,9,86,"List the names of players who have received the same awards as Buddy Hield, along with the count of such awards each has received.","MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award)<-[:ofAward]-(r1:AwardWin)<-[:hasAwardWin]-(m1:Player {name: 'Buddy Hield'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (buddy:Player {name: 'Buddy Hield'})-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+WITH collect(DISTINCT a) AS buddyAwards
+MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(aw:Award)
+WHERE p.name <> 'Buddy Hield' AND aw IN buddyAwards
+WITH p.name AS player, count(DISTINCT aw) AS awardCount
+RETURN player, awardCount ORDER BY awardCount DESC, player"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n033,,special_comparison,true,,true,true,true,1,1,1,1,,,false,750,155,0.00008982,25,41,"Who is younger, Jim Burns or Jean Prioleau?","MATCH (n:Player {name: 'Jim Burns'}), (m0:Player {name: 'Jean Prioleau'}) RETURN CASE WHEN n.date_of_birth > m0.date_of_birth THEN n.name ELSE m0.name END AS answer","MATCH (p:Player) WHERE p.name IN ['Jim Burns','Jean Prioleau'] RETURN p.name AS name ORDER BY p.date_of_birth DESC LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n034,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,11,11,,,false,1237,297,0.0001413,23,51,What are the names of awards received by players who play the small forward position?,MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'small forward'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:playsPosition]->(pos:Position {name: 'small forward'}), (p)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award) RETURN DISTINCT a.name AS award_name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n035,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,1603,425,0.00018729,16,38,"Which teams drafted Bob Dandridge, and who are their head coaches?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player {name: 'Bob Dandridge'}) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (p:Player {name: 'Bob Dandridge'}), (t:Team)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p)
+RETURN t.name AS team, t.head_coach AS head_coach"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n036,,special_comparison,true,,true,true,true,1,1,1,1,,,false,916,202,0.00010683,14,34,"Who weighs more, JaVale McGee or Kevin Grevey?","MATCH (n:Player {name: 'JaVale McGee'}), (m0:Player {name: 'Kevin Grevey'}) RETURN CASE WHEN n.mass_kg > m0.mass_kg THEN n.name ELSE m0.name END AS answer","MATCH (p:Player) WHERE p.name IN ['JaVale McGee','Kevin Grevey'] RETURN p.name ORDER BY p.mass_kg DESC LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n037,,special_time-sensitive,false,extra_rows,false,false,true,1,0.016129,4,249,,,false,1773,458,0.00019953,20,50,Who are the players who were part of the Washington Wizards roster in the year 1964?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Washington Wizards'}) WHERE r0.start_year <= 1964 AND (r0.end_year >= 1964 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: 'Washington Wizards'})
+WHERE (s.start_year IS NULL OR s.start_year <= 1964) AND (s.end_year IS NULL OR s.end_year >= 1964)
+RETURN p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n038,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,1476,344,0.00015822,15,18,What are the names of the teams that LeBron James is currently playing for?,MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'LeBron James'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: 'LeBron James'})-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+WHERE s.start_year IS NOT NULL AND s.end_year IS NULL
+RETURN t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n039,,basic_(n)-(m0)-(m1*),false,,false,false,false,0,0,30,,,"In a WITH/RETURN with DISTINCT or an aggregation, it is not possible to access variables declared before the WITH/RETURN: draftTeam (line 4, column 10 (offset: 199))",false,2569,694,0.00028539,7,10,"What are the names of teams that have drafted players who have played for the Brooklyn Nets, listed from the earliest to the most recent inception year?",MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Brooklyn Nets'}) WITH DISTINCT n RETURN n.name ORDER BY n.inception_year ASC,"MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(netTeam:Team {name: ""Brooklyn Nets""})
+MATCH (draftTeam:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p)
+RETURN DISTINCT draftTeam.name
+ORDER BY draftTeam.inception_year ASC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n040,,special_union,true,,true,true,true,1,1,1,1,,,false,1914,518,0.00022158,16,70,How many players have either played for the Houston Rockets at some point or have received the NBA Coach of the Year Award?,"CALL { MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Houston Rockets'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'NBA Coach of the Year Award'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+WHERE ( (p)-[:hasStint]->(:Stint)-[:withTeam]->(:Team {name: 'Houston Rockets'}) )
+   OR ( (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(:Award {name: 'NBA Coach of the Year Award'}) )
+RETURN count(DISTINCT p) AS playerCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n041,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,4,0,,,false,1270,320,0.00014922,8,28,Who are the unique owners of teams in the Southeast Division?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southeast Division'}) WITH DISTINCT n UNWIND n.owners AS prop RETURN DISTINCT prop,"MATCH (t:Team)-[:partOfDivision]->(d:Division {name: 'Southeast'})
+UNWIND t.owners AS owner
+RETURN DISTINCT owner"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n042,,special_comparison,true,,true,true,true,1,1,1,1,,,false,874,218,0.00011259,13,36,Are Billy Lange and Thomas Francis Xavier Smith of the same gender?,"MATCH (n:Player {name: 'Billy Lange'}), (m0:Player {name: 'Thomas Francis Xavier Smith'}) RETURN n.gender = m0.gender AS answer","MATCH (p1:Player {name: 'Billy Lange'}), (p2:Player {name: 'Thomas Francis Xavier Smith'})
+RETURN p1.gender = p2.gender AS sameGender"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n043,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,1076,223,0.00011466,14,20,What are the positions played by both Bulbs Ehlers and Derek Anderson?,"MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Bulbs Ehlers'}),(n:Position)<-[r1:playsPosition]-(m1:Player {name: 'Derek Anderson'}) WITH DISTINCT n RETURN n.name","MATCH (p1:Player {name: 'Bulbs Ehlers'})-[:playsPosition]->(pos:Position)<-[:playsPosition]-(p2:Player {name: 'Derek Anderson'})
+RETURN pos.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n044,,special_time-sensitive,false,,false,false,false,0,0,5,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 7 (offset: 92))",false,1361,344,0.00015777,15,22,Who are the players currently playing for the Atlanta Hawks?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Atlanta Hawks'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: 'Atlanta Hawks'})
+WHERE exists(s.start_year) AND NOT exists(s.end_year)
+RETURN p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n045,,special_optional-match,false,no_rows,false,false,false,0,0,1096,0,,,false,1606,398,0.0001791,50,72,"Provide the names of all players who have played as shooting guards, along with the number of teams they have been part of, whether currently or in the past.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'shooting guard'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: 'Shooting Guard'})
+OPTIONAL MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+RETURN p.name AS playerName, count(DISTINCT t) AS teamCount
+ORDER BY playerName"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n046,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,909,211,0.00011016,21,35,What are the names of teams that Sidney Wicks was drafted by?,MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player {name: 'Sidney Wicks'}) WITH DISTINCT n RETURN n.name,MATCH (p:Player {name: 'Sidney Wicks'})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(t:Team) RETURN t.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n047,,special_optional-match,false,wrong_values,false,true,true,1,1,365,364,,,false,2962,797,0.00032238,15,170,"Provide the names of all players who have been part of the Houston Rockets at any time, along with the number of awards each has received.","MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Houston Rockets'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)
+WHERE (p)-[:withTeam]->(:Team {name: 'Houston Rockets'})
+   OR (p)-[:hasStint]->(:Stint)-[:withTeam]->(:Team {name: 'Houston Rockets'})
+OPTIONAL MATCH (p)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(:Award)
+RETURN p.name AS playerName, COUNT(DISTINCT aw) AS awardCount
+ORDER BY playerName"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n048,,special_union,true,,true,true,true,1,1,13,13,,,false,1163,289,0.00013914,11,34,What are the names of players who have received either the Kareem Abdul-Jabbar Award or the Oscar Robertson Trophy?,"CALL { MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'Kareem Abdul-Jabbar Award'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Oscar Robertson Trophy'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+WHERE a.name IN ['Kareem Abdul-Jabbar Award','Oscar Robertson Trophy']
+RETURN DISTINCT p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n049,,special_three-node-groupby,false,no_rows,false,false,false,0,0,6,0,,,false,3011,796,0.00032184,13,52,"What are the names of awards received by players drafted by the Los Angeles Lakers, and how many such players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Los Angeles Lakers'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasDraftPick]->(dp:DraftPick)-[:withTeam]->(t:Team {name: 'Los Angeles Lakers'})
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS award, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC, award"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n050,,basic_(n)-(m0*),true,,true,true,true,1,1,3,3,,,false,616,137,0.00008298,10,16,What divisions are in the Western Conference?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Western Conference'}) WITH DISTINCT n RETURN n.name,"MATCH (d:Division)-[:partOfConference]->(c:Conference {name: 'Western Conference'})
+RETURN d.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n051,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1389,346,0.00015957,13,89,How many players either play as a shooting guard or have received the Merited Master of Sports of the USSR award?,"CALL { MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'shooting guard'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Merited Master of Sports of the USSR'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+WHERE ( (p)-[:playsPosition]->(:Position {name: 'Shooting Guard'}) )
+   OR EXISTS {
+       MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(:Award {name: 'Merited Master of Sports of the USSR'})
+   }
+RETURN count(DISTINCT p) AS count"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n052,,special_time-sensitive,false,no_rows,false,false,false,0,0,1,0,,,false,1102,281,0.00013572,13,51,What are the names of the venues that currently serve as the home for the Cleveland Cavaliers?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Cleveland Cavaliers'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: 'Cleveland Cavaliers'})-[r:hasTenancy]->(v:Venue)
+WHERE r.start_year IS NOT NULL AND r.end_year IS NULL
+RETURN v.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n053,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,17,0,,,false,2466,600,0.00025164,9,72,"Who are the players drafted by the Philadelphia 76ers and who have played for the Chicago Bulls, listed from the lightest to the heaviest?","MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Philadelphia 76ers'}),(n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Chicago Bulls'}) WITH DISTINCT n RETURN n.name ORDER BY n.mass_kg ASC","MATCH (phl:Team {name: 'Philadelphia 76ers'})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(:Team {name: 'Chicago Bulls'})
+RETURN DISTINCT p.name AS player, p.mass_kg AS mass
+ORDER BY p.mass_kg ASC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n054,,special_optional-match,false,no_rows,false,false,false,0,0,466,0,,,false,1500,404,0.00018108,24,79,"Provide the names of all players who have been part of the Golden State Warriors at any time, along with the number of positions each player has played.","MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Golden State Warriors'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint|:withTeam]->(t:Team {name: 'Golden State Warriors'})
+OPTIONAL MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN p.name AS playerName, count(DISTINCT pos) AS positionCount
+ORDER BY playerName"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n055,,special_optional-match,true,,true,true,true,1,1,3,3,,,false,1032,253,0.00012591,13,48,"List the names of all divisions in the Western Conference, along with the number of teams in each division.","MATCH (n:Division)-[r1:partOfConference]->(m1:Conference {name: 'Western Conference'}) OPTIONAL MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (d:Division)-[:partOfConference]->(c:Conference {name: 'Western Conference'})
+OPTIONAL MATCH (t:Team)-[:partOfDivision]->(d)
+RETURN d.name AS division, count(t) AS teamCount
+ORDER BY d.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n056,,special_optional-match,false,no_rows,false,false,false,0,0,113,0,,,false,1858,508,0.00021879,19,96,"Provide the names of all players drafted by the Portland Trail Blazers, along with the number of teams each player has played for, whether currently or in the past.","MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Portland Trail Blazers'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: 'Portland Trail Blazers'})-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)
+OPTIONAL MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(team:Team)
+WITH p.name AS name, COUNT(DISTINCT team) AS teamCount
+RETURN name, teamCount
+ORDER BY name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n057,,special_optional-match,false,no_rows,false,false,false,0,0,25,0,,,false,1277,318,0.00014958,14,58,"List the names of all players drafted by the New Orleans Pelicans, along with the number of positions each player plays.","MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'New Orleans Pelicans'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (team:Team {name: 'New Orleans Pelicans'})-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)
+OPTIONAL MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN p.name AS playerName, count(DISTINCT pos) AS positionCount
+ORDER BY p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n059,,special_three-node-groupby,true,,true,true,true,1,1,2,2,,,false,1608,415,0.00018522,12,44,"What are the names of positions played by players who have received the Kareem Abdul-Jabbar Award, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Kareem Abdul-Jabbar Award'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award {name: 'Kareem Abdul-Jabbar Award'}), (p)-[:playsPosition]->(pos:Position) RETURN pos.name AS position, count(DISTINCT p) AS playerCount ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n060,,special_optional-match,false,wrong_values,false,true,true,1,1,215,214,,,false,1800,392,0.00017667,12,99,"Provide the names of all players who have been part of the Toronto Raptors at any time, along with the number of positions each player has played.","MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Toronto Raptors'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: 'Toronto Raptors'})
+OPTIONAL MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN p.name AS playerName, count(DISTINCT pos) AS positionCount
+ORDER BY playerName"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n061,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,5,0,,,false,966,234,0.00011808,10,33,What positions have been played by Toronto Raptors members?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Toronto Raptors'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:withTeam]->(t:Team {name: 'Toronto Raptors'}), (p)-[:playsPosition]->(pos:Position) RETURN DISTINCT pos.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n062,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,923,219,0.0001125,14,9,Which conference is Atlantic Division part of?,MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division {name: 'Atlantic Division'}) WITH DISTINCT n RETURN n.name,MATCH (d:Division {name: 'Atlantic Division'})-[:partOfConference]->(c:Conference) RETURN c.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n063,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1098,270,0.00013149,8,35,What are the names of the divisions that include the Philadelphia 76ers?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team {name: 'Philadelphia 76ers'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: 'Philadelphia 76ers'})-[:partOfDivision]->(d:Division)
+RETURN d.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n064,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,1,1,,,false,1751,461,0.00020061,15,59,How many different genders are there among players who have received the same awards as Isiah Thomas?,MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award)<-[:ofAward]-(r1:AwardWin)<-[:hasAwardWin]-(m1:Player {name: 'Isiah Thomas'}) WITH DISTINCT n RETURN count(DISTINCT n.gender),"MATCH (isiah:Player {name: 'Isiah Thomas'})-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a)
+RETURN COUNT(DISTINCT p.gender) AS genderCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n065,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1357,301,0.00014265,19,39,Who are the players who have received the Silbernes Lorbeerblatt award?,MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'Silbernes Lorbeerblatt'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: 'Silbernes Lorbeerblatt'})
+RETURN DISTINCT p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n066,,basic_(n*),true,,true,true,true,1,1,1,1,,,false,534,96,0.00006813,22,27,When was George Lehmann born?,MATCH (n:Player {name: 'George Lehmann'}) WITH DISTINCT n RETURN n.date_of_birth,MATCH (p:Player {name: 'George Lehmann'}) RETURN p.date_of_birth AS date_of_birth
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n067,,special_union,false,extra_rows,false,false,true,1,0.255707,1054,4118,,,false,1758,483,0.00020862,26,102,What are the names of players who were either drafted by the Boston Celtics or play as a center?,"CALL { MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Boston Celtics'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)
+OPTIONAL MATCH (p)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(t:Team {name: 'Boston Celtics'})
+OPTIONAL MATCH (p)-[:playsPosition]->(pos:Position {name: 'Center'})
+WHERE t IS NOT NULL OR pos IS NOT NULL
+RETURN DISTINCT p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n068,,special_comparison,true,,true,true,true,1,1,1,1,,,false,1079,244,0.00012222,18,47,Do the Phoenix Suns and the Charlotte Hornets share the same year of inception?,"MATCH (n:Team {name: 'Phoenix Suns'}), (m0:Team {name: 'Charlotte Hornets'}) RETURN n.inception_year = m0.inception_year AS answer","MATCH (t1:Team {name: 'Phoenix Suns'}), (t2:Team {name: 'Charlotte Hornets'})
+RETURN t1.inception_year = t2.inception_year AS same_inception_year"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n071,,special_union,true,,true,true,true,1,1,1,1,,,false,2816,790,0.00031914,27,88,How many teams have either drafted Tom Hawkins or had George McCloud play for them at any time?,"CALL { MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player {name: 'Tom Hawkins'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'George McCloud'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","CALL {
+  MATCH (p:Player {name: 'Tom Hawkins'})-[:hasDraftPick]->(:DraftPick)-[:withTeam]->(t:Team)
+  RETURN t
+  UNION
+  MATCH (p:Player {name: 'George McCloud'})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+  RETURN t
+}
+RETURN count(DISTINCT t) AS teamCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n072,,special_comparison,false,wrong_values,false,true,true,1,1,1,1,,,false,846,203,0.00010737,16,37,What is the height difference in centimeters between Jordan Farmar and Michael Cooper?,"MATCH (n:Player {name: 'Jordan Farmar'}), (m0:Player {name: 'Michael Cooper'}) RETURN n.height_cm - m0.height_cm AS answer","MATCH (p1:Player {name: 'Jordan Farmar'}), (p2:Player {name: 'Michael Cooper'})
+RETURN abs(p1.height_cm - p2.height_cm) AS heightDifference"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n073,,special_comparison,true,,true,true,true,1,1,1,1,,,false,739,168,0.00009459,15,32,How much heavier is Bud Olsen than Jerry Rullo in kilograms?,"MATCH (n:Player {name: 'Bud Olsen'}), (m0:Player {name: 'Jerry Rullo'}) RETURN n.mass_kg - m0.mass_kg AS answer","MATCH (p1:Player {name: 'Bud Olsen'}), (p2:Player {name: 'Jerry Rullo'})
+RETURN p1.mass_kg - p2.mass_kg AS weight_difference"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n074,,basic_(n),true,,true,true,true,1,1,30,30,,,false,526,114,0.0000747,11,9,List the names of all NBA teams.,MATCH (n:Team) WITH DISTINCT n RETURN n.name,MATCH (t:Team) RETURN t.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n075,,special_three-node-groupby,false,no_rows,false,false,false,0,0,6,0,,,false,1321,324,0.00015201,17,88,"What are the names of positions played by players who also play as power forwards, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'power forward'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position)
+WHERE EXISTS {
+  MATCH (p)-[:playsPosition]->(:Position {name: 'Power Forward'})
+}
+RETURN pos.name AS position, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC, position"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n076,,special_optional-match,false,wrong_values,false,true,true,1,1,404,403,,,false,1840,484,0.00020979,19,61,"Provide the names of all players who have been part of the Los Angeles Clippers at any time, along with the count of awards each has received.","MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Los Angeles Clippers'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: 'Los Angeles Clippers'})
+OPTIONAL MATCH (p)-[:hasAwardWin]->(aw:AwardWin)
+RETURN p.name AS playerName, count(aw) AS awardCount
+ORDER BY playerName"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n077,,special_three-node-groupby,true,,true,true,true,1,1,6,6,,,false,3649,1017,0.00040167,14,77,"What are the names of awards received by players who have been part of the Indiana Pacers, and how many such players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Indiana Pacers'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)
+WHERE EXISTS {
+  MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: 'Indiana Pacers'})
+}
+   OR EXISTS {
+  MATCH (p)-[:withTeam]->(t:Team {name: 'Indiana Pacers'})
+}
+MATCH (p)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS award, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n078,,special_optional-match,true,,true,true,true,1,1,6,6,,,false,2058,511,0.00021942,17,70,"What are the names of all the teams Jumaine Jones has played for, and how many venues has each of those teams called home?","MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Jumaine Jones'}) OPTIONAL MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name: 'Jumaine Jones'})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+OPTIONAL MATCH (t)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue)
+RETURN t.name AS team, count(DISTINCT v) AS venueCount
+ORDER BY t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n079,,basic_(n)-(m0)-(m1*),false,wrong,false,false,false,0,0,1,1,,,false,2148,601,0.00025119,32,59,What is the latest birthdate among players who have played for a team that Chris Whitney was drafted by?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Chris Whitney'}) WITH DISTINCT n RETURN max(n.date_of_birth),"MATCH (p:Player {name: 'Chris Whitney'})-[:hasDraftPick]->(:DraftPick)-[:withTeam]->(t:Team)
+MATCH (other:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t)
+RETURN max(other.date_of_birth) AS latest_birthdate"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n080,,basic_(n),true,,true,true,true,1,1,28,28,,,false,367,62,0.00005571,12,12,List all the awards.,MATCH (n:Award) WITH DISTINCT n RETURN n.name,MATCH (a:Award) RETURN a.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n081,,special_union,true,,true,true,true,1,1,1,1,,,false,1292,340,0.0001575,16,60,How many teams are either part of the Pacific Division or have had the Los Angeles Memorial Sports Arena as their home venue?,"CALL { MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Pacific Division'}) RETURN n, m0 as m UNION MATCH (n:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'Los Angeles Memorial Sports Arena'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)
+WHERE ( (t)-[:partOfDivision]->(:Division {name: 'Pacific Division'}) )
+   OR ( (t)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(:Venue {name: 'Los Angeles Memorial Sports Arena'}) )
+RETURN count(DISTINCT t) AS teamCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n082,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,885,209,0.00010908,12,16,How many divisions are part of the Eastern Conference?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Eastern Conference'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (d:Division)-[:partOfConference]->(c:Conference {name: ""Eastern Conference""}) RETURN count(d)"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n083,,basic_(n*),true,,true,true,true,1,1,1,1,,,false,583,122,0.00007767,11,8,When was the Golden State Warriors team founded?,MATCH (n:Team {name: 'Golden State Warriors'}) WITH DISTINCT n RETURN n.inception_year,MATCH (t:Team {name: 'Golden State Warriors'}) RETURN t.inception_year
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n084,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,984,225,0.00011547,13,40,What are the names of conferences that include both the Northwest Division and the Southwest Division?,"MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division {name: 'Northwest Division'}),(n:Conference)<-[r1:partOfConference]-(m1:Division {name: 'Southwest Division'}) WITH DISTINCT n RETURN n.name","MATCH (d1:Division {name: 'Northwest Division'})-[:partOfConference]->(c:Conference)<-[:partOfConference]-(d2:Division {name: 'Southwest Division'})
+RETURN c.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n085,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,1573,387,0.00017424,19,71,"Provide the names of all teams in the Pacific Division, along with the number of players each team has drafted.","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Pacific Division'}) OPTIONAL MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: 'Pacific'})
+OPTIONAL MATCH (t)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)
+RETURN t.name AS team, count(DISTINCT p) AS drafted_players
+ORDER BY t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n086,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,1,1,,,false,1176,298,0.00014211,14,61,What are the positions played by athletes who have received the German Sportspersonality of the Year award?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'German Sportspersonality of the Year'}) WITH DISTINCT n RETURN n.name,"MATCH (a:Award {name: 'German Sportspersonality of the Year'})<-[:ofAward]-(aw:AwardWin)<-[:hasAwardWin]-(p:Player)-[:playsPosition]->(pos:Position)
+RETURN DISTINCT pos.name AS position"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n087,,special_three-node-groupby,false,no_rows,false,false,false,0,0,25,0,,,false,1450,387,0.00017442,18,50,"Which teams have drafted players who received the All-NBA Team award, and how many such players has each team drafted?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'All-NBA Team'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: 'All-NBA Team'})
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n088,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,34,0,,,false,1478,392,0.00017694,10,44,"What are the names of players who play as centers and were drafted by the Atlanta Hawks, listed from the oldest to the youngest based on their date of birth?","MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'center'}),(n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Atlanta Hawks'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth ASC","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: 'Center'})
+MATCH (p)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(t:Team {name: 'Atlanta Hawks'})
+RETURN p.name
+ORDER BY p.date_of_birth ASC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n089,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,1342,344,0.00015849,13,28,What are the unique genders of players who have been part of a team in the Northwest Division?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Northwest Division'}) WITH DISTINCT n RETURN DISTINCT n.gender,"MATCH (p:Player)-[:withTeam]->(t:Team)-[:partOfDivision]->(d:Division {name: 'Northwest'})
+RETURN DISTINCT p.gender"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n090,,basic_(n),true,,true,true,true,1,1,1,1,,,false,501,89,0.00006561,10,21,How many unique positions are there?,MATCH (n:Position) WITH DISTINCT n RETURN count(DISTINCT n),MATCH (p:Position) RETURN count(DISTINCT p) AS uniquePositionsCount
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n091,,basic_(n)-(m0)-(m1*),false,wrong_values,false,true,true,1,1,1,1,,,false,1013,255,0.00012591,10,40,How many divisions are in the same conference as the Central Division?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference)<-[r1:partOfConference]-(m1:Division {name: 'Central Division'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (central:Division {name: 'Central Division'})-[:partOfConference]->(conf:Conference)
+MATCH (d:Division)-[:partOfConference]->(conf)
+RETURN count(DISTINCT d) AS divisionCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n092,,special_three-node-groupby,false,no_rows,false,false,false,0,0,30,0,,,false,1185,301,0.00014373,19,32,"What are the names of teams that have had players in the power forward position, and how many such players have been on each team?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'power forward'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)<-[:withTeam]-(p:Player)-[:playsPosition]->(pos:Position {name: 'power forward'})
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n093,,special_optional-match,true,,true,true,true,1,1,3,3,,,false,1740,461,0.00020196,12,45,"Provide the names of all players who have received the Gold Medal of the Royal Order of Sports Merit, along with the number of teams they have played for at any time.","MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Gold Medal of the Royal Order of Sports Merit'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: ""Gold Medal of the Royal Order of Sports Merit""})
+OPTIONAL MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+RETURN p.name AS playerName, count(DISTINCT t) AS teamCount
+ORDER BY playerName"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n094,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,6,6,,,false,1277,324,0.0001512,7,38,What are the names of awards received by players who were drafted by the San Antonio Spurs?,MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'San Antonio Spurs'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(t:Team {name: 'San Antonio Spurs'})
+MATCH (p)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+RETURN DISTINCT a.name AS award_name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n095,,basic_(n)=(m0),false,no_rows,false,false,false,0,0,30,0,,,false,1376,375,0.00016974,57,41,What are the names of teams that have both drafted and had players on their roster at some point?,"MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player),(n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m0:Player) WITH DISTINCT n RETURN n.name","MATCH (t:Team)
+WHERE EXISTS { MATCH (t)-[:hasDraftPick]->(:DraftPick) }
+  AND EXISTS { MATCH (p:Player)-[:withTeam]->(t) }
+RETURN DISTINCT t.name AS name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n096,,special_optional-match,false,wrong_values,false,true,true,1,1,9,9,,,false,1650,399,0.00017937,16,43,"Provide the names of all players who have received the Sports Illustrated Sportsperson of the Year award, along with the total number of awards each has received.","MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Sports Illustrated Sportsperson of the Year'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: 'Sports Illustrated Sportsperson of the Year'})
+WITH p
+MATCH (p)-[:hasAwardWin]->(aw:AwardWin)
+RETURN p.name AS name, count(aw) AS total_awards
+ORDER BY name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n098,,basic_(n)-(m0)-(m1*),false,wrong_values,false,true,true,1,1,1,1,,,false,1148,291,0.00013905,15,67,How many different positions are played by players who also play as power forwards?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'power forward'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Player)-[:playsPosition]->(pos:Position)
+WHERE (p)-[:playsPosition]->(:Position {name: 'power forward'})
+RETURN count(DISTINCT pos.name) AS count"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n099,,special_three-node-groupby,false,no_rows,false,false,false,0,0,1625,0,,,false,1291,321,0.0001512,58,41,"Who are the players who have been on the same teams as Aron Baynes, and how many of those teams has each player been a part of?","MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Aron Baynes'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name: 'Aron Baynes'})-[:withTeam]->(t:Team)
+MATCH (other:Player)-[:withTeam]->(t)
+WHERE other <> p
+WITH other, collect(DISTINCT t) AS sharedTeams
+RETURN other.name AS player, size(sharedTeams) AS teamCount
+ORDER BY teamCount DESC, player"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n100,,basic_(n)-(m0*),false,,false,false,false,0,0,1,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 7 (offset: 87))",false,1597,395,0.00017649,9,10,Who is the lightest player to have ever played for the Utah Jazz?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Utah Jazz'}) WITH DISTINCT n RETURN n.name ORDER BY n.mass_kg ASC LIMIT 1,"MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: 'Utah Jazz'})
+WHERE exists(p.mass_kg)
+RETURN p.name
+ORDER BY p.mass_kg ASC
+LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n101,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,3,3,,,false,2039,541,0.00022977,8,36,What are the names and founding years of teams that have had a player in the point forward position at any time?,"MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'point forward'}) WITH DISTINCT n RETURN n.name, n.inception_year","MATCH (pos:Position {name: 'point forward'})
+MATCH (p:Player)-[:playsPosition]->(pos)
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+RETURN DISTINCT t.name AS name, t.inception_year AS founding_year"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n102,,special_union,true,,true,true,true,1,1,1,1,,,false,1262,326,0.00015183,10,36,What are the names of conferences that include either the Northwest Division or the Pacific Division?,"CALL { MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division {name: 'Northwest Division'}) RETURN n, m0 as m UNION MATCH (n:Conference)<-[r1:partOfConference]-(m1:Division {name: 'Pacific Division'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (d:Division)
+WHERE d.name IN ['Northwest Division', 'Pacific Division']
+MATCH (d)-[:partOfConference]->(c:Conference)
+RETURN DISTINCT c.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n104,,special_comparison,true,,true,true,true,1,1,1,1,,,false,885,221,0.0001143,42,30,What is the difference in the founding years between the Portland Trail Blazers and the Los Angeles Lakers?,"MATCH (n:Team {name: 'Portland Trail Blazers'}), (m0:Team {name: 'Los Angeles Lakers'}) RETURN n.inception_year - m0.inception_year AS answer","MATCH (t1:Team {name: 'Portland Trail Blazers'}), (t2:Team {name: 'Los Angeles Lakers'})
+RETURN abs(t1.inception_year - t2.inception_year) AS yearDifference"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n105,,special_time-sensitive,false,,false,false,false,0,0,1,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 40 (offset: 103))",false,1253,326,0.00015156,19,13,What are the names of teams that currently play at the Delta Center?,MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Delta Center'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[r:hasTenancy]->(v:Venue {name: 'Delta Center'})
+WHERE r.start_year IS NOT NULL AND NOT exists(r.end_year)
+RETURN t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n106,,special_three-node-groupby,false,extra_rows,false,false,true,1,0.875,7,8,,,false,1736,475,0.00020673,12,44,"What are the names of awards received by players who have also won the L'Équipe Champion of Champions, and how many such players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'L\'Équipe Champion of Champions'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(champ:Award {name: ""L'Équipe Champion of Champions""})
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS award, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n107,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,1484,382,0.00017325,10,46,"Provide the names of all teams in the Atlantic Division, along with the number of venues they have had as home venues at any time, past or present.","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) OPTIONAL MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: 'Atlantic'})
+OPTIONAL MATCH (t)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue)
+RETURN t.name AS team, count(DISTINCT v) AS venueCount
+ORDER BY t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n108,,special_three-node-groupby,false,no_rows,false,false,false,0,0,28,0,,,false,2712,754,0.00030645,12,37,"Which teams have drafted players who have played for the Sacramento Kings, and how many such players has each team drafted?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Sacramento Kings'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(k:Team {name: 'Sacramento Kings'}), (draftTeam:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p) RETURN draftTeam.name AS team, count(DISTINCT p) AS playerCount ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n109,,basic_(n)-(m0*),true,,true,true,true,1,1,38,38,,,false,1972,500,0.00021474,8,61,What are the unique nicknames of players who have been part of the Denver Nuggets at any time?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Denver Nuggets'}) WITH DISTINCT n UNWIND n.nicknames AS prop RETURN DISTINCT prop,"MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: 'Denver Nuggets'})
+UNWIND p.nicknames AS nickname
+RETURN DISTINCT nickname"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n110,,special_union,false,missing_rows,false,false,false,0.242608,0.242608,1320,320,,,false,1974,507,0.00021762,31,109,What are the names of players who either play as shooting guards or have been part of the Dallas Mavericks at some point?,"CALL { MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'shooting guard'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Dallas Mavericks'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)
+WHERE (p)-[:playsPosition]->(:Position {name: 'Shooting Guard'})
+   OR (p)-[:hasStint]->(:Stint)-[:withTeam]->(:Team {name: 'Dallas Mavericks'})
+   OR (p)-[:withTeam]->(:Team {name: 'Dallas Mavericks'})
+RETURN DISTINCT p.name AS name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n111,,basic_(n)-(m0*),true,,true,true,true,1,1,4,4,,,false,1646,409,0.00018252,18,46,"What are the names of the teams that Walt Hazzard has played for at any time, whether in the past or present?",MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Walt Hazzard'}) WITH DISTINCT n RETURN n.name,MATCH (p:Player {name: 'Walt Hazzard'})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team) RETURN DISTINCT t.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n112,,basic_(n)=(m0),false,no_rows,false,false,false,0,0,30,0,,,false,2109,565,0.00023895,30,33,"What are the names of teams that have players who were both drafted by and have played for them, along with the names of their head coaches?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player),(n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m0:Player) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (t:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t)
+RETURN DISTINCT t.name AS team_name, t.head_coach AS head_coach"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n113,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1216,325,0.00015138,18,41,What are the names of teams that drafted both Dennis Hopson and Marcus Williams?,"MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player {name: 'Dennis Hopson'}),(n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Marcus Williams'}) WITH DISTINCT n RETURN n.name","MATCH (p1:Player {name: 'Dennis Hopson'}), (p2:Player {name: 'Marcus Williams'})
+MATCH (t:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p1)
+MATCH (t)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p2)
+RETURN DISTINCT t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n114,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,1291,327,0.00015264,21,39,What are the names of teams in the Pacific Division that Cheick Diallo has played for at some point?,"MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Pacific Division'}),(n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Cheick Diallo'}) WITH DISTINCT n RETURN n.name","MATCH (p:Player {name: 'Cheick Diallo'})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)-[:partOfDivision]->(d:Division {name: 'Pacific Division'})
+RETURN DISTINCT t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n115,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1733,442,0.00019341,8,35,What are the names of teams in the Pacific Division that drafted Derek Fisher?,"MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Pacific Division'}),(n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Derek Fisher'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: 'Pacific'}),
+      (t)-[:hasDraftPick]->(dp)-[:madeBy]->(p:Player {name: 'Derek Fisher'})
+RETURN DISTINCT t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n116,,special_three-node-groupby,false,no_rows,false,false,false,0,0,6,0,,,false,1142,287,0.0001386,8,44,"What are the names of positions played by players drafted by the Brooklyn Nets, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Brooklyn Nets'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: 'Brooklyn Nets'})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)-[:playsPosition]->(pos:Position)
+RETURN pos.name AS position, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n117,,special_three-node-groupby,false,extra_rows,false,false,true,1,0.833333,5,6,,,false,1610,418,0.00018576,8,58,"What are the names of positions played by players who also play as center, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position)
+WHERE (p)-[:playsPosition]->(:Position {name: 'center'})
+RETURN pos.name AS position, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC, position"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n118,,special_three-node-groupby,true,,true,true,true,1,1,15,15,,,false,1340,349,0.00016083,10,65,"What are the names of awards received by players who play the center position, and how many such players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: 'center'})
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS award, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n119,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1072,275,0.00013356,13,66,How many players have either been part of the Utah Jazz or played as a small forward?,"CALL { MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Utah Jazz'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'small forward'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player) 
+WHERE ( (p)-[:withTeam]->(:Team {name: 'Utah Jazz'}) 
+        OR (p)-[:playsPosition]->(:Position {name: 'small forward'}) )
+RETURN count(DISTINCT p)"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n120,,basic_(n)-(m0*),true,,true,true,true,1,1,2,2,,,false,682,153,0.00008865,18,15,What positions does Robert Rose play?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Robert Rose'}) WITH DISTINCT n RETURN n.name,MATCH (p:Player {name: 'Robert Rose'})-[:playsPosition]->(pos:Position) RETURN pos.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n121,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,873,217,0.00011304,11,31,What are the names of teams that have played at Indiana Farmers Coliseum and are part of the Central Division?,"MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Indiana Farmers Coliseum'}),(n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Central Division'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:atVenue]->(v:Venue {name: 'Indiana Farmers Coliseum'}), (t)-[:partOfDivision]->(d:Division {name: 'Central Division'}) RETURN t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n122,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,1477,325,0.00015147,17,19,Which teams played their home games at Madison Square Garden in the year 1946?,MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Madison Square Garden'}) WHERE r0.start_year <= 1946 AND (r0.end_year >= 1946 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:hasTenancy]->(ten:Tenancy)-[:atVenue]->(v:Venue {name: 'Madison Square Garden'})
+WHERE ten.start_year <= 1946 AND (ten.end_year IS NULL OR ten.end_year >= 1946)
+RETURN t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n123,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,3,0,,,false,2073,531,0.00022563,7,32,What are the unique handedness types of players drafted by teams in the Atlantic Division?,MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) WITH DISTINCT n RETURN DISTINCT n.handedness,"MATCH (t:Team)-[:partOfDivision]->(d:Division {name: 'Atlantic'}), (t)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player) RETURN DISTINCT p.handedness AS handedness"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n124,,special_optional-match,true,,true,true,true,1,1,3,3,,,false,2525,677,0.00027954,6,41,"Provide the names of all players who have received the Gold Medal of the Royal Order of Sports Merit, along with the total number of awards each player has received.","MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Gold Medal of the Royal Order of Sports Merit'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(aw:AwardWin)
+WITH p, count(DISTINCT aw) AS totalAwards
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: 'Gold Medal of the Royal Order of Sports Merit'})
+RETURN p.name AS name, totalAwards"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n125,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,889,225,0.00011511,5,27,What are the names of the awards received by José Calderón?,MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player {name: 'José Calderón'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""José Calderón""})-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS award_name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n126,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,2229,603,0.00025263,17,51,"Who is the player associated with a team that has used Gainbridge Fieldhouse as their home venue, and has the earliest recorded date of death?",MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'Gainbridge Fieldhouse'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_death ASC LIMIT 1,"MATCH (p:Player)-[:withTeam]->(t:Team)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue {name: 'Gainbridge Fieldhouse'})
+WHERE p.date_of_death IS NOT NULL
+RETURN p.name
+ORDER BY p.date_of_death ASC
+LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n127,,basic_(n),false,,false,false,false,0,0,1,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 7 (offset: 22))",false,835,200,0.00010566,8,11,Which NBA team was established the earliest?,MATCH (n:Team) WITH DISTINCT n RETURN n.name ORDER BY n.inception_year ASC LIMIT 1,"MATCH (t:Team) 
+WHERE exists(t.inception_year) 
+RETURN t.name 
+ORDER BY t.inception_year ASC 
+LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n128,,special_comparison,false,,false,false,false,0,0,1,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 55 (offset: 72))",false,1356,299,0.00014166,14,23,"Who passed away later, Greg Jackson or Nate Hawthorne?","MATCH (n:Player {name: 'Greg Jackson'}), (m0:Player {name: 'Nate Hawthorne'}) RETURN CASE WHEN n.date_of_death > m0.date_of_death THEN n.name ELSE m0.name END AS answer","MATCH (p:Player) 
+WHERE p.name IN ['Greg Jackson','Nate Hawthorne'] AND exists(p.date_of_death) 
+RETURN p.name 
+ORDER BY p.date_of_death DESC 
+LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n129,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,28,0,,,false,2121,546,0.00023121,15,74,Who are the unique owners of teams that have drafted a player who plays the small forward position?,MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'small forward'}) WITH DISTINCT n UNWIND n.owners AS prop RETURN DISTINCT prop,"MATCH (t:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)-[:playsPosition]->(pos:Position {name: 'small forward'})
+UNWIND t.owners AS owner
+RETURN DISTINCT owner"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n130,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1663,413,0.00018387,14,37,What are the names of teams that have the Los Angeles Memorial Sports Arena as their home venue and that drafted Dave Meyers?,"MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Los Angeles Memorial Sports Arena'}),(n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Dave Meyers'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:atVenue]->(v:Venue {name: 'Los Angeles Memorial Sports Arena'}),
+      (t)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player {name: 'Dave Meyers'})
+RETURN DISTINCT t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n131,,special_optional-match,false,no_rows,false,false,false,0,0,377,0,,,false,3272,927,0.00036981,20,38,"Provide the names of all players who have been part of the Chicago Bulls at any time, along with the number of different teams each player has been associated with throughout their career.","MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Chicago Bulls'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:withTeam]->(:Team {name: 'Chicago Bulls'})
+WITH p
+MATCH (p)-[:withTeam]->(team:Team)
+RETURN p.name AS playerName, count(DISTINCT team) AS teamCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n132,,special_three-node-groupby,true,,false,true,true,1,1,991,987,,,false,1701,437,0.00019242,22,52,"List the names of players who play the same positions as Jack Stephens, along with the number of those positions each plays.","MATCH (n:Player)-[r0:playsPosition]->(m0:Position)<-[r1:playsPosition]-(m1:Player {name: 'Jack Stephens'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (js:Player {name: 'Jack Stephens'})-[:playsPosition]->(pos:Position)
+WITH collect(DISTINCT pos) AS jsPos
+MATCH (pl:Player)-[:playsPosition]->(p:Position)
+WHERE pl.name <> 'Jack Stephens' AND p IN jsPos
+WITH pl.name AS playerName, count(DISTINCT p) AS sharedPositions
+RETURN playerName, sharedPositions"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n133,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,2293,574,0.00024237,17,44,"What are the names of teams that have had the Spectrum as their home venue and for which Toni Kukoč has played, along with their head coaches?","MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Spectrum'}),(n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Toni Kukoč'}) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (v:Venue {name: 'Spectrum'})
+MATCH (t:Team)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v)
+MATCH (p:Player {name: 'Toni Kukoč'})-[:hasStint]->(:Stint)-[:withTeam]->(t)
+RETURN t.name AS teamName, t.head_coach AS headCoach"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n134,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,904,205,0.00010854,7,35,What are the names and head coaches of teams that have the Denver Coliseum as their home venue?,"MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Denver Coliseum'}) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (t:Team)-[:atVenue]->(v:Venue {name: 'Denver Coliseum'})
+RETURN t.name, t.head_coach"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n135,,basic_(n),true,,true,true,true,1,1,1,1,,,false,419,72,0.00005949,14,23,How many unique venues are there?,MATCH (n:Venue) WITH DISTINCT n RETURN count(DISTINCT n),MATCH (v:Venue) RETURN count(DISTINCT v)
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n136,,basic_(n),true,,true,true,true,1,1,105,105,,,false,427,77,0.00006138,13,10,What are the names of the venues?,MATCH (n:Venue) WITH DISTINCT n RETURN n.name,MATCH (v:Venue) RETURN v.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n137,,special_comparison,true,,true,true,true,1,1,1,1,,,false,881,206,0.00010809,12,33,"Who weighs more, Bud Olsen or Jerry Rullo?","MATCH (n:Player {name: 'Bud Olsen'}), (m0:Player {name: 'Jerry Rullo'}) RETURN CASE WHEN n.mass_kg > m0.mass_kg THEN n.name ELSE m0.name END AS answer","MATCH (p:Player) WHERE p.name IN ['Bud Olsen','Jerry Rullo'] RETURN p.name AS name ORDER BY p.mass_kg DESC LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n138,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,1078,261,0.00012933,13,40,"What are the names of players who have been part of the Utah Jazz and were born on February 28th, 1978?",MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Utah Jazz'}) WITH DISTINCT n WHERE n.date_of_birth = date('1978-02-28') RETURN n.name,"MATCH (p:Player)-[:withTeam]->(t:Team {name: 'Utah Jazz'})
+WHERE p.date_of_birth = date('1978-02-28')
+RETURN p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n139,,special_optional-match,false,wrong_values,false,true,true,1,1,1084,1080,,,false,1020,241,0.00012186,35,58,"Provide the names of all players who play as a small forward, along with the number of different positions each player plays.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'small forward'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(:Position {name: 'small forward'})
+WITH p
+MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN p.name AS player, count(DISTINCT pos) AS positionCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n140,,special_optional-match,false,no_rows,false,false,false,0,0,98,0,,,false,1725,462,0.00020205,9,58,"Provide the names of all players drafted by the Cleveland Cavaliers, along with the number of teams each player has played for, whether currently or in the past.","MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Cleveland Cavaliers'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (team:Team {name: 'Cleveland Cavaliers'})-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)
+OPTIONAL MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+WITH p.name AS playerName, count(DISTINCT t) AS teamCount
+RETURN playerName, teamCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n141,,special_three-node-groupby,true,,true,true,true,1,1,5,5,,,false,2041,546,0.00023184,9,56,"What are the positions played by players who have been part of the Atlanta Hawks, and how many such players have played each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Atlanta Hawks'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: 'Atlanta Hawks'})
+MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN pos.name AS position, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n142,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1078,270,0.0001323,6,15,What are the names and head coaches of teams that have used the Toyota Coliseum as their home venue at some point?,"MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Toyota Coliseum'}) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (t:Team)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue {name: 'Toyota Coliseum'})
+RETURN t.name, t.head_coach"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n143,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,1361,361,0.00016452,7,32,What are the names of the teams that Elfrid Payton is currently playing for?,MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Elfrid Payton'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: 'Elfrid Payton'})-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+WHERE s.start_year IS NOT NULL AND s.end_year IS NULL
+RETURN t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n144,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,3091,834,0.00033498,13,53,How many players have either received the NBA Most Valuable Player Award or been drafted by the Utah Jazz?,"CALL { MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'NBA Most Valuable Player Award'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Utah Jazz'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","CALL {
+  MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: 'NBA Most Valuable Player Award'})
+  RETURN p
+  UNION
+  MATCH (p:Player)-[:hasDraftPick]->(dp)-[:withTeam]->(t:Team {name: 'Utah Jazz'})
+  RETURN p
+}
+RETURN count(DISTINCT p) AS playerCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n145,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,1816,512,0.00021861,10,29,What are the names of divisions that include a team which drafted Keith Booth?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Keith Booth'}) WITH DISTINCT n RETURN n.name,MATCH (p:Player {name: 'Keith Booth'})<-[:madeBy]-(dp:DraftPick)<-[:hasDraftPick]-(t:Team)-[:partOfDivision]->(d:Division) RETURN DISTINCT d.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n146,,special_union,false,no_rows,false,false,false,0,0,1,0,,,false,1724,434,0.00019098,11,64,What are the names of teams that have either played at Baltimore Arena or have drafted Jerry McKee?,"CALL { MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Baltimore Arena'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Jerry McKee'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (t:Team)
+WHERE (t)-[:atVenue]->(:Venue {name: 'Baltimore Arena'})
+   OR (t)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(:Player {name: 'Jerry McKee'})
+RETURN DISTINCT t.name AS name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n147,,special_three-node-groupby,false,no_rows,false,false,false,0,0,30,0,,,false,1289,305,0.00014508,20,39,"What are the names of teams that have had players in the center position, and how many such players have been on each team?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)<-[:withTeam]-(p:Player)-[:playsPosition]->(pos:Position {name: 'center'})
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n148,,basic_(n)-(m0*),true,,true,true,true,1,1,8,8,,,false,1424,374,0.00016938,18,27,What are the names of venues that have served as the home for the Atlanta Hawks at any time?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Atlanta Hawks'}) WITH DISTINCT n RETURN n.name,MATCH (t:Team {name: 'Atlanta Hawks'})-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue) RETURN DISTINCT v.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n149,,basic_(n*),true,,true,true,true,1,1,1,1,,,false,614,123,0.00007812,8,23,Who is the head coach of the Brooklyn Nets?,MATCH (n:Team {name: 'Brooklyn Nets'}) WITH DISTINCT n RETURN n.head_coach,"MATCH (t:Team {name: ""Brooklyn Nets""}) RETURN t.head_coach AS head_coach"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n150,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,731,163,0.00009261,10,28,Which conference does the Memphis Grizzlies belong to?,MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Memphis Grizzlies'}) WITH DISTINCT n RETURN n.name,MATCH (t:Team {name: 'Memphis Grizzlies'})-[:partOfConference]->(c:Conference) RETURN c.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n151,,"basic_(n)-(m0*),(n)-(m1*)",false,,false,false,false,0,0,1,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 7 (offset: 151))",false,1464,359,0.00016434,22,14,What is the earliest date of death among players who have received the All-NBA Team award and played as a center?,"MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'All-NBA Team'}),(n:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH DISTINCT n RETURN min(n.date_of_death)","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: 'All-NBA Team'}), (p)-[:playsPosition]->(pos:Position {name: 'Center'})
+WHERE exists(p.date_of_death)
+RETURN min(p.date_of_death) AS earliest_death"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n153,,basic_(n*),true,,true,true,true,1,1,1,1,,,false,522,95,0.00006786,9,26,What year were the Brooklyn Nets founded?,MATCH (n:Team {name: 'Brooklyn Nets'}) WITH DISTINCT n RETURN n.inception_year,MATCH (t:Team {name: 'Brooklyn Nets'}) RETURN t.inception_year AS year
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n154,,special_union,true,,true,true,true,1,1,5,5,,,false,1573,418,0.0001854,7,40,What are the names of teams that have either played at Madison Square Garden or are part of the Atlantic Division?,"CALL { MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Madison Square Garden'}) RETURN n, m0 as m UNION MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (t:Team)
+WHERE EXISTS { MATCH (t)-[:atVenue]->(:Venue {name: 'Madison Square Garden'}) }
+   OR EXISTS { MATCH (t)-[:partOfDivision]->(:Division {name: 'Atlantic Division'}) }
+RETURN DISTINCT t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n155,,special_optional-match,true,,true,true,true,1,1,992,992,,,false,1713,434,0.00019206,16,205,"Provide the names of all players who have played as point guards, along with the number of teams they have been part of, whether currently or in the past.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'point guard'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: 'point guard'})
+OPTIONAL MATCH (p)-[:withTeam|hasStint*]->(t:Team)
+WITH p, count(DISTINCT t) AS teamCount
+RETURN p.name AS playerName, teamCount
+ORDER BY playerName"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n156,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,1779,448,0.00019611,7,66,What are the names of the venues that currently serve as the home venue for the Memphis Grizzlies?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Memphis Grizzlies'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: 'Memphis Grizzlies'})-[:hasTenancy]->(ten:Tenancy)-[:atVenue]->(v:Venue)
+WHERE ten.end_year IS NULL
+RETURN v.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n157,,special_three-node-groupby,true,,true,true,true,1,1,26,26,,,false,3028,831,0.00033408,8,73,"Which teams have had players drafted by the Toronto Raptors, and how many such players have played for each team?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Toronto Raptors'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (raptor:Team {name: 'Toronto Raptors'})
+MATCH (p:Player)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(raptor)
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n158,,special_comparison,true,,true,true,true,1,1,1,1,,,false,859,196,0.00010512,8,53,"Which team was founded more recently, the Portland Trail Blazers or the Los Angeles Lakers?","MATCH (n:Team {name: 'Portland Trail Blazers'}), (m0:Team {name: 'Los Angeles Lakers'}) RETURN CASE WHEN n.inception_year > m0.inception_year THEN n.name ELSE m0.name END AS answer","MATCH (t:Team) WHERE t.name IN ['Portland Trail Blazers','Los Angeles Lakers'] RETURN t.name ORDER BY t.inception_year DESC LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n159,,special_three-node-groupby,false,no_rows,false,false,false,0,0,3,0,,,false,2302,574,0.0002421,7,43,"Which teams have drafted players who received the Merited Master of Sports of the USSR award, and how many such players has each team drafted?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Merited Master of Sports of the USSR'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:hasDraftPick]->(dp)-[:madeBy]->(p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award {name: 'Merited Master of Sports of the USSR'})
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n160,,special_union,true,,true,true,true,1,1,1,1,,,false,755,166,0.00009432,18,35,What are the names of the divisions that include either the Atlanta Hawks or the Washington Wizards?,"CALL { MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team {name: 'Atlanta Hawks'}) RETURN n, m0 as m UNION MATCH (n:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Washington Wizards'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:partOfDivision]->(d:Division) 
+WHERE t.name IN ['Atlanta Hawks','Washington Wizards'] 
+RETURN DISTINCT d.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n161,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1315,329,0.00015336,10,42,"What are the names of the teams that Barry Orms has played for, either currently or in the past?",MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Barry Orms'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: 'Barry Orms'})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+RETURN DISTINCT t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n162,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,731,156,0.00009,6,23,How many divisions are part of the Western Conference?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Western Conference'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (d:Division)-[:partOfConference]->(c:Conference {name: 'Western Conference'})
+RETURN count(d) AS divisionCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n163,,special_three-node-groupby,false,no_rows,false,false,false,0,0,5,0,,,false,1450,357,0.00016371,5,59,"What are the names of awards received by players drafted by the Utah Jazz, and how many such players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Utah Jazz'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (team:Team {name: 'Utah Jazz'})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS award, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC, award"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n164,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,1705,434,0.00019062,9,38,Which teams have drafted players who have received the MVP Supercup of Spain award?,MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'MVP Supercup of Spain'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: 'MVP Supercup of Spain'})
+RETURN DISTINCT t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n165,,basic_(n)-(m0*),true,,true,true,true,1,1,2,2,,,false,669,159,0.00009171,6,15,What are the names and heights in centimeters of players who play the forward-center position?,"MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'forward-center'}) WITH DISTINCT n RETURN n.name, n.height_cm","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: 'forward-center'})
+RETURN p.name, p.height_cm"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n166,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,12,0,,,false,2300,597,0.00025092,14,73,"What are the names of players who were drafted by the same team that Khalid El-Amin has played for, and who passed away before the year 2019?",MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Khalid El-Amin'}) WITH DISTINCT n WHERE n.date_of_death.year < 2019 RETURN n.name,"MATCH (k:Player {name: 'Khalid El-Amin'})-[:withTeam]->(t:Team)
+MATCH (p:Player)-[:hasDraftPick]->(dp)-[:madeBy]->(t)
+WHERE p.date_of_death IS NOT NULL AND date(p.date_of_death) < date('2019-01-01')
+RETURN DISTINCT p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n167,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,2279,622,0.00025884,12,53,What are the names and inception years of teams that Fred Jones has played for and that drafted Rik Smits?,"MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Fred Jones'}),(n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Rik Smits'}) WITH DISTINCT n RETURN n.name, n.inception_year","MATCH (p:Player {name: 'Fred Jones'})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+MATCH (t)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(:Player {name: 'Rik Smits'})
+RETURN DISTINCT t.name AS name, t.inception_year AS inception_year"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n168,,special_comparison,true,,true,true,true,1,1,1,1,,,false,826,199,0.00010575,11,28,"Who passed away later, Skeeter Swift or Lee Knorek?","MATCH (n:Player {name: 'Skeeter Swift'}), (m0:Player {name: 'Lee Knorek'}) RETURN CASE WHEN n.date_of_death > m0.date_of_death THEN n.name ELSE m0.name END AS answer","MATCH (p:Player) WHERE p.name IN ['Skeeter Swift','Lee Knorek'] RETURN p.name ORDER BY p.date_of_death DESC LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n169,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,2,0,,,false,1534,413,0.0001836,8,49,What are the unique nicknames of players who were drafted by the Memphis Grizzlies and play as centers?,"MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Memphis Grizzlies'}),(n:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH DISTINCT n UNWIND n.nicknames AS prop RETURN DISTINCT prop","MATCH (p:Player)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(t:Team {name: 'Memphis Grizzlies'})
+MATCH (p)-[:playsPosition]->(pos:Position {name: 'Center'})
+RETURN DISTINCT p.nicknames AS nickname"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n170,,basic_(n)-(m0*),false,,false,false,false,0,0,1,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 7 (offset: 80))",false,928,204,0.00010782,10,21,What is the earliest year of death among players who play the power forward position?,MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'power forward'}) WITH DISTINCT n RETURN min(n.date_of_death.year),"MATCH (p:Player)-[:playsPosition]->(pos:Position {name: 'power forward'})
+WHERE exists(p.date_of_death)
+RETURN min(p.date_of_death) AS earliest_death_year"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n171,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,1,1,,,false,2733,768,0.00031122,8,44,What are the names of divisions that include a team which has played at the Bill Graham Civic Auditorium?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'Bill Graham Civic Auditorium'}) WITH DISTINCT n RETURN n.name,"MATCH (v:Venue {name: 'Bill Graham Civic Auditorium'})
+MATCH (t:Team)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v)
+MATCH (t)-[:partOfDivision]->(d:Division)
+RETURN DISTINCT d.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n172,,basic_(n)-(m0),true,,true,true,true,1,1,151,151,,,false,935,211,0.00010998,10,25,What are the names of players who have received an award?,MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH DISTINCT n RETURN n.name,MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(:Award) RETURN DISTINCT p.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n173,,special_optional-match,false,no_rows,false,false,false,0,0,71,0,,,false,3122,852,0.00034182,12,60,"Provide the names of all players drafted by the Indiana Pacers, along with the number of awards each player has received.","MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Indiana Pacers'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: 'Indiana Pacers'})-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)
+OPTIONAL MATCH (p)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+RETURN p.name AS playerName, count(DISTINCT a) AS awardCount
+ORDER BY p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n174,,special_comparison,true,,true,true,true,1,1,1,1,,,false,726,177,0.00009801,13,42,How much heavier is JaVale McGee than Kevin Grevey in kilograms?,"MATCH (n:Player {name: 'JaVale McGee'}), (m0:Player {name: 'Kevin Grevey'}) RETURN n.mass_kg - m0.mass_kg AS answer","MATCH (p1:Player {name: 'JaVale McGee'}), (p2:Player {name: 'Kevin Grevey'})
+RETURN p1.mass_kg - p2.mass_kg AS weight_difference"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n175,,special_optional-match,true,,true,true,true,1,1,383,383,,,false,1525,403,0.00018117,13,72,"Provide the names of all players who have been part of the Brooklyn Nets at any time, along with the number of different teams each player has been associated with throughout their career.","MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Brooklyn Nets'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: 'Brooklyn Nets'})
+WITH p
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(team:Team)
+RETURN p.name AS playerName, count(DISTINCT team) AS teamCount
+ORDER BY playerName"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n176,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,1179,313,0.00014715,11,54,Which teams played their home games at the XL Center in the year 1975?,MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'XL Center'}) WHERE r0.start_year <= 1975 AND (r0.end_year >= 1975 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:hasTenancy]->(ten:Tenancy)-[:atVenue]->(v:Venue {name: 'XL Center'})
+WHERE ten.start_year <= 1975 AND (ten.end_year IS NULL OR ten.end_year >= 1975)
+RETURN t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n177,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,1410,377,0.00017028,10,51,What are the names of the teams Bill Russell played for during the year 1956?,MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Bill Russell'}) WHERE r0.start_year <= 1956 AND (r0.end_year >= 1956 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: 'Bill Russell'})-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+WHERE s.start_year <= 1956 AND (s.end_year IS NULL OR s.end_year >= 1956)
+RETURN DISTINCT t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n178,,basic_(n*),true,,true,true,true,1,1,1,1,,,false,612,124,0.00007857,10,9,Who is the head coach of the Golden State Warriors?,MATCH (n:Team {name: 'Golden State Warriors'}) WITH DISTINCT n RETURN n.head_coach,MATCH (t:Team {name: 'Golden State Warriors'}) RETURN t.head_coach
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n179,,special_comparison,true,,true,true,true,1,1,1,1,,,false,838,192,0.00010314,21,45,Are Herb Williams and Ed Mikan of the same gender?,"MATCH (n:Player {name: 'Herb Williams'}), (m0:Player {name: 'Ed Mikan'}) RETURN n.gender = m0.gender AS answer","MATCH (p1:Player {name: 'Herb Williams'}), (p2:Player {name: 'Ed Mikan'})
+RETURN p1.gender = p2.gender AS sameGender"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n180,,basic_(n),true,,true,true,true,1,1,4148,4148,,,false,368,60,0.00005526,34,50,What are the names of all players?,MATCH (n:Player) WITH DISTINCT n RETURN n.name,MATCH (p:Player) RETURN p.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n181,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,807,175,0.00009729,8,12,What is the name of the conference that the Southwest Division is part of?,MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division {name: 'Southwest Division'}) WITH DISTINCT n RETURN n.name,MATCH (d:Division {name: 'Southwest Division'})-[:partOfConference]->(c:Conference) RETURN c.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n182,,special_union,false,no_rows,false,false,false,0,0,1,0,,,false,964,233,0.00011916,20,26,What are the names of teams that have had their home venue at either the Georgia Dome or Kiel Auditorium at some point in time?,"CALL { MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Georgia Dome'}) RETURN n, m0 as m UNION MATCH (n:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'Kiel Auditorium'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:atVenue]->(v:Venue)
+WHERE v.name IN ['Georgia Dome','Kiel Auditorium']
+RETURN DISTINCT t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n183,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,932,221,0.00011331,13,30,What awards has Clyde Drexler received?,MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player {name: 'Clyde Drexler'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: 'Clyde Drexler'})-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN DISTINCT a.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n184,,special_time-sensitive,true,,true,true,true,1,1,2,2,,,false,1691,435,0.00019152,13,44,What are the names of venues that served as the home for the Brooklyn Nets in the year 1972?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Brooklyn Nets'}) WHERE r0.start_year <= 1972 AND (r0.end_year >= 1972 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: 'Brooklyn Nets'})-[:hasTenancy]->(ten:Tenancy)-[:atVenue]->(v:Venue)
+WHERE (ten.start_year IS NULL OR ten.start_year <= 1972) AND (ten.end_year IS NULL OR ten.end_year >= 1972)
+RETURN v.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n185,,basic_(n),false,no_rows,false,false,false,0,0,2,0,,,false,1413,367,0.00016587,15,35,What are the unique genders of NBA players?,MATCH (n:Player) WITH DISTINCT n RETURN DISTINCT n.gender,"MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)-[:partOfConference]->(c:Conference {name: 'NBA'})
+RETURN DISTINCT p.gender AS gender"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n186,,special_optional-match,true,,true,true,true,1,1,3,3,,,false,1260,324,0.00015147,8,16,"What are the names of divisions in the Eastern Conference, and how many teams are part of each division?","MATCH (n:Division)-[r1:partOfConference]->(m1:Conference {name: 'Eastern Conference'}) OPTIONAL MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (d:Division)-[:partOfConference]->(c:Conference {name: 'Eastern Conference'})
+OPTIONAL MATCH (t:Team)-[:partOfDivision]->(d)
+RETURN d.name AS division, count(t) AS teamCount
+ORDER BY division"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n187,,basic_(n)-(m0),false,,false,false,false,0,0,2888,,,"In a WITH/RETURN with DISTINCT or an aggregation, it is not possible to access variables declared before the WITH/RETURN: p (line 3, column 10 (offset: 99))",false,1414,390,0.00017568,39,11,"What are the names of players who were drafted by a team, sorted by their mass in kilograms from heaviest to lightest?",MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team) WITH DISTINCT n RETURN n.name ORDER BY n.mass_kg DESC,"MATCH (t:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)
+RETURN DISTINCT p.name
+ORDER BY p.mass_kg DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n189,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,1307,321,0.00014922,22,41,Which teams drafted Bob Dandridge?,MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player {name: 'Bob Dandridge'}) WITH DISTINCT n RETURN n.name,MATCH (p:Player {name: 'Bob Dandridge'})<-[:madeBy]-(dp:DraftPick)<-[:hasDraftPick]-(t:Team) RETURN t.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n190,,special_three-node-groupby,false,missing_rows,false,false,false,0.966667,0.966667,30,29,,,false,1903,500,0.00021555,12,65,"Which teams have had players who also played for the Chicago Bulls at some point, and how many such players have been on each of those teams?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Chicago Bulls'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(bull:Team {name: 'Chicago Bulls'})
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+WHERE t.name <> 'Chicago Bulls'
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n192,,special_optional-match,false,no_rows,false,false,false,0,0,2,0,,,false,1116,255,0.00012726,33,34,"What are the names of all the teams Vander Blue has played for, along with the number of players who have been part of each team?","MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Vander Blue'}) OPTIONAL MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name: 'Vander Blue'})-[:withTeam]->(t:Team)
+WITH t
+MATCH (p2:Player)-[:withTeam]->(t)
+RETURN t.name AS team, count(DISTINCT p2) AS playerCount
+ORDER BY t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n193,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,1,1,,,false,2110,562,0.00023733,13,52,What are the names of venues that have been home to a team that also calls FedExForum their home venue?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'FedExForum'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v1:Venue {name: 'FedExForum'})
+MATCH (t)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v2:Venue)
+WHERE v2 <> v1
+RETURN DISTINCT v2.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n194,,special_time-sensitive,false,no_rows,false,false,false,0,0,5,0,,,false,1585,433,0.00019053,9,53,Who are the players that were part of the Miami Heat roster in the year 1996?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Miami Heat'}) WHERE r0.start_year <= 1996 AND (r0.end_year >= 1996 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[s:hasStint]->(t:Team {name: 'Miami Heat'})
+WHERE s.start_year <= 1996 AND (s.end_year IS NULL OR s.end_year >= 1996)
+RETURN p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n195,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,717,165,0.00009351,9,13,What are the names of the divisions that include the Toronto Raptors?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team {name: 'Toronto Raptors'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: 'Toronto Raptors'})-[:partOfDivision]->(d:Division)
+RETURN d.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n196,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,1102,280,0.00013545,10,27,What are the names of divisions that are part of the Western Conference and include the Sacramento Kings?,"MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Western Conference'}),(n:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Sacramento Kings'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team {name: 'Sacramento Kings'})-[:partOfDivision]->(d:Division)-[:partOfConference]->(c:Conference {name: 'Western Conference'})
+RETURN d.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n197,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,1395,379,0.00017181,26,35,"What are the names of all the teams Doc Rivers has played for, and how many players have been part of each of those teams?","MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Doc Rivers'}) OPTIONAL MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name: 'Doc Rivers'})-[:hasStint]->(t:Team)
+WITH t
+MATCH (p2:Player)-[:hasStint]->(t)
+RETURN t.name AS team, count(DISTINCT p2) AS playerCount
+ORDER BY t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n198,,special_time-sensitive,false,,false,false,false,0,0,7,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 7 (offset: 70))",false,1872,407,0.00018045,8,11,Who are the players currently playing for the Orlando Magic?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Orlando Magic'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[r:withTeam]->(t:Team {name: 'Orlando Magic'})
+WHERE exists(r.start_year) AND NOT exists(r.end_year)
+RETURN p.name AS player"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n199,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,887,200,0.00010674,8,16,What are the names of teams in the Southwest Division that have Stephen Silas as their head coach?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southwest Division'}) WITH DISTINCT n WHERE n.head_coach = 'Stephen Silas' RETURN n.name,"MATCH (t:Team)-[:partOfDivision]->(d:Division {name: 'Southwest Division'})
+WHERE t.head_coach = 'Stephen Silas'
+RETURN t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n200,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,1657,428,0.00018891,11,46,"List the names of all teams in the Atlantic Division, along with the number of players each have drafted.","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) OPTIONAL MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: 'Atlantic'})
+OPTIONAL MATCH (t)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)
+RETURN t.name AS team, count(DISTINCT p) AS drafted_players
+ORDER BY t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n201,,special_three-node-groupby,false,no_rows,false,false,false,0,0,30,0,,,false,2084,499,0.0002151,9,64,"Which teams have drafted players who have played for the Memphis Grizzlies at some point, and how many such players did each team draft?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Memphis Grizzlies'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (draftTeam:Team)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player), (p)-[:hasStint]->(:Stint)-[:withTeam]->(memTeam:Team {name: 'Memphis Grizzlies'})
+RETURN draftTeam.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n202,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1062,241,0.00012132,19,8,What are the names of teams in the Southwest Division that were established in 1980?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southwest Division'}) WITH DISTINCT n WHERE n.inception_year = 1980 RETURN n.name,MATCH (t:Team)-[:partOfDivision]->(d:Division {name: 'Southwest Division'}) WHERE t.inception_year = 1980 RETURN t.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n203,,basic_(n)-(m0*),true,,true,true,true,1,1,85,85,,,false,2225,604,0.00025182,6,33,What are the unique schools attended by players who were drafted by the Miami Heat?,MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Miami Heat'}) WITH DISTINCT n UNWIND n.schools_attended AS prop RETURN DISTINCT prop,"MATCH (p:Player)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(t:Team {name: 'Miami Heat'})
+UNWIND p.schools_attended AS school
+RETURN DISTINCT school"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n204,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1661,429,0.00018972,18,46,Provide the names and genders of players who have been awarded the Australian Sports Medal and have played for the Houston Rockets at some point.,"MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'Australian Sports Medal'}),(n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Houston Rockets'}) WITH DISTINCT n RETURN n.name, n.gender","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: 'Australian Sports Medal'})
+MATCH (p)-[:withTeam]->(:Team {name: 'Houston Rockets'})
+RETURN DISTINCT p.name AS name, p.gender AS gender"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n205,,special_three-node-groupby,true,,false,true,true,1,1,1083,1079,,,false,2172,558,0.00023598,19,53,"List the names of players who play the same positions as Joel Kramer, along with the number of those positions they play.","MATCH (n:Player)-[r0:playsPosition]->(m0:Position)<-[r1:playsPosition]-(m1:Player {name: 'Joel Kramer'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (joel:Player {name: 'Joel Kramer'})-[:playsPosition]->(p:Position)
+WITH joel, collect(p) AS joelPositions
+MATCH (other:Player)-[:playsPosition]->(pos:Position)
+WHERE other <> joel AND pos IN joelPositions
+WITH other.name AS name, count(DISTINCT pos) AS positionCount
+RETURN name, positionCount
+ORDER BY name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n206,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,4,4,,,false,1058,271,0.00013221,6,30,What are the names of teams that are in the same division as the New Orleans Pelicans?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division)<-[r1:partOfDivision]-(m1:Team {name: 'New Orleans Pelicans'}) WITH DISTINCT n RETURN n.name,"MATCH (pel:Team {name: 'New Orleans Pelicans'})-[:partOfDivision]->(d:Division)<-[:partOfDivision]-(t:Team)
+WHERE t.name <> pel.name
+RETURN t.name AS name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n207,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,721,166,0.00009342,9,32,How many positions does Robert Rose play?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Robert Rose'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Player {name: 'Robert Rose'})-[:playsPosition]->(pos:Position)
+RETURN count(DISTINCT pos) AS count"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n208,,special_union,true,,true,true,true,1,1,7,7,,,false,1340,354,0.00016209,14,33,What are the names of teams that Bob Christian or Dwight Jones have played for at any time?,"CALL { MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Bob Christian'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Dwight Jones'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team) 
+WHERE p.name IN ['Bob Christian','Dwight Jones'] 
+RETURN DISTINCT t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n209,,special_three-node-groupby,false,no_rows,false,false,false,0,0,5,0,,,false,2531,714,0.00029214,10,45,"What are the positions played by players drafted by the Utah Jazz, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Utah Jazz'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: 'Utah Jazz'})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)-[:playsPosition]->(pos:Position)
+RETURN pos.name AS position, COUNT(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n210,,special_comparison,true,,true,true,true,1,1,1,1,,,false,1025,259,0.00012744,12,39,Do Mark McNamara and Chris Paul have the same handedness?,"MATCH (n:Player {name: 'Mark McNamara'}), (m0:Player {name: 'Chris Paul'}) RETURN n.handedness = m0.handedness AS answer","MATCH (p1:Player {name: 'Mark McNamara'}), (p2:Player {name: 'Chris Paul'})
+RETURN p1.handedness = p2.handedness AS same_handedness"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n211,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1145,295,0.00014022,15,32,How many teams have drafted either Cotton Nash or John Block?,"CALL { MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player {name: 'Cotton Nash'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'John Block'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player) 
+WHERE p.name IN ['Cotton Nash', 'John Block'] 
+RETURN count(DISTINCT t)"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n212,,special_union,false,no_rows,false,false,false,0,0,1174,0,,,false,2392,647,0.00026766,24,73,What are the names of players who either play as shooting guards or were drafted by the Houston Rockets?,"CALL { MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'shooting guard'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Houston Rockets'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)
+WHERE EXISTS { MATCH (p)-[:playsPosition]->(:Position {name: 'Shooting Guard'}) }
+   OR EXISTS { MATCH (p)-[:hasDraftPick]->(:DraftPick)-[:withTeam]->(:Team {name: 'Houston Rockets'}) }
+RETURN DISTINCT p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n213,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,1591,408,0.00018261,11,40,"Provide the names of all teams in the Atlantic Division, along with the number of players who have played for each team, whether currently or in the past.","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) OPTIONAL MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: 'Atlantic'})
+MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t)
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY team"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n214,,basic_(n*),true,,true,true,true,1,1,1,1,,,false,571,116,0.0000756,14,16,What is Scott Padgett's weight in kilograms?,MATCH (n:Player {name: 'Scott Padgett'}) WITH DISTINCT n RETURN n.mass_kg,MATCH (p:Player {name: 'Scott Padgett'}) RETURN p.mass_kg
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n215,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,915,209,0.00010989,9,69,What are the names of divisions that include both the Golden State Warriors and the Los Angeles Clippers?,"MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team {name: 'Golden State Warriors'}),(n:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Los Angeles Clippers'}) WITH DISTINCT n RETURN n.name","MATCH (d:Division)<-[:partOfDivision]-(t1:Team {name: 'Golden State Warriors'}), (d)<-[:partOfDivision]-(t2:Team {name: 'Los Angeles Clippers'})
+RETURN DISTINCT d.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n216,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1166,288,0.00013896,10,37,What are the names of teams that are part of the Pacific Division and have had the Golden 1 Center as their home venue?,"MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Pacific Division'}),(n:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'Golden 1 Center'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: 'Pacific Division'}), (t)-[:atVenue]->(v:Venue {name: 'Golden 1 Center'})
+RETURN t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n217,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1174,288,0.00013851,15,27,"How many venues have served as the home venue for the Atlanta Hawks at any time, past or present?",MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Atlanta Hawks'}) WITH DISTINCT n RETURN count(DISTINCT n),MATCH (t:Team {name: 'Atlanta Hawks'})-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue) RETURN count(DISTINCT v)
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n218,,basic_(n)-(m0)-(m1*),false,extra_rows,false,false,true,1,0.666667,2,3,,,false,1764,493,0.00021249,8,68,What are the names of awards received by players who have also been honored with the Princess of Asturias Award for Sports?,MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Princess of Asturias Award for Sports'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(:Award {name: 'Princess of Asturias Award for Sports'})
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN DISTINCT a.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n219,,special_three-node-groupby,false,no_rows,false,false,false,0,0,1722,0,,,false,1276,327,0.00015327,28,46,"Who are the players who have been on the same teams as Marcus Camby, and how many of those teams has each of them played for?","MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Marcus Camby'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name: 'Marcus Camby'})-[:withTeam]->(t:Team)
+MATCH (other:Player)-[:withTeam]->(t)
+WHERE other <> p
+WITH other, collect(DISTINCT t) AS sharedTeams
+RETURN other.name AS player, size(sharedTeams) AS sharedTeamCount
+ORDER BY sharedTeamCount DESC, player"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n220,,special_optional-match,false,wrong_values,false,true,true,1,1,992,988,,,false,1267,329,0.00015345,16,36,"Provide the names of all players who play the point guard position, along with the number of awards each has received.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'point guard'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: 'point guard'})
+OPTIONAL MATCH (p)-[:hasAwardWin]->(aw:AwardWin)
+RETURN p.name, count(aw) AS awardCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n221,,basic_(n)-(m0)-(m1*),true,,false,true,true,1,1,1534,1916,,,false,1027,242,0.00012204,26,72,What are the names of players who play the same position as Buck Williams and weigh 130 kg or less?,MATCH (n:Player)-[r0:playsPosition]->(m0:Position)<-[r1:playsPosition]-(m1:Player {name: 'Buck Williams'}) WITH DISTINCT n WHERE n.mass_kg <= 130 RETURN n.name,"MATCH (bw:Player {name: 'Buck Williams'})-[:playsPosition]->(pos:Position)
+MATCH (p:Player)-[:playsPosition]->(pos)
+WHERE p <> bw AND p.mass_kg <= 130
+RETURN p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n222,,basic_(n),true,,true,true,true,1,1,1,1,,,false,496,91,0.00006633,15,19,How many NBA divisions are there?,MATCH (n:Division) WITH DISTINCT n RETURN count(DISTINCT n),MATCH (d:Division) RETURN count(d) AS divisionCount
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n223,,special_three-node-groupby,false,no_rows,false,false,false,0,0,1624,0,,,false,1435,391,0.0001764,25,43,"Can you provide the names of players who have been part of teams in the Pacific Division, along with the number of such teams each has played for?","MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Pacific Division'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)-[:partOfDivision]->(d:Division {name: 'Pacific'})
+RETURN p.name AS player, count(DISTINCT t) AS teamCount
+ORDER BY player"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n224,,basic_(n)-(m0*),false,wrong_values,false,true,true,1,1,1,1,,,false,761,173,0.0000972,9,36,"How many venues have served as the home venue for the Los Angeles Clippers at any time, past or present?",MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Los Angeles Clippers'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (t:Team {name: 'Los Angeles Clippers'})-[:atVenue]->(v:Venue)
+RETURN count(DISTINCT v) AS venueCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n225,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,1582,432,0.00019044,5,32,What are the names of venues that served as the home for the Atlanta Hawks in the year 1946?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Atlanta Hawks'}) WHERE r0.start_year <= 1946 AND (r0.end_year >= 1946 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: 'Atlanta Hawks'})-[:hasTenancy]->(ten:Tenancy)-[:atVenue]->(v:Venue)
+WHERE (ten.start_year IS NULL OR ten.start_year <= 1946) AND (ten.end_year IS NULL OR ten.end_year >= 1946)
+RETURN v.name AS venueName"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n226,,basic_(n)-(m0*),true,,true,true,true,1,1,5,5,,,false,1527,388,0.0001746,11,26,What are the names of venues that have served as the home venue for the Los Angeles Clippers at any time?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Los Angeles Clippers'}) WITH DISTINCT n RETURN n.name,MATCH (team:Team {name: 'Los Angeles Clippers'})-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue) RETURN DISTINCT v.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n227,,special_three-node-groupby,false,missing_rows,false,false,false,0.966667,0.966667,30,29,,,false,2666,747,0.00030438,13,47,"Which teams have had players who also played for the Atlanta Hawks at some point, and how many such players have each of these teams had?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Atlanta Hawks'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(hawks:Team {name: 'Atlanta Hawks'}), (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+WHERE t.name <> 'Atlanta Hawks'
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n228,,special_comparison,true,,true,true,true,1,1,1,1,,,false,650,150,0.00008829,7,16,"Which team was established later, the Phoenix Suns or the Charlotte Hornets?","MATCH (n:Team {name: 'Phoenix Suns'}), (m0:Team {name: 'Charlotte Hornets'}) RETURN CASE WHEN n.inception_year > m0.inception_year THEN n.name ELSE m0.name END AS answer","MATCH (t:Team) 
+WHERE t.name IN ['Phoenix Suns', 'Charlotte Hornets'] 
+RETURN t.name 
+ORDER BY t.inception_year DESC 
+LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n229,,special_three-node-groupby,false,no_rows,false,false,false,0,0,3,0,,,false,1571,409,0.00018216,22,33,"Which teams have drafted players who play the swingman position, and how many such players has each team drafted?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: 'swingman'}), (p)-[:hasDraftPick]->(dp:DraftPick)-[:withTeam]->(t:Team)
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n230,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,1,1,,,false,5146,1443,0.00055476,21,124,"How many venues have served as the home ground for any team that Pete Brennan has played for, either currently or in the past?",MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Pete Brennan'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Player {name: 'Pete Brennan'})
+MATCH (p)-[:withTeam|hasStint*]->(t:Team)
+OPTIONAL MATCH (t)-[:atVenue]->(v:Venue)
+OPTIONAL MATCH (t)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v2:Venue)
+WITH collect(DISTINCT v) + collect(DISTINCT v2) AS venues
+UNWIND venues AS venue
+WITH DISTINCT venue
+WHERE venue IS NOT NULL
+RETURN count(venue) AS venueCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n231,,special_three-node-groupby,true,,true,true,true,1,1,8,8,,,false,2584,674,0.0002781,13,60,"What are the names of awards received by players who have been part of the Boston Celtics, and how many such players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Boston Celtics'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:withTeam|hasStint*1..2]->(t:Team {name: 'Boston Celtics'})
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS award, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC, award ASC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n232,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,51,0,,,false,1592,432,0.00018963,14,39,Who are the point guards who have played for the Toronto Raptors?,"MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Toronto Raptors'}),(n:Player)-[r1:playsPosition]->(m1:Position {name: 'point guard'}) WITH DISTINCT n RETURN n.name","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: 'Point Guard'}), (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: 'Toronto Raptors'})
+RETURN DISTINCT p.name AS player_name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n233,,basic_(n)-(m0*),true,,false,true,true,1,1,50,70,,,false,1178,287,0.00013797,11,28,Who are the players that have received the NBA All-Star Game Kobe Bryant Most Valuable Player Award?,MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'NBA All-Star Game Kobe Bryant Most Valuable Player Award'}) WITH DISTINCT n RETURN n.name,MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: 'NBA All-Star Game Kobe Bryant Most Valuable Player Award'}) RETURN p.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n234,,special_union,true,,true,true,true,1,1,1,1,,,false,1344,352,0.00016119,13,57,How many divisions are either part of the Western Conference or include the Golden State Warriors?,"CALL { MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Western Conference'}) RETURN n, m0 as m UNION MATCH (n:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Golden State Warriors'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (d:Division)
+WHERE ( (d)-[:partOfConference]->(:Conference {name: ""Western Conference""}) )
+   OR ( (:Team {name: ""Golden State Warriors""})-[:partOfDivision]->(d) )
+RETURN count(DISTINCT d) AS count"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n235,,special_comparison,true,,true,true,true,1,1,1,1,,,false,1010,232,0.00011799,42,34,Do Kevin Durant and Kareem Abdul-Jabbar use the same hand for playing?,"MATCH (n:Player {name: 'Kevin Durant'}), (m0:Player {name: 'Kareem Abdul-Jabbar'}) RETURN n.handedness = m0.handedness AS answer","MATCH (p1:Player {name: 'Kevin Durant'}), (p2:Player {name: 'Kareem Abdul-Jabbar'})
+RETURN p1.handedness = p2.handedness AS sameHandedness"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n236,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,1841,510,0.00021852,17,57,"What are the names of awards received by both Nate ""Tiny"" Archibald and Lenny Wilkens?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player {name: 'Nate ""Tiny"" Archibald'}),(n:Award)<-[:ofAward]-(r1:AwardWin)<-[:hasAwardWin]-(m1:Player {name: 'Lenny Wilkens'}) WITH DISTINCT n RETURN n.name","MATCH (p1:Player {name: 'Nate ""Tiny"" Archibald'})-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)<-[:ofAward]-(:AwardWin)<-[:hasAwardWin]-(p2:Player {name: 'Lenny Wilkens'})
+RETURN DISTINCT a.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n237,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,690,160,0.00009144,13,12,What positions does Royce O'Neale play?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Royce O\'Neale'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Royce O'Neale""})-[:playsPosition]->(pos:Position) RETURN pos.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n238,,basic_(n),true,,true,true,true,1,1,8,8,,,false,363,61,0.00005562,14,9,What are the names of the positions?,MATCH (n:Position) WITH DISTINCT n RETURN n.name,MATCH (p:Position) RETURN p.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n239,,basic_(n),true,,true,true,true,1,1,6,6,,,false,510,88,0.00006543,8,9,What are the names of all NBA divisions?,MATCH (n:Division) WITH DISTINCT n RETURN n.name,MATCH (d:Division) RETURN d.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n240,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,8,0,,,false,2422,695,0.00028485,13,38,What are the names of venues that have been home to a team that drafted Bo Erias?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Bo Erias'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: 'Bo Erias'})<-[:madeBy]-(dp:DraftPick)<-[:hasDraftPick]-(t:Team)
+MATCH (t)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue)
+RETURN DISTINCT v.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n241,,special_union,false,missing_rows,false,false,false,0.923664,0.923664,526,484,,,false,2160,600,0.00025092,13,66,What are the names of players who have either played for the Boston Celtics or were drafted by the Miami Heat?,"CALL { MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Boston Celtics'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Miami Heat'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)
+WHERE EXISTS {
+    MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(:Team {name: 'Boston Celtics'})
+}
+   OR EXISTS {
+    MATCH (p)-[:hasDraftPick]->(:DraftPick)-[:withTeam]->(:Team {name: 'Miami Heat'})
+}
+RETURN DISTINCT p.name AS name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n242,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,5,5,,,false,1401,338,0.00015588,19,59,What positions are played by players who were drafted by the Phoenix Suns?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Phoenix Suns'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(t:Team {name: 'Phoenix Suns'}), (p)-[:playsPosition]->(pos:Position) RETURN DISTINCT pos.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n243,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,3,0,,,false,580,122,0.00007812,9,63,What are the names of divisions that are part of the Eastern Conference?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Eastern Conference'}) WITH DISTINCT n RETURN n.name,MATCH (d:Division)-[:partOfConference]->(c:Conference {name: 'Eastern'}) RETURN d.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n244,,basic_(n)-(m0)-(m1*),false,,false,false,false,0,0,1,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 3, column 37 (offset: 133))",false,1582,403,0.00017955,25,13,Who is the youngest player to have ever played for the same team as Billy Donovan?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Billy Donovan'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth DESC LIMIT 1,"MATCH (b:Player {name: 'Billy Donovan'})-[:hasStint]->(t:Team)
+MATCH (p:Player)-[:hasStint]->(t)
+WHERE p.name <> 'Billy Donovan' AND exists(p.date_of_birth)
+RETURN p.name
+ORDER BY p.date_of_birth DESC
+LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n245,,special_union,true,,true,true,true,1,1,1,1,,,false,2793,704,0.00028899,12,73,How many players have either received the NBA All-Star Game Kobe Bryant Most Valuable Player Award or have played for the Golden State Warriors at some point?,"CALL { MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'NBA All-Star Game Kobe Bryant Most Valuable Player Award'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Golden State Warriors'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+OPTIONAL MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: ""NBA All-Star Game Kobe Bryant Most Valuable Player Award""})
+OPTIONAL MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: ""Golden State Warriors""})
+WITH p WHERE a IS NOT NULL OR t IS NOT NULL
+RETURN count(DISTINCT p) AS playerCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n247,,basic_(n)-(m0)-(m1*),true,,false,true,true,1,1,19,18,,,false,1161,292,0.00014004,10,29,What are the names of venues that have served as home venues for teams in the Atlantic Division at any time?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) WITH DISTINCT n RETURN n.name,"MATCH (v:Venue)<-[:atVenue]-(ten:Tenancy)<-[:hasTenancy]-(team:Team)-[:partOfDivision]->(d:Division {name: 'Atlantic Division'})
+RETURN DISTINCT v.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n248,,basic_(n)-(m0)-(m1*),false,wrong_values,false,true,true,1,1,1,1,,,false,1311,316,0.00014823,13,30,How many teams have players who have also played for the Washington Wizards at some point?,MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Washington Wizards'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Player)-[:withTeam]->(w:Team {name: 'Washington Wizards'}), (p)-[:withTeam]->(t:Team) 
+WHERE t.name <> 'Washington Wizards' 
+RETURN count(DISTINCT t)"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n249,,special_comparison,true,,true,true,true,1,1,1,1,,,false,1179,294,0.00013977,12,31,"Who is taller, Jordan Farmar or Michael Cooper?","MATCH (n:Player {name: 'Jordan Farmar'}), (m0:Player {name: 'Michael Cooper'}) RETURN CASE WHEN n.height_cm > m0.height_cm THEN n.name ELSE m0.name END AS answer","MATCH (p1:Player {name: 'Jordan Farmar'}), (p2:Player {name: 'Michael Cooper'})
+WITH p1, p2, p1.height_cm AS h1, p2.height_cm AS h2
+RETURN CASE WHEN h1 >= h2 THEN p1.name ELSE p2.name END AS taller_player"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n250,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,56,0,,,false,2589,746,0.00030429,10,48,"What are the names of players born before January 22, 1950, who were drafted by a team that has played at Hy-Vee Arena?",MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'Hy-Vee Arena'}) WITH DISTINCT n WHERE n.date_of_birth < date('1950-01-22') RETURN n.name,"MATCH (p:Player)
+WHERE date(p.date_of_birth) < date('1950-01-22')
+MATCH (t:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p)
+MATCH (t)-[:atVenue]->(v:Venue {name: 'Hy-Vee Arena'})
+RETURN DISTINCT p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n251,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1872,501,0.00021546,6,44,What are the names of power forwards who have won the Princess of Asturias Award for Sports and attended Lausanne Collegiate School?,"MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'power forward'}),(n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Princess of Asturias Award for Sports'}) WITH DISTINCT n WHERE 'Lausanne Collegiate School' IN n.schools_attended RETURN n.name","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: 'Power Forward'})
+WHERE 'Lausanne Collegiate School' IN p.schools_attended
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: 'Princess of Asturias Award for Sports'})
+RETURN DISTINCT p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n252,,special_optional-match,false,wrong_values,false,true,true,1,1,5,5,,,false,1641,413,0.00018396,8,34,"What are the names of all teams in the Southwest Division, and how many players have been part of each team at any time?","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Southwest Division'}) OPTIONAL MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: 'Southwest Division'})
+OPTIONAL MATCH (p:Player)-[:withTeam]->(t)
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY t.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n253,,special_union,true,,true,true,true,1,1,1,1,,,false,2252,629,0.00026181,11,57,How many teams have either used the International Amphitheatre as their home venue or have had Barney Cable as a player at some point?,"CALL { MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'International Amphitheatre'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Barney Cable'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)
+WHERE EXISTS {
+    MATCH (t)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(:Venue {name: 'International Amphitheatre'})
+}
+   OR EXISTS {
+    MATCH (p:Player {name: 'Barney Cable'})-[:hasStint]->(:Stint)-[:withTeam]->(t)
+}
+RETURN count(DISTINCT t) AS count"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n254,,special_optional-match,false,no_rows,false,false,false,0,0,15,0,,,false,1456,390,0.0001755,7,44,"Provide the names of all players drafted by the Oklahoma City Thunder, along with the number of awards each player has received.","MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Oklahoma City Thunder'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: 'Oklahoma City Thunder'})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)
+OPTIONAL MATCH (p)-[:hasAwardWin]->(aw:AwardWin)
+RETURN p.name AS player, count(aw) AS awardCount
+ORDER BY p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n255,,basic_(n),true,,true,true,true,1,1,2,2,,,false,378,57,0.00005391,10,9,List the NBA conferences.,MATCH (n:Conference) WITH DISTINCT n RETURN n.name,MATCH (c:Conference) RETURN c.name
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n256,,special_union,true,,true,true,true,1,1,5,5,,,false,3229,932,0.00037026,14,82,What are the names of teams that Mark Strickland has played for or that drafted Raul Neto?,"CALL { MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Mark Strickland'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Raul Neto'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player {name: 'Mark Strickland'})-[:hasStint]->(:Stint)-[:withTeam]->(team:Team)
+RETURN DISTINCT team.name
+UNION
+MATCH (p:Player {name: 'Mark Strickland'})-[:withTeam]->(team:Team)
+RETURN DISTINCT team.name
+UNION
+MATCH (team:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player {name: 'Raul Neto'})
+RETURN DISTINCT team.name
+UNION
+MATCH (p:Player {name: 'Raul Neto'})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(team:Team)
+RETURN DISTINCT team.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n257,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,3133,841,0.00033768,9,39,How many players have been drafted by the Phoenix Suns or have played for the Golden State Warriors at any time?,"CALL { MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Phoenix Suns'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Golden State Warriors'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+WHERE (p)-[:hasDraftPick]->(:Team {name: 'Phoenix Suns'})
+   OR (p)-[:withTeam]->(:Team {name: 'Golden State Warriors'})
+RETURN count(DISTINCT p) AS playerCount"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n258,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,1711,466,0.00020367,7,60,What are the names and genders of players who have received both the Bill Russell NBA Finals Most Valuable Player Award and the German Sportspersonality of the Year award?,"MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'Bill Russell NBA Finals Most Valuable Player Award'}),(n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'German Sportspersonality of the Year'}) WITH DISTINCT n RETURN n.name, n.gender","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a1:Award {name: ""Bill Russell NBA Finals Most Valuable Player Award""}), 
+      (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a2:Award {name: ""German Sportspersonality of the Year""})
+RETURN p.name AS name, p.gender AS gender"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n259,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,11,11,,,false,2831,756,0.00030744,7,39,Who are the unique owners of teams that have had a player who received the Big Ten Conference Men's Basketball Coach of the Year award?,MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Big Ten Conference Men\'s Basketball Coach of the Year'}) WITH DISTINCT n UNWIND n.owners AS prop RETURN DISTINCT prop,"MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: ""Big Ten Conference Men's Basketball Coach of the Year""})
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+UNWIND t.owners AS owner
+RETURN DISTINCT owner"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n260,,basic_(n),true,,true,true,true,1,1,1,1,,,false,421,68,0.00005805,6,43,How many distinct awards are there?,MATCH (n:Award) WITH DISTINCT n RETURN count(DISTINCT n),MATCH (a:Award) RETURN count(DISTINCT a)
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n261,,"basic_(n)-(m0*),(n)-(m1*)",true,,false,true,true,1,1,39,39,,,false,1361,366,0.00016758,12,58,"What are the names of players who have been part of both the Dallas Mavericks and the Indiana Pacers, sorted by their weight from heaviest to lightest?","MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Dallas Mavericks'}),(n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Indiana Pacers'}) WITH DISTINCT n RETURN n.name ORDER BY n.mass_kg DESC","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+WHERE t.name IN ['Dallas Mavericks','Indiana Pacers']
+WITH p, collect(DISTINCT t.name) AS teams
+WHERE all(team IN ['Dallas Mavericks','Indiana Pacers'] WHERE team IN teams)
+RETURN p.name AS name, p.mass_kg AS weight
+ORDER BY weight DESC"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n262,,special_union,true,,false,true,true,1,1,1056,1055,,,false,1619,453,0.00019854,23,64,What are the names of players who have either received the NBA All-Star Game Kobe Bryant Most Valuable Player Award or play as a power forward?,"CALL { MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'NBA All-Star Game Kobe Bryant Most Valuable Player Award'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'power forward'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)
+WHERE EXISTS { (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(:Award {name: ""NBA All-Star Game Kobe Bryant Most Valuable Player Award""}) }
+   OR EXISTS { (p)-[:playsPosition]->(:Position {name: ""power forward""}) }
+RETURN DISTINCT p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n263,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1351,370,0.0001683,8,47,Who are the players drafted by the Indiana Pacers who have also received the Bill Russell NBA Finals Most Valuable Player Award?,"MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Indiana Pacers'}),(n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Bill Russell NBA Finals Most Valuable Player Award'}) WITH DISTINCT n RETURN n.name","MATCH (team:Team {name: 'Indiana Pacers'})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: 'Bill Russell NBA Finals Most Valuable Player Award'})
+RETURN DISTINCT p.name"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n264,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,2488,680,0.00027963,6,83,How many players were either drafted by the Los Angeles Lakers or have received the All-NBA Team award?,"CALL { MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Los Angeles Lakers'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'All-NBA Team'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+WHERE EXISTS {
+  MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(:Award {name: 'All-NBA Team'})
+}
+OR EXISTS {
+  MATCH (t:Team {name: 'Los Angeles Lakers'})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p)
+}
+RETURN count(DISTINCT p)"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n265,,special_comparison,true,,true,true,true,1,1,1,1,,,false,691,170,0.00009558,8,34,How much taller is Isaac Bonga compared to Linas Kleiza in centimeters?,"MATCH (n:Player {name: 'Isaac Bonga'}), (m0:Player {name: 'Linas Kleiza'}) RETURN n.height_cm - m0.height_cm AS answer","MATCH (p1:Player {name: 'Isaac Bonga'}), (p2:Player {name: 'Linas Kleiza'})
+RETURN p1.height_cm - p2.height_cm AS height_difference"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n266,,special_three-node-groupby,false,missing_rows,false,false,false,0.988889,0.988889,90,89,,,false,2044,551,0.00023364,15,46,"Identify the players who have received the same awards as Wilt Chamberlain, and specify how many of those awards each player has received.","MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award)<-[:ofAward]-(r1:AwardWin)<-[:hasAwardWin]-(m1:Player {name: 'Wilt Chamberlain'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (w:Player {name: 'Wilt Chamberlain'})-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+WITH collect(DISTINCT a) AS wiltAwards
+MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a2:Award)
+WHERE p.name <> 'Wilt Chamberlain' AND a2 IN wiltAwards
+RETURN p.name AS player, count(DISTINCT a2) AS sharedAwardCount
+ORDER BY sharedAwardCount DESC, player"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n268,,special_optional-match,true,,true,true,true,1,1,3,3,,,false,887,219,0.00011394,8,40,"Provide the names of all players who play the swingman position, along with the number of different positions each player plays.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(:Position {name: 'swingman'})
+WITH p
+MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN p.name AS playerName, count(DISTINCT pos) AS positionCount
+ORDER BY playerName"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n269,,special_comparison,true,,true,true,true,1,1,1,1,,,false,676,153,0.00008892,14,17,"Who is younger, Al Butler or Jerry Kelly?","MATCH (n:Player {name: 'Al Butler'}), (m0:Player {name: 'Jerry Kelly'}) RETURN CASE WHEN n.date_of_birth > m0.date_of_birth THEN n.name ELSE m0.name END AS answer","MATCH (p:Player) WHERE p.name IN ['Al Butler','Jerry Kelly'] RETURN p.name AS name ORDER BY p.date_of_birth DESC LIMIT 1"
+gpt-oss-120b,kaggle,openai/gpt-oss-120b,n270,,special_optional-match,false,wrong_values,false,true,true,1,1,3,3,,,false,1450,371,0.00016857,7,42,"Provide the names of all players who play the swingman position, along with the number of awards each has received.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: 'swingman'})
+OPTIONAL MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN p.name AS playerName, count(a) AS awardCount
+ORDER BY p.name"

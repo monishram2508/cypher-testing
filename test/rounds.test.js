@@ -17,7 +17,7 @@ test("the archive prompts are still exactly the ones used in round 2", () => {
 });
 
 test("the NBA prompts are still exactly the ones used in the saved runs", () => {
-  for (const version of ["original", "combined", "merged-labels", "vague-links"]) {
+  for (const version of ["original", "combined", "merged-labels", "vague-links", "middle-nodes"]) {
     const { results } = ROUNDS[version];
     const runs = fs.readdirSync(path.join(ROOT, results)).filter((f) => /^run-/.test(f)).map((f) => loadJson(`${results}/${f}`));
     assert.ok(runs.length >= 3);
