@@ -169,6 +169,10 @@ No real model has been called yet for anything in this entry.
 - Both scripts were tested from start to finish against a fake local model
   server. One that always answers correctly scores 257 of 257. One that answers
   for the original schema scores 77 of 257 on `combined`.
+- **Repeated in a cloud session.** All 270 answers match again in all five
+  versions, and the first NBA run was rehearsed with the fake server: both
+  versions, both prompts, same scores as above. The Kaggle login is not
+  confirmed there yet, because Kaggle's rate limit blocked the check.
 
 ## Next
 

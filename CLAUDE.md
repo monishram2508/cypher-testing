@@ -21,8 +21,8 @@ The NBA data, the database and the logins are not in the repository.
 
 1. Allowed domains for the environment: `huggingface.co` and `*.hf.co` for the
    data. Model runs also need `api.groq.com`, `*.kaggle.com` and `*.kaggle.net`.
-2. Start Docker if `docker info` fails (`sudo service docker start`, or
-   `sudo dockerd` in the background).
+2. Start Docker if `docker info` fails: run `sudo dockerd` in the background.
+   `sudo service docker start` can fail there with a `ulimit` error.
 3. Download the data with the `curl` command under "NBA graph" in `README.md`.
 4. Load and check a version:
 
@@ -33,7 +33,9 @@ The NBA data, the database and the logins are not in the repository.
 
 For model runs, set `GROQ_API_KEY` and `KAGGLE_API_TOKEN` in the environment,
 then `pip install -U kaggle` and run the `kaggle benchmarks init` command from
-`README.md`. That login lasts two hours.
+`README.md`. That login lasts two hours. The token has to be a variable for this:
+the `kaggle` command cannot log in with one saved as a network secret, because it
+sends the token in the request body and the proxy only fills in the header.
 
 If `curl` reaches a site but Node does not, the session's proxy is the likely
 cause. Try `NODE_USE_ENV_PROXY=1`, with `localhost` in `NO_PROXY`.
