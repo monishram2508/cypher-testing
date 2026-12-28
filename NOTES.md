@@ -171,14 +171,44 @@ No real model has been called yet for anything in this entry.
   for the original schema scores 77 of 257 on `combined`.
 - **Repeated in a cloud session.** All 270 answers match again in all five
   versions, and the first NBA run was rehearsed with the fake server: both
-  versions, both prompts, same scores as above. The Kaggle login is not
-  confirmed there yet, because Kaggle's rate limit blocked the check.
+  versions, both prompts, same scores as above.
+
+## 2026-12-28, later: first NBA run
+
+Three models answered all 257 questions once on `original` and `combined`, with
+both prompts: 3,084 calls, no failed calls, $3.05 (the estimate was $7.40).
+
+Percent correct as run. In brackets: after giving misspelt names the database's
+spelling.
+
+| Model | Original, plain | Original, structured | Combined, plain | Combined, structured |
+|---|---|---|---|---|
+| claude-sonnet-5 | 73.2% (86.8%) | 72.0% (85.6%) | 53.7% (66.5%) | 70.8% (87.2%) |
+| gemini-3.1-flash-lite | 69.3% (73.2%) | 72.4% (77.4%) | 54.5% (60.3%) | 77.0% (84.8%) |
+| gpt-oss-120b | 75.1% (82.9%) | 76.7% (86.0%) | 46.7% (51.8%) | 76.7% (84.0%) |
+
+- **The complex schema is only harder when it is not explained.** With schema
+  lists alone, going from `original` to `combined` costs each model 15 to 28
+  points. With the structured prompt no model gets clearly worse (the largest
+  drop is 1.2 points, within chance).
+- **Why.** On `combined`, 196 of the 373 wrong plain-prompt answers connect node
+  types that are not connected, such as `(:Team)-[:hasDraftPick]->(:DraftPick)`.
+  With the structured prompt there are none.
+- **On the simple schema the structured prompt makes no clear difference.** No
+  model changes by more than 3.1 points, within chance.
+- **Name spelling hides part of the skill.** The prompts do not say how names are
+  stored, so models write "Power Forward" for `power forward` or "Atlantic" for
+  `Atlantic Division`. `tools/respell.js` corrects only that and marks the saved
+  queries again. claude-sonnet-5 gains most, so the order of the models above
+  should not be read as a ranking.
+
+Caveats: one run per model and prompt. The respelt scores use the reference
+query's spelling, so they show what is lost, not what a model would score.
 
 ## Next
 
-- First NBA run: `original` against `combined`, with claude-sonnet-5,
-  gemini-3.1-flash-lite and gpt-oss-120b. About $7.40 for both prompts at round
-  2's prices, or $3.90 for the structured prompt only.
+- Show the models how names are stored, for example a few sample values per
+  property, and repeat the NBA run.
 - First round trip run: seven models (without granite) on 40 questions is 2,520
   calls, about $8.50. Without gemini-3-flash it is 1,920 calls, about $2.50.
 - Neo4j's public text2cypher-2025v1 benchmark, to test a second database.

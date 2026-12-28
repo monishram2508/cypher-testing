@@ -1,0 +1,886 @@
+model,provider,model_name,qid,difficulty,category,answer_match,row_diff,exact_match,entity_match,entity_complete,entity_recall,entity_jaccard,gold_rows,gen_rows,gen_error,exec_error,blocked_write,gen_latency_ms,gen_tokens,gen_usd,gold_exec_ms,gen_exec_ms,question,gold_cypher,generated_cypher
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n001,,special_union,true,,true,true,true,1,1,1,1,,,false,1681,95,0.001962,9,9,How many players have been part of either the Sacramento Kings or the Chicago Bulls at any time?,"CALL { MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Sacramento Kings'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Chicago Bulls'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+WHERE t.name IN ['Sacramento Kings', 'Chicago Bulls']
+RETURN count(DISTINCT p) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n002,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1665,125,0.002242,7,11,How many players are there who play as either a shooting guard or a swingman?,"CALL { MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'shooting guard'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)-[:playsPosition]->(pos:Position)
+WHERE pos.name IN ['Shooting Guard', 'Swingman']
+RETURN count(DISTINCT p) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n003,,special_three-node-groupby,true,,true,true,true,1,1,2,2,,,false,2823,225,0.003278,5,39,"What are the names of positions played by players who have received the ACB Most Valuable Player Award, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'ACB Most Valuable Player Award'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+WHERE a.name CONTAINS ""ACB Most Valuable Player""
+MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN pos.name AS position, count(DISTINCT p) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n004,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,2773,243,0.003426,7,33,What are the names of the teams Robert Reid played for during the year 1983?,MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Robert Reid'}) WHERE r0.start_year <= 1983 AND (r0.end_year >= 1983 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Robert Reid""})-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+WHERE s.start_year <= 1983 AND (s.end_year >= 1983 OR s.end_year IS NULL)
+RETURN DISTINCT t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n005,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,2725,194,0.002946,6,11,How many awards have been received by either Wilt Chamberlain or Bob Lanier?,"CALL { MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player {name: 'Wilt Chamberlain'}) RETURN n, m0 as m UNION MATCH (n:Award)<-[:ofAward]-(r1:AwardWin)<-[:hasAwardWin]-(m1:Player {name: 'Bob Lanier'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)-[:hasAwardWin]->(aw:AwardWin)
+WHERE p.name IN ['Wilt Chamberlain', 'Bob Lanier']
+RETURN count(aw) AS totalAwards"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n006,,basic_(n),true,,true,true,true,1,1,1,1,,,false,1006,34,0.001306,6,10,How many conferences are there?,MATCH (n:Conference) WITH DISTINCT n RETURN count(DISTINCT n),MATCH (c:Conference) RETURN count(c) AS numberOfConferences
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n007,,special_union,false,,false,false,false,0,0,1,,,"Aggregation column contains implicit grouping expressions. For example, in 'RETURN n.a, n.a + n.b + count(*)' the aggregation expression 'n.a + n.b + count(*)' includes the implicit grouping key 'n.b'. It may be possible to rewrite the query by extracting these grouping/aggregation expressions into ",false,5443,509,0.006096,6,31,How many teams are either part of the Southwest Division or have drafted Lucious Harris?,"CALL { MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southwest Division'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Lucious Harris'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t1:Team)-[:partOfDivision]->(d:Division {name: 'Southwest'})
+WITH collect(DISTINCT t1) AS teamsA
+MATCH (t2:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player {name: 'Lucious Harris'})
+WITH teamsA + collect(DISTINCT t2) AS allTeams
+UNWIND allTeams AS team
+RETURN count(DISTINCT team) AS teamCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n008,,special_three-node-groupby,false,no_rows,false,false,false,0,0,1524,0,,,false,1959,162,0.002638,22,13,"Provide the names of players who have been part of teams in the Central Division, along with the number of such teams each has played for.","MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Central Division'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)-[:partOfDivision]->(d:Division {name: ""Central""})
+RETURN p.name AS playerName, count(DISTINCT t) AS numberOfTeams"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n009,,"basic_(n)-(m0*),(n)-(m1*)",false,wrong,false,true,true,1,1,1,1,,,false,3314,320,0.004238,6,34,"Which teams have had the Chicago Coliseum and the International Amphitheatre as their home venues at some point, and who are their head coaches?","MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Chicago Coliseum'}),(n:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'International Amphitheatre'}) WITH DISTINCT n RETURN n.name, head(COLLECT { MATCH (n)-[:coachedBy]->(x:Coach) RETURN x.name })","MATCH (t:Team)-[:hasTenancy]->(ten1:Tenancy)-[:atVenue]->(v1:Venue {name: ""Chicago Coliseum""})
+MATCH (t)-[:hasTenancy]->(ten2:Tenancy)-[:atVenue]->(v2:Venue {name: ""International Amphitheatre""})
+OPTIONAL MATCH (t)-[:coachedBy]->(c:Coach)
+RETURN t.name AS team, collect(DISTINCT c.name) AS headCoaches"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n010,,special_union,true,,true,true,true,1,1,1,1,,,false,1903,129,0.002286,10,23,How many positions are played by either Buddy Hield or John Laskowski?,"CALL { MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Buddy Hield'}) RETURN n, m0 as m UNION MATCH (n:Position)<-[r1:playsPosition]-(m1:Player {name: 'John Laskowski'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)-[:playsPosition]->(pos:Position)
+WHERE p.name IN ['Buddy Hield', 'John Laskowski']
+RETURN count(DISTINCT pos) AS numPositions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n011,,special_optional-match,false,no_rows,false,false,false,0,0,2,0,,,false,1947,141,0.002436,6,32,"Provide the names of all players who have received the ACB Most Valuable Player Award, along with the number of positions each player has played.","MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'ACB Most Valuable Player Award'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+WHERE a.name = ""ACB Most Valuable Player""
+OPTIONAL MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN p.name AS playerName, count(DISTINCT pos) AS numberOfPositions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n012,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,7,7,,,false,2598,241,0.00341,6,52,What are the names of awards received by players who have been part of the Detroit Pistons?,MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Detroit Pistons'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: ""Detroit Pistons""})
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN DISTINCT a.name AS awardName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n013,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,1,1,,,false,2088,154,0.00253,6,9,How many divisions have teams that Howard Eisley has played for?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Howard Eisley'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Player {name: ""Howard Eisley""})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)-[:partOfDivision]->(d:Division)
+RETURN count(DISTINCT d) AS divisionCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n014,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,3584,340,0.004422,5,7,"What are the names of all teams in the Northwest Division, and how many venues have each of them called home at any time, past or present?","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Northwest Division'}) OPTIONAL MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: ""Northwest""})
+OPTIONAL MATCH (t)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue)
+RETURN t.name AS teamName, count(DISTINCT v) AS venueCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n015,,basic_(n)-(m0)-(m1*),false,extra_rows,false,false,true,1,0.496552,72,73,,,false,3977,331,0.004344,13,15,"What are the names of players drafted by the same team that drafted James Ray, sorted by their date of birth from the most recent to the oldest?",MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'James Ray'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth DESC,"MATCH (jr:Player {name: ""James Ray""})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(t:Team)
+MATCH (p:Player)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(t)
+RETURN DISTINCT p.name AS playerName, p.date_of_birth AS dateOfBirth
+ORDER BY dateOfBirth DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n016,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,4639,458,0.00557,5,34,Who is the oldest player drafted by the Miami Heat?,MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Miami Heat'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth ASC LIMIT 1,"MATCH (t:Team {name: ""Miami Heat""})-[:hasDraftPick]->(d:DraftPick)-[:madeBy]->(p:Player)
+WHERE p.date_of_birth IS NOT NULL
+RETURN p.name AS player, p.date_of_birth AS date_of_birth
+ORDER BY p.date_of_birth ASC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n018,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,15,0,,,false,1139,47,0.00145,5,12,What are the names of teams in the Western Conference?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division)-[r1:partOfConference]->(m1:Conference {name: 'Western Conference'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:partOfConference]->(c:Conference {name: ""Western Conference""})
+RETURN t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n019,,basic_(n)-(m0)-(m1*),false,wrong_values,false,true,true,1,1,1,1,,,false,4669,478,0.005792,5,28,What is the earliest founding year of teams that have had players drafted by the San Antonio Spurs?,MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'San Antonio Spurs'}) WITH DISTINCT n RETURN min(n.inception_year),"MATCH (spurs:Team {name: ""San Antonio Spurs""})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+RETURN min(t.inception_year) AS earliestFoundingYear"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n020,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,169,0,,,false,3814,357,0.004594,6,25,"Who are the players drafted by the New York Knicks, listed from the oldest to the youngest based on their date of birth?",MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'New York Knicks'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth ASC,"MATCH (t:Team {name: ""New York Knicks""})-[:hasDraftPick]->(d:DraftPick)-[:madeBy]->(p:Player)
+RETURN p.name AS player, p.date_of_birth AS date_of_birth
+ORDER BY p.date_of_birth ASC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n021,,special_three-node-groupby,true,,true,true,true,1,1,5,5,,,false,2693,235,0.003368,6,14,"What are the positions played by players who have been part of the Portland Trail Blazers, and how many players have played each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Portland Trail Blazers'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: ""Portland Trail Blazers""})
+MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN pos.name AS position, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n022,,special_three-node-groupby,false,no_rows,false,false,false,0,0,8,0,,,false,2367,188,0.002882,4,28,"What are the names of awards received by swingman players, and how many swingman players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: ""Swingman""})
+MATCH (p)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS awardName, count(DISTINCT p) AS swingmanPlayerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n023,,special_three-node-groupby,false,no_rows,false,false,false,0,0,30,0,,,false,8039,821,0.00923,3,32,"Which teams have players who were drafted by the Utah Jazz, and how many such players have played for each team at any time?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Utah Jazz'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (jazz:Team {name: 'Utah Jazz'})-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)
+MATCH (p)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n024,,special_optional-match,true,,true,true,true,1,1,2,2,,,false,2677,230,0.003314,4,36,"What are the names of all the awards received by Russell Westbrook, and how many players have received each of those awards?","MATCH (n:Award)<-[:ofAward]-(r1:AwardWin)<-[:hasAwardWin]-(m1:Player {name: 'Russell Westbrook'}) OPTIONAL MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name: ""Russell Westbrook""})-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+WITH DISTINCT a
+MATCH (other:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a)
+RETURN a.name AS award, count(DISTINCT other) AS numPlayers"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n025,,basic_(n)-(m0*),true,,true,true,true,1,1,5,5,,,false,2103,164,0.002638,6,28,What are the names of teams in the Southeast Division and who are their head coaches?,"MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southeast Division'}) WITH DISTINCT n RETURN n.name, head(COLLECT { MATCH (n)-[:coachedBy]->(x:Coach) RETURN x.name })","MATCH (t:Team)-[:partOfDivision]->(d:Division)
+WHERE toLower(d.name) CONTAINS ""southeast""
+OPTIONAL MATCH (t)-[:coachedBy]->(c:Coach)
+RETURN t.name AS team, c.name AS headCoach"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n027,,special_three-node-groupby,true,,true,true,true,1,1,2,2,,,false,2588,227,0.003296,3,48,"Which teams have players who have received the Champion des champions français de L'Équipe award, and how many such players have been part of each team?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Champion des champions français de L\'Équipe'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+WHERE a.name = ""Champion des champions français de L'Équipe""
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n028,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,3155,303,0.004046,8,50,How many teams are either part of the Atlantic Division or have had Jim McMillian as a player at some point?,"CALL { MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Atlantic Division'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Jim McMillian'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)
+WHERE (t)-[:partOfDivision]->(:Division {name: ""Atlantic""})
+   OR EXISTS {
+      MATCH (:Player {name: ""Jim McMillian""})-[:hasStint]->(:Stint)-[:withTeam]->(t)
+   }
+RETURN count(DISTINCT t) AS teamCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n030,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,2029,198,0.002966,4,8,Which teams currently call Ball Arena their home venue?,MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Ball Arena'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:hasTenancy]->(ten:Tenancy)-[:atVenue]->(v:Venue {name: ""Ball Arena""})
+WHERE ten.start_year IS NOT NULL AND ten.end_year IS NULL
+RETURN t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n031,,special_optional-match,false,no_rows,false,false,false,0,0,71,0,,,false,3868,370,0.004718,5,33,"Provide the names of all players drafted by the Indiana Pacers, along with the number of positions each player plays.","MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Indiana Pacers'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: ""Indiana Pacers""})-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)
+OPTIONAL MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN p.name AS playerName, count(DISTINCT pos) AS numberOfPositions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n032,,special_three-node-groupby,true,,true,true,true,1,1,11,11,,,false,2676,221,0.003226,6,38,"List the names of players who have received the same awards as Buddy Hield, along with the count of such awards each has received.","MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award)<-[:ofAward]-(r1:AwardWin)<-[:hasAwardWin]-(m1:Player {name: 'Buddy Hield'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (bh:Player {name: ""Buddy Hield""})-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+MATCH (other:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a)
+WHERE other <> bh
+RETURN other.name AS playerName, count(DISTINCT a) AS sharedAwardCount
+ORDER BY sharedAwardCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n033,,special_comparison,true,,false,false,true,1,0.5,1,1,,,false,1896,144,0.002434,9,17,"Who is younger, Jim Burns or Jean Prioleau?","MATCH (n:Player {name: 'Jim Burns'}), (m0:Player {name: 'Jean Prioleau'}) RETURN CASE WHEN n.date_of_birth > m0.date_of_birth THEN n.name ELSE m0.name END AS answer","MATCH (p:Player)
+WHERE p.name IN [""Jim Burns"", ""Jean Prioleau""]
+RETURN p.name AS name, p.date_of_birth AS date_of_birth
+ORDER BY p.date_of_birth DESC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n034,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,11,11,,,false,2891,267,0.003656,6,31,What are the names of awards received by players who play the small forward position?,MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'small forward'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:playsPosition]->(pos:Position)
+WHERE toLower(pos.name) = ""small forward""
+MATCH (p)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+RETURN DISTINCT a.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n035,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,3433,324,0.00424,6,27,"Which teams drafted Bob Dandridge, and who are their head coaches?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player {name: 'Bob Dandridge'}) WITH DISTINCT n RETURN n.name, head(COLLECT { MATCH (n)-[:coachedBy]->(x:Coach) RETURN x.name })","MATCH (p:Player {name: ""Bob Dandridge""})<-[:madeBy]-(dp:DraftPick)<-[:hasDraftPick]-(t:Team)
+MATCH (t)-[:coachedBy]->(c:Coach)
+RETURN t.name AS team, c.name AS headCoach"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n036,,special_comparison,true,,false,true,true,1,1,1,1,,,false,1863,112,0.002118,8,9,"Who weighs more, JaVale McGee or Kevin Grevey?","MATCH (n:Player {name: 'JaVale McGee'}), (m0:Player {name: 'Kevin Grevey'}) RETURN CASE WHEN n.mass_kg > m0.mass_kg THEN n.name ELSE m0.name END AS answer","MATCH (p:Player)
+WHERE p.name IN ['JaVale McGee', 'Kevin Grevey']
+RETURN p.name AS player, p.mass_kg AS mass_kg
+ORDER BY p.mass_kg DESC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n037,,special_time-sensitive,true,,true,true,true,1,1,4,4,,,false,4884,423,0.005232,5,33,Who are the players who were part of the Washington Wizards roster in the year 1964?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Washington Wizards'}) WHERE r0.start_year <= 1964 AND (r0.end_year >= 1964 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: 'Washington Wizards'})
+WHERE s.start_year <= 1964 AND (s.end_year IS NULL OR s.end_year >= 1964)
+RETURN p.name AS player"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n038,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,1541,138,0.002372,7,10,What are the names of the teams that LeBron James is currently playing for?,MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'LeBron James'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""LeBron James""})-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+WHERE s.start_year IS NOT NULL AND s.end_year IS NULL
+RETURN t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n039,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,30,0,,,false,3566,331,0.004348,5,46,"What are the names of teams that have drafted players who have played for the Brooklyn Nets, listed from the earliest to the most recent inception year?",MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Brooklyn Nets'}) WITH DISTINCT n RETURN n.name ORDER BY n.inception_year ASC,"MATCH (nets:Team {name: ""Brooklyn Nets""})<-[:withTeam]-(:Stint)<-[:hasStint]-(player:Player)<-[:madeBy]-(dp:DraftPick)<-[:hasDraftPick]-(draftingTeam:Team)
+RETURN DISTINCT draftingTeam.name AS teamName, draftingTeam.inception_year AS inceptionYear
+ORDER BY inceptionYear ASC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n040,,special_union,false,,false,false,false,0,0,1,,,"Aggregation column contains implicit grouping expressions. For example, in 'RETURN n.a, n.a + n.b + count(*)' the aggregation expression 'n.a + n.b + count(*)' includes the implicit grouping key 'n.b'. It may be possible to rewrite the query by extracting these grouping/aggregation expressions into ",false,4707,541,0.00643,6,16,How many players have either played for the Houston Rockets at some point or have received the NBA Coach of the Year Award?,"CALL { MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Houston Rockets'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'NBA Coach of the Year Award'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: ""Houston Rockets""})
+WITH collect(DISTINCT p) AS rocketPlayers
+MATCH (p2:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: ""NBA Coach of the Year Award""})
+WITH rocketPlayers + collect(DISTINCT p2) AS allPlayers
+UNWIND allPlayers AS player
+RETURN count(DISTINCT player) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n041,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,4,0,,,false,1707,139,0.00238,4,26,Who are the unique owners of teams in the Southeast Division?,"MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southeast Division'}) WITH DISTINCT n UNWIND nullIf(COLLECT { MATCH (n)-[:ownedBy]->(x:Owner) RETURN x.name }, []) AS prop RETURN DISTINCT prop","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: ""Southeast""})
+MATCH (t)-[:ownedBy]->(o:Owner)
+RETURN DISTINCT o.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n042,,special_comparison,false,no_rows,false,true,true,1,1,1,0,,,false,1344,101,0.002018,9,19,Are Billy Lange and Thomas Francis Xavier Smith of the same gender?,"MATCH (n:Player {name: 'Billy Lange'}), (m0:Player {name: 'Thomas Francis Xavier Smith'}) RETURN n.gender = m0.gender AS answer","MATCH (c1:Coach {name: ""Billy Lange""})
+MATCH (c2:Coach {name: ""Thomas Francis Xavier Smith""})
+RETURN c1.gender = c2.gender AS sameGender"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n043,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,1914,179,0.002794,9,69,What are the positions played by both Bulbs Ehlers and Derek Anderson?,"MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Bulbs Ehlers'}),(n:Position)<-[r1:playsPosition]-(m1:Player {name: 'Derek Anderson'}) WITH DISTINCT n RETURN n.name","MATCH (p1:Player {name: ""Bulbs Ehlers""})-[:playsPosition]->(pos1:Position)
+MATCH (p2:Player {name: ""Derek Anderson""})-[:playsPosition]->(pos2:Position)
+WHERE pos1.name = pos2.name
+RETURN DISTINCT pos1.name AS position"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n044,,special_time-sensitive,true,,true,true,true,1,1,5,5,,,false,2299,176,0.002752,4,15,Who are the players currently playing for the Atlanta Hawks?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Atlanta Hawks'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: ""Atlanta Hawks""})
+WHERE s.start_year IS NOT NULL AND s.end_year IS NULL
+RETURN p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n045,,special_optional-match,false,no_rows,false,false,false,0,0,1096,0,,,false,2093,174,0.00277,17,32,"Provide the names of all players who have played as shooting guards, along with the number of teams they have been part of, whether currently or in the past.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'shooting guard'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: ""Shooting Guard""})
+OPTIONAL MATCH (p)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+RETURN p.name AS playerName, count(DISTINCT t) AS numberOfTeams"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n046,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,2107,157,0.002564,6,26,What are the names of teams that Sidney Wicks was drafted by?,MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player {name: 'Sidney Wicks'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Sidney Wicks""})-[:hasDraftPick]->(d:DraftPick)-[:madeBy]->(t:Team)
+RETURN DISTINCT t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n047,,special_optional-match,false,wrong_values,false,true,true,1,1,365,364,,,false,2783,217,0.003192,8,12,"Provide the names of all players who have been part of the Houston Rockets at any time, along with the number of awards each has received.","MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Houston Rockets'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: ""Houston Rockets""})
+OPTIONAL MATCH (p)-[:hasAwardWin]->(aw:AwardWin)
+RETURN p.name AS playerName, count(aw) AS numberOfAwards"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n048,,special_union,true,,true,true,true,1,1,13,13,,,false,1430,112,0.002154,5,8,What are the names of players who have received either the Kareem Abdul-Jabbar Award or the Oscar Robertson Trophy?,"CALL { MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'Kareem Abdul-Jabbar Award'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Oscar Robertson Trophy'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+WHERE a.name IN ['Kareem Abdul-Jabbar Award', 'Oscar Robertson Trophy']
+RETURN DISTINCT p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n049,,special_three-node-groupby,false,no_rows,false,false,false,0,0,6,0,,,false,3282,296,0.003982,5,44,"What are the names of awards received by players drafted by the Los Angeles Lakers, and how many such players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Los Angeles Lakers'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: ""Los Angeles Lakers""})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS award, count(DISTINCT p) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n050,,basic_(n)-(m0*),true,,true,true,true,1,1,3,3,,,false,1342,94,0.001916,3,23,What divisions are in the Western Conference?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Western Conference'}) WITH DISTINCT n RETURN n.name,"MATCH (d:Division)-[:partOfConference]->(c:Conference)
+WHERE c.name CONTAINS 'Western'
+RETURN d.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n051,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,2746,255,0.003564,5,54,How many players either play as a shooting guard or have received the Merited Master of Sports of the USSR award?,"CALL { MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'shooting guard'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Merited Master of Sports of the USSR'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+WHERE EXISTS {
+  MATCH (p)-[:playsPosition]->(pos:Position)
+  WHERE pos.name = 'Shooting Guard'
+}
+OR EXISTS {
+  MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+  WHERE a.name = 'Merited Master of Sports of the USSR'
+}
+RETURN count(DISTINCT p) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n052,,special_time-sensitive,false,no_rows,false,false,false,0,0,1,0,,,false,1660,114,0.00215,4,10,What are the names of the venues that currently serve as the home for the Cleveland Cavaliers?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Cleveland Cavaliers'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: ""Cleveland Cavaliers""})-[r:atVenue]->(v:Venue)
+WHERE r.start_year IS NOT NULL AND r.end_year IS NULL
+RETURN v.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n053,,"basic_(n)-(m0*),(n)-(m1*)",true,,false,true,true,1,1,17,17,,,false,3900,370,0.004748,4,52,"Who are the players drafted by the Philadelphia 76ers and who have played for the Chicago Bulls, listed from the lightest to the heaviest?","MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Philadelphia 76ers'}),(n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Chicago Bulls'}) WITH DISTINCT n RETURN n.name ORDER BY n.mass_kg ASC","MATCH (p:Player)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(t1:Team {name: ""Philadelphia 76ers""})
+MATCH (p)-[:hasStint]->(s:Stint)-[:withTeam]->(t2:Team {name: ""Chicago Bulls""})
+RETURN DISTINCT p.name AS player, p.mass_kg AS mass_kg
+ORDER BY mass_kg ASC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n054,,special_optional-match,false,missing_rows,false,false,false,0.993562,0.993562,466,463,,,false,1683,119,0.002216,10,51,"Provide the names of all players who have been part of the Golden State Warriors at any time, along with the number of positions each player has played.","MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Golden State Warriors'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: ""Golden State Warriors""})
+MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN p.name AS playerName, count(DISTINCT pos) AS numberOfPositions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n055,,special_optional-match,true,,true,true,true,1,1,3,3,,,false,1833,137,0.002374,3,8,"List the names of all divisions in the Western Conference, along with the number of teams in each division.","MATCH (n:Division)-[r1:partOfConference]->(m1:Conference {name: 'Western Conference'}) OPTIONAL MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (d:Division)-[:partOfConference]->(c:Conference {name: ""Western Conference""})
+OPTIONAL MATCH (t:Team)-[:partOfDivision]->(d)
+RETURN d.name AS division, count(t) AS numTeams"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n056,,special_optional-match,false,no_rows,false,false,false,0,0,113,0,,,false,8198,835,0.009392,6,38,"Provide the names of all players drafted by the Portland Trail Blazers, along with the number of teams each player has played for, whether currently or in the past.","MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Portland Trail Blazers'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: 'Portland Trail Blazers'})-[:hasDraftPick]->(dp:DraftPick)<-[:madeBy]-(p:Player)
+OPTIONAL MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(team:Team)
+RETURN p.name AS player, count(DISTINCT team) AS numberOfTeams
+ORDER BY player"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n057,,special_optional-match,false,no_rows,false,false,false,0,0,25,0,,,false,4205,437,0.005388,4,14,"List the names of all players drafted by the New Orleans Pelicans, along with the number of positions each player plays.","MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'New Orleans Pelicans'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: ""New Orleans Pelicans""})-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)
+OPTIONAL MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN p.name AS playerName, count(DISTINCT pos) AS numberOfPositions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n059,,special_three-node-groupby,true,,true,true,true,1,1,2,2,,,false,1609,134,0.002374,4,5,"What are the names of positions played by players who have received the Kareem Abdul-Jabbar Award, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Kareem Abdul-Jabbar Award'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+WHERE a.name = ""Kareem Abdul-Jabbar Award""
+MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN pos.name AS position, count(DISTINCT p) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n060,,special_optional-match,false,missing_rows,false,false,false,0.957944,0.957944,215,205,,,false,1543,120,0.002226,6,35,"Provide the names of all players who have been part of the Toronto Raptors at any time, along with the number of positions each player has played.","MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Toronto Raptors'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: ""Toronto Raptors""})
+MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN p.name AS player_name, count(DISTINCT pos) AS number_of_positions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n061,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,5,5,,,false,3085,259,0.003574,4,28,What positions have been played by Toronto Raptors members?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Toronto Raptors'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: ""Toronto Raptors""})<-[:withTeam]-(:Stint)<-[:hasStint]-(p:Player)-[:playsPosition]->(pos:Position)
+RETURN DISTINCT pos.name AS position"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n062,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,1303,66,0.00164,4,5,Which conference is Atlantic Division part of?,MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division {name: 'Atlantic Division'}) WITH DISTINCT n RETURN n.name,"MATCH (d:Division {name: ""Atlantic""})-[:partOfConference]->(c:Conference)
+RETURN c.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n063,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1318,95,0.001946,4,7,What are the names of the divisions that include the Philadelphia 76ers?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team {name: 'Philadelphia 76ers'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: ""Philadelphia 76ers""})-[:partOfDivision]->(d:Division)
+RETURN d.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n064,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,1,1,,,false,2526,223,0.003232,6,32,How many different genders are there among players who have received the same awards as Isiah Thomas?,MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award)<-[:ofAward]-(r1:AwardWin)<-[:hasAwardWin]-(m1:Player {name: 'Isiah Thomas'}) WITH DISTINCT n RETURN count(DISTINCT n.gender),"MATCH (p:Player {name: ""Isiah Thomas""})-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+MATCH (other:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a)
+RETURN count(DISTINCT other.gender) AS distinctGenderCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n065,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,3342,312,0.00412,4,21,Who are the players who have received the Silbernes Lorbeerblatt award?,MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'Silbernes Lorbeerblatt'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award {name: ""Silbernes Lorbeerblatt""})
+RETURN p.name AS player"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n066,,basic_(n*),true,,true,true,true,1,1,1,1,,,false,1090,65,0.00162,5,13,When was George Lehmann born?,MATCH (n:Player {name: 'George Lehmann'}) WITH DISTINCT n RETURN n.date_of_birth,"MATCH (p:Player {name: ""George Lehmann""})
+RETURN p.date_of_birth"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n067,,special_union,false,no_rows,false,false,false,0,0,1054,0,,,false,6481,658,0.007584,14,44,What are the names of players who were either drafted by the Boston Celtics or play as a center?,"CALL { MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Boston Celtics'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)
+WHERE EXISTS {
+  MATCH (t:Team {name: 'Boston Celtics'})-[:hasDraftPick]->(:DraftPick)<-[:madeBy]-(p)
+} OR EXISTS {
+  MATCH (p)-[:playsPosition]->(:Position {name: 'Center'})
+}
+RETURN DISTINCT p.name AS player_name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n068,,special_comparison,true,,true,true,true,1,1,1,1,,,false,1643,95,0.00196,5,13,Do the Phoenix Suns and the Charlotte Hornets share the same year of inception?,"MATCH (n:Team {name: 'Phoenix Suns'}), (m0:Team {name: 'Charlotte Hornets'}) RETURN n.inception_year = m0.inception_year AS answer","MATCH (t1:Team {name: ""Phoenix Suns""}), (t2:Team {name: ""Charlotte Hornets""})
+RETURN t1.inception_year = t2.inception_year AS sameInceptionYear"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n071,,special_union,true,,true,true,true,1,1,1,1,,,false,9741,1013,0.011142,10,41,How many teams have either drafted Tom Hawkins or had George McCloud play for them at any time?,"CALL { MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player {name: 'Tom Hawkins'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'George McCloud'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p1:Player {name: 'Tom Hawkins'})<-[:madeBy]-(dp:DraftPick)<-[:hasDraftPick]-(t1:Team)
+WITH collect(DISTINCT t1) AS draftTeams
+MATCH (p2:Player {name: 'George McCloud'})-[:hasStint]->(s:Stint)-[:withTeam]->(t2:Team)
+WITH draftTeams, collect(DISTINCT t2) AS playedTeams
+WITH draftTeams + playedTeams AS allTeams
+UNWIND allTeams AS team
+RETURN count(DISTINCT team) AS teamCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n072,,special_comparison,false,wrong_values,false,true,true,1,1,1,1,,,false,1264,99,0.001998,6,24,What is the height difference in centimeters between Jordan Farmar and Michael Cooper?,"MATCH (n:Player {name: 'Jordan Farmar'}), (m0:Player {name: 'Michael Cooper'}) RETURN n.height_cm - m0.height_cm AS answer","MATCH (p1:Player {name: ""Jordan Farmar""}), (p2:Player {name: ""Michael Cooper""})
+RETURN abs(p1.height_cm - p2.height_cm) AS height_difference_cm"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n073,,special_comparison,true,,true,true,true,1,1,1,1,,,false,1451,98,0.001986,7,23,How much heavier is Bud Olsen than Jerry Rullo in kilograms?,"MATCH (n:Player {name: 'Bud Olsen'}), (m0:Player {name: 'Jerry Rullo'}) RETURN n.mass_kg - m0.mass_kg AS answer","MATCH (p1:Player {name: ""Bud Olsen""}), (p2:Player {name: ""Jerry Rullo""})
+RETURN p1.mass_kg - p2.mass_kg AS weight_difference_kg"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n074,,basic_(n),true,,true,true,true,1,1,30,30,,,false,3332,250,0.003472,4,7,List the names of all NBA teams.,MATCH (n:Team) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)
+RETURN t.name AS teamName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n075,,special_three-node-groupby,false,no_rows,false,false,false,0,0,6,0,,,false,2482,195,0.00296,5,49,"What are the names of positions played by players who also play as power forwards, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'power forward'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (pf:Position {name: ""Power Forward""})<-[:playsPosition]-(p:Player)-[:playsPosition]->(pos:Position)
+WHERE pos <> pf
+RETURN pos.name AS position, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n076,,special_optional-match,false,wrong_values,false,true,true,1,1,404,403,,,false,2911,245,0.003478,9,38,"Provide the names of all players who have been part of the Los Angeles Clippers at any time, along with the count of awards each has received.","MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Los Angeles Clippers'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: ""Los Angeles Clippers""})
+OPTIONAL MATCH (p)-[:hasAwardWin]->(aw:AwardWin)
+RETURN p.name AS playerName, count(DISTINCT aw) AS awardCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n077,,special_three-node-groupby,true,,true,true,true,1,1,6,6,,,false,2561,209,0.00311,5,33,"What are the names of awards received by players who have been part of the Indiana Pacers, and how many such players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Indiana Pacers'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: ""Indiana Pacers""})
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS awardName, count(DISTINCT p) AS numberOfPlayers"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n078,,special_optional-match,false,wrong_values,false,true,true,1,1,6,6,,,false,2281,181,0.00283,20,28,"What are the names of all the teams Jumaine Jones has played for, and how many venues has each of those teams called home?","MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Jumaine Jones'}) OPTIONAL MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name: ""Jumaine Jones""})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+OPTIONAL MATCH (t)-[:atVenue]->(v:Venue)
+RETURN t.name AS teamName, count(DISTINCT v) AS venueCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n079,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,1,1,,,false,3555,358,0.004592,14,45,What is the latest birthdate among players who have played for a team that Chris Whitney was drafted by?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Chris Whitney'}) WITH DISTINCT n RETURN max(n.date_of_birth),"MATCH (p:Player {name: ""Chris Whitney""})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(t:Team)
+MATCH (other:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t)
+RETURN max(other.date_of_birth) AS latestBirthdate"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n080,,basic_(n),true,,true,true,true,1,1,28,28,,,false,707,28,0.001242,5,11,List all the awards.,MATCH (n:Award) WITH DISTINCT n RETURN n.name,"MATCH (a:Award)
+RETURN a.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n081,,special_union,true,,true,true,true,1,1,1,1,,,false,1803,156,0.002592,4,37,How many teams are either part of the Pacific Division or have had the Los Angeles Memorial Sports Arena as their home venue?,"CALL { MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Pacific Division'}) RETURN n, m0 as m UNION MATCH (n:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'Los Angeles Memorial Sports Arena'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)
+WHERE (t)-[:partOfDivision]->(:Division {name: ""Pacific Division""})
+   OR (t)-[:atVenue]->(:Venue {name: ""Los Angeles Memorial Sports Arena""})
+RETURN count(DISTINCT t) AS teamCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n082,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1095,60,0.001584,4,11,How many divisions are part of the Eastern Conference?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Eastern Conference'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (d:Division)-[:partOfConference]->(c:Conference {name: ""Eastern Conference""})
+RETURN count(d) AS numberOfDivisions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n083,,basic_(n*),true,,true,true,true,1,1,1,1,,,false,1084,48,0.00146,3,10,When was the Golden State Warriors team founded?,MATCH (n:Team {name: 'Golden State Warriors'}) WITH DISTINCT n RETURN n.inception_year,"MATCH (t:Team {name: ""Golden State Warriors""})
+RETURN t.inception_year"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n084,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,2907,255,0.003554,4,6,What are the names of conferences that include both the Northwest Division and the Southwest Division?,"MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division {name: 'Northwest Division'}),(n:Conference)<-[r1:partOfConference]-(m1:Division {name: 'Southwest Division'}) WITH DISTINCT n RETURN n.name","MATCH (d1:Division {name: ""Northwest Division""})-[:partOfConference]->(c:Conference)<-[:partOfConference]-(d2:Division {name: ""Southwest Division""})
+RETURN DISTINCT c.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n085,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,5286,439,0.005402,7,39,"Provide the names of all teams in the Pacific Division, along with the number of players each team has drafted.","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Pacific Division'}) OPTIONAL MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: ""Pacific""})
+OPTIONAL MATCH (t)-[:hasDraftPick]->(dp:DraftPick)
+RETURN t.name AS team, count(dp) AS playersDrafted"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n086,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,1,1,,,false,2049,180,0.002806,5,26,What are the positions played by athletes who have received the German Sportspersonality of the Year award?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'German Sportspersonality of the Year'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: ""German Sportspersonality of the Year""})
+MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN DISTINCT pos.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n087,,special_three-node-groupby,false,no_rows,false,false,false,0,0,25,0,,,false,2854,287,0.003886,6,31,"Which teams have drafted players who received the All-NBA Team award, and how many such players has each team drafted?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'All-NBA Team'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+WHERE a.name = ""All-NBA Team""
+RETURN t.name AS team, count(DISTINCT p) AS numPlayersDrafted
+ORDER BY numPlayersDrafted DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n088,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,34,0,,,false,2638,259,0.003636,8,23,"What are the names of players who play as centers and were drafted by the Atlanta Hawks, listed from the oldest to the youngest based on their date of birth?","MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'center'}),(n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Atlanta Hawks'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth ASC","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: ""Center""})
+MATCH (p)-[:hasDraftPick]->(d:DraftPick)-[:madeBy]->(t:Team {name: ""Atlanta Hawks""})
+RETURN p.name AS playerName
+ORDER BY p.date_of_birth ASC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n089,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,1820,135,0.00235,5,12,What are the unique genders of players who have been part of a team in the Northwest Division?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Northwest Division'}) WITH DISTINCT n RETURN DISTINCT n.gender,"MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)-[:partOfDivision]->(d:Division {name: ""Northwest""})
+RETURN DISTINCT p.gender AS gender"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n090,,basic_(n),true,,true,true,true,1,1,1,1,,,false,969,41,0.001378,4,14,How many unique positions are there?,MATCH (n:Position) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Position)
+RETURN count(DISTINCT p.name) AS uniquePositions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n091,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,1,1,,,false,2107,140,0.002386,3,25,How many divisions are in the same conference as the Central Division?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference)<-[r1:partOfConference]-(m1:Division {name: 'Central Division'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (central:Division {name: ""Central Division""})-[:partOfConference]->(c:Conference)
+MATCH (d:Division)-[:partOfConference]->(c)
+WHERE d <> central
+RETURN count(d) AS divisionCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n092,,special_three-node-groupby,false,no_rows,false,false,false,0,0,30,0,,,false,3090,306,0.004068,10,27,"What are the names of teams that have had players in the power forward position, and how many such players have been on each team?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'power forward'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: ""Power Forward""})
+MATCH (p)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+RETURN t.name AS teamName, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n093,,special_optional-match,true,,true,true,true,1,1,3,3,,,false,2479,267,0.003716,4,33,"Provide the names of all players who have received the Gold Medal of the Royal Order of Sports Merit, along with the number of teams they have played for at any time.","MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Gold Medal of the Royal Order of Sports Merit'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+WHERE a.name = ""Gold Medal of the Royal Order of Sports Merit""
+OPTIONAL MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+RETURN p.name AS player_name, count(DISTINCT t) AS number_of_teams"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n094,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,6,6,,,false,3095,271,0.003714,5,29,What are the names of awards received by players who were drafted by the San Antonio Spurs?,MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'San Antonio Spurs'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasDraftPick]->(d:DraftPick)-[:madeBy]->(t:Team {name: ""San Antonio Spurs""})
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN DISTINCT a.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n095,,basic_(n)=(m0),false,no_rows,false,false,false,0,0,30,0,,,false,4415,402,0.005018,24,22,What are the names of teams that have both drafted and had players on their roster at some point?,"MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player),(n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m0:Player) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:hasDraftPick]->(:DraftPick)
+MATCH (t)<-[:withTeam]-(:Stint)<-[:hasStint]-(:Player)
+RETURN DISTINCT t.name AS teamName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n096,,special_optional-match,false,wrong_values,false,true,true,1,1,9,9,,,false,3324,305,0.004088,6,34,"Provide the names of all players who have received the Sports Illustrated Sportsperson of the Year award, along with the total number of awards each has received.","MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Sports Illustrated Sportsperson of the Year'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award {name: ""Sports Illustrated Sportsperson of the Year""})
+WITH DISTINCT p
+MATCH (p)-[:hasAwardWin]->(allAw:AwardWin)
+RETURN p.name AS playerName, count(allAw) AS totalAwards"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n098,,basic_(n)-(m0)-(m1*),false,wrong_values,false,true,true,1,1,1,1,,,false,3148,268,0.003666,6,26,How many different positions are played by players who also play as power forwards?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'power forward'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (pf:Position {name: ""Power Forward""})<-[:playsPosition]-(p:Player)-[:playsPosition]->(pos:Position)
+WHERE pos.name <> ""Power Forward""
+RETURN count(DISTINCT pos) AS numberOfOtherPositions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n099,,special_three-node-groupby,false,wrong_values,false,true,true,1,1,1625,1616,,,false,3979,359,0.004614,21,60,"Who are the players who have been on the same teams as Aron Baynes, and how many of those teams has each player been a part of?","MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Aron Baynes'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (baynes:Player {name: ""Aron Baynes""})-[:hasStint]->(:Stint)-[:withTeam]->(team:Team)
+WITH collect(DISTINCT team) AS baynesTeams
+UNWIND baynesTeams AS t
+MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t)
+WHERE p.name <> ""Aron Baynes""
+RETURN p.name AS player, count(DISTINCT t) AS sharedTeamCount
+ORDER BY sharedTeamCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n100,,basic_(n)-(m0*),true,,false,true,true,1,1,1,1,,,false,2822,263,0.003626,5,31,Who is the lightest player to have ever played for the Utah Jazz?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Utah Jazz'}) WITH DISTINCT n RETURN n.name ORDER BY n.mass_kg ASC LIMIT 1,"MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: ""Utah Jazz""})
+WHERE p.mass_kg IS NOT NULL
+RETURN p.name AS player, p.mass_kg AS mass_kg
+ORDER BY p.mass_kg ASC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n101,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,3,0,,,false,3048,287,0.003872,4,28,What are the names and founding years of teams that have had a player in the point forward position at any time?,"MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'point forward'}) WITH DISTINCT n RETURN n.name, n.inception_year","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: ""Point Forward""}),
+      (p)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+RETURN DISTINCT t.name AS team_name, t.inception_year AS founding_year"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n102,,special_union,true,,true,true,true,1,1,1,1,,,false,1606,118,0.002184,5,5,What are the names of conferences that include either the Northwest Division or the Pacific Division?,"CALL { MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division {name: 'Northwest Division'}) RETURN n, m0 as m UNION MATCH (n:Conference)<-[r1:partOfConference]-(m1:Division {name: 'Pacific Division'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (d:Division)-[:partOfConference]->(c:Conference)
+WHERE d.name IN ['Northwest Division', 'Pacific Division']
+RETURN DISTINCT c.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n104,,special_comparison,true,,true,true,true,1,1,1,1,,,false,1428,102,0.00204,4,24,What is the difference in the founding years between the Portland Trail Blazers and the Los Angeles Lakers?,"MATCH (n:Team {name: 'Portland Trail Blazers'}), (m0:Team {name: 'Los Angeles Lakers'}) RETURN n.inception_year - m0.inception_year AS answer","MATCH (t1:Team {name: ""Portland Trail Blazers""})
+MATCH (t2:Team {name: ""Los Angeles Lakers""})
+RETURN abs(t1.inception_year - t2.inception_year) AS yearDifference"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n105,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,2129,181,0.002798,4,6,What are the names of teams that currently play at the Delta Center?,MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Delta Center'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:hasTenancy]->(ten:Tenancy)-[:atVenue]->(v:Venue {name: ""Delta Center""})
+WHERE ten.start_year IS NOT NULL AND ten.end_year IS NULL
+RETURN t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n106,,special_three-node-groupby,false,extra_rows,false,false,true,1,0.875,7,8,,,false,3494,323,0.004258,3,6,"What are the names of awards received by players who have also won the L'Équipe Champion of Champions, and how many such players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'L\'Équipe Champion of Champions'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a1:Award {name: ""L'Équipe Champion of Champions""})
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a2:Award)
+RETURN a2.name AS awardName, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n107,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,1413,104,0.002072,6,31,"Provide the names of all teams in the Atlantic Division, along with the number of venues they have had as home venues at any time, past or present.","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) OPTIONAL MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: ""Atlantic""})
+OPTIONAL MATCH (t)-[:atVenue]->(v:Venue)
+RETURN t.name AS teamName, count(DISTINCT v) AS venueCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n108,,special_three-node-groupby,true,,true,true,true,1,1,28,28,,,false,6923,709,0.00811,6,34,"Which teams have drafted players who have played for the Sacramento Kings, and how many such players has each team drafted?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Sacramento Kings'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(kings:Team {name: ""Sacramento Kings""})
+MATCH (p)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(draftTeam:Team)
+RETURN draftTeam.name AS team, count(DISTINCT p) AS playersDrafted
+ORDER BY playersDrafted DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n109,,basic_(n)-(m0*),true,,true,true,true,1,1,38,38,,,false,2516,194,0.002948,4,14,What are the unique nicknames of players who have been part of the Denver Nuggets at any time?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Denver Nuggets'}) WITH DISTINCT n UNWIND n.nicknames AS prop RETURN DISTINCT prop,"MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: ""Denver Nuggets""})
+UNWIND p.nicknames AS nickname
+RETURN DISTINCT nickname"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n110,,special_union,false,missing_rows,false,false,false,0.242608,0.242608,1320,320,,,false,3094,225,0.003268,14,32,What are the names of players who either play as shooting guards or have been part of the Dallas Mavericks at some point?,"CALL { MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'shooting guard'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Dallas Mavericks'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)
+WHERE EXISTS {
+  MATCH (p)-[:playsPosition]->(pos:Position)
+  WHERE pos.name = ""Shooting Guard""
+}
+OR EXISTS {
+  MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+  WHERE t.name = ""Dallas Mavericks""
+}
+RETURN DISTINCT p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n111,,basic_(n)-(m0*),true,,true,true,true,1,1,4,4,,,false,1498,104,0.002054,5,12,"What are the names of the teams that Walt Hazzard has played for at any time, whether in the past or present?",MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Walt Hazzard'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Walt Hazzard""})-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+RETURN DISTINCT t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n112,,basic_(n)=(m0),false,no_rows,false,false,false,0,0,30,0,,,false,4852,533,0.006348,22,56,"What are the names of teams that have players who were both drafted by and have played for them, along with the names of their head coaches?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player),(n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m0:Player) WITH DISTINCT n RETURN n.name, head(COLLECT { MATCH (n)-[:coachedBy]->(x:Coach) RETURN x.name })","MATCH (t:Team)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t)
+MATCH (t)-[:coachedBy]->(c:Coach)
+RETURN DISTINCT t.name AS team_name, c.name AS coach_name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n113,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,2676,244,0.003448,12,30,What are the names of teams that drafted both Dennis Hopson and Marcus Williams?,"MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player {name: 'Dennis Hopson'}),(n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Marcus Williams'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:hasDraftPick]->(d1:DraftPick)-[:madeBy]->(p1:Player {name: ""Dennis Hopson""})
+MATCH (t)-[:hasDraftPick]->(d2:DraftPick)-[:madeBy]->(p2:Player {name: ""Marcus Williams""})
+RETURN DISTINCT t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n114,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1555,99,0.002002,17,6,What are the names of teams in the Pacific Division that Cheick Diallo has played for at some point?,"MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Pacific Division'}),(n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Cheick Diallo'}) WITH DISTINCT n RETURN n.name","MATCH (p:Player {name: ""Cheick Diallo""})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)-[:partOfDivision]->(d:Division {name: ""Pacific""})
+RETURN DISTINCT t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n115,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,3207,282,0.003824,4,27,What are the names of teams in the Pacific Division that drafted Derek Fisher?,"MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Pacific Division'}),(n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Derek Fisher'}) WITH DISTINCT n RETURN n.name","MATCH (p:Player {name: ""Derek Fisher""})<-[:madeBy]-(dp:DraftPick)<-[:hasDraftPick]-(t:Team)-[:partOfDivision]->(d:Division {name: ""Pacific""})
+RETURN t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n116,,special_three-node-groupby,false,no_rows,false,false,false,0,0,6,0,,,false,3446,357,0.004592,6,43,"What are the names of positions played by players drafted by the Brooklyn Nets, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Brooklyn Nets'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: ""Brooklyn Nets""})-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)-[:playsPosition]->(pos:Position)
+RETURN pos.name AS position, count(DISTINCT p) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n117,,special_three-node-groupby,false,no_rows,false,false,false,0,0,5,0,,,false,3248,306,0.004064,5,27,"What are the names of positions played by players who also play as center, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(c:Position {name: ""Center""})
+MATCH (p)-[:playsPosition]->(pos:Position)
+WHERE pos <> c
+RETURN pos.name AS positionName, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n118,,special_three-node-groupby,false,no_rows,false,false,false,0,0,15,0,,,false,2190,169,0.002692,6,25,"What are the names of awards received by players who play the center position, and how many such players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: ""Center""})
+MATCH (p)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS award, count(DISTINCT p) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n119,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,3391,348,0.004478,5,55,How many players have either been part of the Utah Jazz or played as a small forward?,"CALL { MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Utah Jazz'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'small forward'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+WHERE EXISTS {
+  MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: ""Utah Jazz""})
+} OR EXISTS {
+  MATCH (p)-[:playsPosition]->(pos:Position {name: ""Small Forward""})
+}
+RETURN count(DISTINCT p) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n120,,basic_(n)-(m0*),true,,true,true,true,1,1,2,2,,,false,997,71,0.001684,8,8,What positions does Robert Rose play?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Robert Rose'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Robert Rose""})-[:playsPosition]->(pos:Position)
+RETURN pos.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n121,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1648,144,0.002458,5,21,What are the names of teams that have played at Indiana Farmers Coliseum and are part of the Central Division?,"MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Indiana Farmers Coliseum'}),(n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Central Division'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:atVenue]->(v:Venue {name: ""Indiana Farmers Coliseum""})
+MATCH (t)-[:partOfDivision]->(d:Division {name: ""Central Division""})
+RETURN t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n122,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,3624,386,0.004858,4,29,Which teams played their home games at Madison Square Garden in the year 1946?,MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Madison Square Garden'}) WHERE r0.start_year <= 1946 AND (r0.end_year >= 1946 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:hasTenancy]->(ten:Tenancy)-[:atVenue]->(v:Venue {name: ""Madison Square Garden""})
+WHERE ten.start_year <= 1946 AND (ten.end_year >= 1946 OR ten.end_year IS NULL)
+RETURN DISTINCT t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n123,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,3,0,,,false,5083,524,0.006244,6,25,What are the unique handedness types of players drafted by teams in the Atlantic Division?,MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) WITH DISTINCT n RETURN DISTINCT n.handedness,"MATCH (p:Player)-[:hasDraftPick]->(d:DraftPick)-[:madeBy]->(t:Team)-[:partOfDivision]->(div:Division {name: ""Atlantic""})
+RETURN DISTINCT p.handedness AS handedness"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n124,,special_optional-match,true,,true,true,true,1,1,3,3,,,false,3005,274,0.003782,4,30,"Provide the names of all players who have received the Gold Medal of the Royal Order of Sports Merit, along with the total number of awards each player has received.","MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Gold Medal of the Royal Order of Sports Merit'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+WHERE a.name = ""Gold Medal of the Royal Order of Sports Merit""
+WITH DISTINCT p
+MATCH (p)-[:hasAwardWin]->(allAw:AwardWin)
+RETURN p.name AS playerName, count(allAw) AS totalAwards"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n125,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1744,121,0.002192,5,7,What are the names of the awards received by José Calderón?,MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player {name: 'José Calderón'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""José Calderón""})-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN DISTINCT a.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n126,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,4597,472,0.00576,6,34,"Who is the player associated with a team that has used Gainbridge Fieldhouse as their home venue, and has the earliest recorded date of death?",MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'Gainbridge Fieldhouse'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_death ASC LIMIT 1,"MATCH (v:Venue {name: ""Gainbridge Fieldhouse""})<-[:atVenue]-(t:Team)
+MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t)
+WHERE p.date_of_death IS NOT NULL
+RETURN p.name AS player, p.date_of_death AS date_of_death
+ORDER BY date_of_death ASC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n127,,basic_(n),true,,false,true,true,1,1,1,1,,,false,2236,152,0.002496,4,5,Which NBA team was established the earliest?,MATCH (n:Team) WITH DISTINCT n RETURN n.name ORDER BY n.inception_year ASC LIMIT 1,"MATCH (t:Team)
+WHERE t.inception_year IS NOT NULL
+RETURN t.name AS team, t.inception_year AS inception_year
+ORDER BY t.inception_year ASC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n128,,special_comparison,true,,false,false,true,1,0.5,1,1,,,false,1800,134,0.00234,7,8,"Who passed away later, Greg Jackson or Nate Hawthorne?","MATCH (n:Player {name: 'Greg Jackson'}), (m0:Player {name: 'Nate Hawthorne'}) RETURN CASE WHEN n.date_of_death > m0.date_of_death THEN n.name ELSE m0.name END AS answer","MATCH (p:Player)
+WHERE p.name IN ['Greg Jackson', 'Nate Hawthorne']
+RETURN p.name AS player, p.date_of_death AS date_of_death
+ORDER BY p.date_of_death DESC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n129,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,28,0,,,false,3769,376,0.004764,7,36,Who are the unique owners of teams that have drafted a player who plays the small forward position?,"MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'small forward'}) WITH DISTINCT n UNWIND nullIf(COLLECT { MATCH (n)-[:ownedBy]->(x:Owner) RETURN x.name }, []) AS prop RETURN DISTINCT prop","MATCH (t:Team)-[:hasDraftPick]->(d:DraftPick)-[:madeBy]->(p:Player)-[:playsPosition]->(pos:Position)
+WHERE pos.name = ""Small Forward""
+MATCH (t)-[:ownedBy]->(o:Owner)
+RETURN DISTINCT o.name AS owner"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n130,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,6125,590,0.006938,5,65,What are the names of teams that have the Los Angeles Memorial Sports Arena as their home venue and that drafted Dave Meyers?,"MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Los Angeles Memorial Sports Arena'}),(n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Dave Meyers'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:atVenue]->(v:Venue {name: ""Los Angeles Memorial Sports Arena""}),
+      (t)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player {name: ""Dave Meyers""})
+RETURN DISTINCT t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n131,,special_optional-match,false,wrong_values,false,true,true,1,1,377,376,,,false,2864,265,0.003694,9,38,"Provide the names of all players who have been part of the Chicago Bulls at any time, along with the number of different teams each player has been associated with throughout their career.","MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Chicago Bulls'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: ""Chicago Bulls""})
+WITH DISTINCT p
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(team:Team)
+RETURN p.name AS playerName, count(DISTINCT team) AS numberOfTeams"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n132,,special_three-node-groupby,true,,false,true,true,1,1,991,987,,,false,2624,182,0.002834,29,35,"List the names of players who play the same positions as Jack Stephens, along with the number of those positions each plays.","MATCH (n:Player)-[r0:playsPosition]->(m0:Position)<-[r1:playsPosition]-(m1:Player {name: 'Jack Stephens'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (jack:Player {name: ""Jack Stephens""})-[:playsPosition]->(pos:Position)<-[:playsPosition]-(other:Player)
+WHERE other <> jack
+RETURN other.name AS playerName, count(DISTINCT pos) AS sharedPositionCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n133,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,3049,296,0.003996,6,35,"What are the names of teams that have had the Spectrum as their home venue and for which Toni Kukoč has played, along with their head coaches?","MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Spectrum'}),(n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Toni Kukoč'}) WITH DISTINCT n RETURN n.name, head(COLLECT { MATCH (n)-[:coachedBy]->(x:Coach) RETURN x.name })","MATCH (p:Player {name: ""Toni Kukoč""})-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)-[:atVenue]->(v:Venue {name: ""Spectrum""})
+MATCH (t)-[:coachedBy]->(c:Coach)
+RETURN DISTINCT t.name AS teamName, c.name AS headCoach"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n134,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,1953,138,0.002388,4,25,What are the names and head coaches of teams that have the Denver Coliseum as their home venue?,"MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Denver Coliseum'}) WITH DISTINCT n RETURN n.name, head(COLLECT { MATCH (n)-[:coachedBy]->(x:Coach) RETURN x.name })","MATCH (t:Team)-[:atVenue]->(v:Venue {name: ""Denver Coliseum""})
+OPTIONAL MATCH (t)-[:coachedBy]->(c:Coach)
+RETURN t.name AS teamName, c.name AS headCoachName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n135,,basic_(n),true,,true,true,true,1,1,1,1,,,false,964,41,0.001378,8,14,How many unique venues are there?,MATCH (n:Venue) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (v:Venue)
+RETURN count(DISTINCT v) AS uniqueVenues"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n136,,basic_(n),true,,true,true,true,1,1,105,105,,,false,832,23,0.001198,4,6,What are the names of the venues?,MATCH (n:Venue) WITH DISTINCT n RETURN n.name,MATCH (v:Venue) RETURN v.name AS name
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n137,,special_comparison,true,,false,true,true,1,1,1,1,,,false,1495,124,0.002238,7,12,"Who weighs more, Bud Olsen or Jerry Rullo?","MATCH (n:Player {name: 'Bud Olsen'}), (m0:Player {name: 'Jerry Rullo'}) RETURN CASE WHEN n.mass_kg > m0.mass_kg THEN n.name ELSE m0.name END AS answer","MATCH (p:Player)
+WHERE p.name IN [""Bud Olsen"", ""Jerry Rullo""]
+RETURN p.name AS name, p.mass_kg AS mass_kg
+ORDER BY p.mass_kg DESC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n138,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,2050,163,0.002644,5,43,"What are the names of players who have been part of the Utah Jazz and were born on February 28th, 1978?",MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Utah Jazz'}) WITH DISTINCT n WHERE n.date_of_birth = date('1978-02-28') RETURN n.name,"MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: ""Utah Jazz""})
+WHERE p.date_of_birth = date(""1978-02-28"")
+RETURN DISTINCT p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n139,,special_optional-match,true,,true,true,true,1,1,1084,1084,,,false,3012,234,0.003348,18,57,"Provide the names of all players who play as a small forward, along with the number of different positions each player plays.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'small forward'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position)
+WITH p, collect(DISTINCT pos.name) AS positions
+WHERE ANY(name IN positions WHERE toLower(name) = 'small forward')
+RETURN p.name AS playerName, size(positions) AS numberOfPositions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n140,,special_optional-match,false,no_rows,false,false,false,0,0,98,0,,,false,5693,585,0.006894,6,33,"Provide the names of all players drafted by the Cleveland Cavaliers, along with the number of teams each player has played for, whether currently or in the past.","MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Cleveland Cavaliers'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: 'Cleveland Cavaliers'})-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)
+OPTIONAL MATCH (p)-[:hasStint]->(s:Stint)-[:withTeam]->(team:Team)
+RETURN p.name AS playerName, count(DISTINCT team) AS numberOfTeams"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n141,,special_three-node-groupby,true,,true,true,true,1,1,5,5,,,false,2168,204,0.003058,5,32,"What are the positions played by players who have been part of the Atlanta Hawks, and how many such players have played each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Atlanta Hawks'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: ""Atlanta Hawks""})
+MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN pos.name AS position, count(DISTINCT p) AS numberOfPlayers"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n142,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,2053,178,0.002798,7,28,What are the names and head coaches of teams that have used the Toyota Coliseum as their home venue at some point?,"MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Toyota Coliseum'}) WITH DISTINCT n RETURN n.name, head(COLLECT { MATCH (n)-[:coachedBy]->(x:Coach) RETURN x.name })","MATCH (t:Team)-[:atVenue]->(v:Venue {name: ""Toyota Coliseum""})
+OPTIONAL MATCH (t)-[:coachedBy]->(c:Coach)
+RETURN t.name AS teamName, c.name AS headCoach"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n143,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,2338,190,0.002898,11,9,What are the names of the teams that Elfrid Payton is currently playing for?,MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Elfrid Payton'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Elfrid Payton""})-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+WHERE s.start_year IS NOT NULL AND s.end_year IS NULL
+RETURN t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n144,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,3749,393,0.00495,6,42,How many players have either received the NBA Most Valuable Player Award or been drafted by the Utah Jazz?,"CALL { MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'NBA Most Valuable Player Award'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Utah Jazz'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+WHERE a.name = ""NBA Most Valuable Player""
+WITH collect(DISTINCT p) AS mvpPlayers
+MATCH (p2:Player)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(t:Team)
+WHERE t.name = ""Utah Jazz""
+WITH mvpPlayers, collect(DISTINCT p2) AS jazzPlayers
+WITH mvpPlayers + jazzPlayers AS allPlayers
+UNWIND allPlayers AS player
+RETURN count(DISTINCT player) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n145,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,2273,189,0.002886,27,11,What are the names of divisions that include a team which drafted Keith Booth?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Keith Booth'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Keith Booth""})<-[:madeBy]-(dp:DraftPick)<-[:hasDraftPick]-(t:Team)-[:partOfDivision]->(d:Division)
+RETURN DISTINCT d.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n146,,special_union,false,,false,false,false,0,0,1,,,"Aggregation column contains implicit grouping expressions. For example, in 'RETURN n.a, n.a + n.b + count(*)' the aggregation expression 'n.a + n.b + count(*)' includes the implicit grouping key 'n.b'. It may be possible to rewrite the query by extracting these grouping/aggregation expressions into ",false,5534,597,0.006986,15,25,What are the names of teams that have either played at Baltimore Arena or have drafted Jerry McKee?,"CALL { MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Baltimore Arena'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Jerry McKee'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:atVenue]->(v:Venue {name: ""Baltimore Arena""})
+WITH collect(DISTINCT t) AS venueTeams
+MATCH (t2:Team)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player {name: ""Jerry McKee""})
+WITH venueTeams + collect(DISTINCT t2) AS allTeams
+UNWIND allTeams AS team
+RETURN DISTINCT team.name AS name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n147,,special_three-node-groupby,false,no_rows,false,false,false,0,0,30,0,,,false,2230,208,0.003084,8,32,"What are the names of teams that have had players in the center position, and how many such players have been on each team?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: ""Center""})
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+RETURN t.name AS teamName, count(DISTINCT p) AS numberOfCenters
+ORDER BY numberOfCenters DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n148,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,8,0,,,false,1479,88,0.001886,6,9,What are the names of venues that have served as the home for the Atlanta Hawks at any time?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Atlanta Hawks'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: ""Atlanta Hawks""})-[:atVenue]->(v:Venue)
+RETURN DISTINCT v.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n149,,basic_(n*),false,no_rows,false,false,false,0,0,1,0,,,false,2907,237,0.003358,5,36,Who is the head coach of the Brooklyn Nets?,MATCH (n:Team {name: 'Brooklyn Nets'}) WITH DISTINCT n RETURN head(COLLECT { MATCH (n)-[:coachedBy]->(x:Coach) RETURN x.name }),"MATCH (t:Team {name: ""Brooklyn Nets""})-[r:coachedBy]->(c:Coach)
+WHERE r.start_year IS NOT NULL AND r.end_year IS NULL
+RETURN c.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n150,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,926,52,0.00151,4,29,Which conference does the Memphis Grizzlies belong to?,MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Memphis Grizzlies'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: ""Memphis Grizzlies""})-[:partOfConference]->(c:Conference)
+RETURN c.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n151,,"basic_(n)-(m0*),(n)-(m1*)",false,wrong,false,false,false,0,0,1,1,,,false,2225,189,0.002898,6,87,What is the earliest date of death among players who have received the All-NBA Team award and played as a center?,"MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'All-NBA Team'}),(n:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH DISTINCT n RETURN min(n.date_of_death)","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: ""All-NBA Team""})
+MATCH (p)-[:playsPosition]->(pos:Position {name: ""Center""})
+WHERE p.date_of_death IS NOT NULL
+RETURN min(p.date_of_death) AS earliestDateOfDeath"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n153,,basic_(n*),true,,true,true,true,1,1,1,1,,,false,1276,74,0.001722,7,24,What year were the Brooklyn Nets founded?,MATCH (n:Team {name: 'Brooklyn Nets'}) WITH DISTINCT n RETURN n.inception_year,"MATCH (t:Team {name: ""Brooklyn Nets""})
+RETURN t.inception_year AS founded_year"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n154,,special_union,true,,true,true,true,1,1,5,5,,,false,2577,276,0.003776,5,70,What are the names of teams that have either played at Madison Square Garden or are part of the Atlantic Division?,"CALL { MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Madison Square Garden'}) RETURN n, m0 as m UNION MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (t:Team)
+WHERE (t)-[:atVenue]->(:Venue {name: ""Madison Square Garden""})
+   OR (t)-[:partOfDivision]->(:Division {name: ""Atlantic Division""})
+RETURN DISTINCT t.name AS teamName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n155,,special_optional-match,false,no_rows,false,false,false,0,0,992,0,,,false,2147,185,0.002876,18,8,"Provide the names of all players who have played as point guards, along with the number of teams they have been part of, whether currently or in the past.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'point guard'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position)
+WHERE pos.name = ""Point Guard""
+OPTIONAL MATCH (p)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+RETURN p.name AS playerName, count(DISTINCT t) AS numberOfTeams"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n156,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,1852,149,0.002502,5,5,What are the names of the venues that currently serve as the home venue for the Memphis Grizzlies?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Memphis Grizzlies'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: ""Memphis Grizzlies""})-[:hasTenancy]->(ten:Tenancy)-[:atVenue]->(v:Venue)
+WHERE ten.start_year IS NOT NULL AND ten.end_year IS NULL
+RETURN v.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n157,,special_three-node-groupby,true,,true,true,true,1,1,26,26,,,false,5806,608,0.007094,5,31,"Which teams have had players drafted by the Toronto Raptors, and how many such players have played for each team?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Toronto Raptors'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(:Team {name: ""Toronto Raptors""})
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(team:Team)
+RETURN team.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n158,,special_comparison,true,,false,true,true,1,1,1,1,,,false,1613,123,0.002248,5,10,"Which team was founded more recently, the Portland Trail Blazers or the Los Angeles Lakers?","MATCH (n:Team {name: 'Portland Trail Blazers'}), (m0:Team {name: 'Los Angeles Lakers'}) RETURN CASE WHEN n.inception_year > m0.inception_year THEN n.name ELSE m0.name END AS answer","MATCH (t:Team)
+WHERE t.name IN ['Portland Trail Blazers', 'Los Angeles Lakers']
+RETURN t.name AS team, t.inception_year AS inception_year
+ORDER BY t.inception_year DESC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n159,,special_three-node-groupby,false,no_rows,false,false,false,0,0,3,0,,,false,4556,464,0.00567,5,11,"Which teams have drafted players who received the Merited Master of Sports of the USSR award, and how many such players has each team drafted?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Merited Master of Sports of the USSR'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award {name: ""Merited Master of Sports of the USSR""})
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n160,,special_union,true,,true,true,true,1,1,1,1,,,false,1640,130,0.002314,4,5,What are the names of the divisions that include either the Atlanta Hawks or the Washington Wizards?,"CALL { MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team {name: 'Atlanta Hawks'}) RETURN n, m0 as m UNION MATCH (n:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Washington Wizards'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:partOfDivision]->(d:Division)
+WHERE t.name IN ['Atlanta Hawks', 'Washington Wizards']
+RETURN DISTINCT d.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n161,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1162,67,0.001674,5,6,"What are the names of the teams that Barry Orms has played for, either currently or in the past?",MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Barry Orms'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Barry Orms""})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+RETURN DISTINCT t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n162,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1205,62,0.0016,4,6,How many divisions are part of the Western Conference?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Western Conference'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (d:Division)-[:partOfConference]->(c:Conference {name: ""Western Conference""})
+RETURN count(d) AS numberOfDivisions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n163,,special_three-node-groupby,false,no_rows,false,false,false,0,0,5,0,,,false,4440,536,0.006376,4,37,"What are the names of awards received by players drafted by the Utah Jazz, and how many such players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Utah Jazz'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: 'Utah Jazz'})-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS awardName, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n164,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,2799,282,0.003822,4,30,Which teams have drafted players who have received the MVP Supercup of Spain award?,MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'MVP Supercup of Spain'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:hasDraftPick]->(d:DraftPick)-[:madeBy]->(p:Player)
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: ""MVP Supercup of Spain""})
+RETURN DISTINCT t.name AS team"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n165,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,2,0,,,false,1699,117,0.002166,4,6,What are the names and heights in centimeters of players who play the forward-center position?,"MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'forward-center'}) WITH DISTINCT n RETURN n.name, n.height_cm","MATCH (p:Player)-[:playsPosition]->(pos:Position)
+WHERE pos.name = 'Forward-Center'
+RETURN p.name AS name, p.height_cm AS height_cm"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n166,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,12,0,,,false,5885,541,0.006442,11,39,"What are the names of players who were drafted by the same team that Khalid El-Amin has played for, and who passed away before the year 2019?",MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Khalid El-Amin'}) WITH DISTINCT n WHERE n.date_of_death.year < 2019 RETURN n.name,"MATCH (k:Player {name: ""Khalid El-Amin""})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+MATCH (t)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)
+WHERE p.date_of_death IS NOT NULL AND date(p.date_of_death).year < 2019 AND p.name <> ""Khalid El-Amin""
+RETURN DISTINCT p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n167,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,3345,305,0.004066,7,33,What are the names and inception years of teams that Fred Jones has played for and that drafted Rik Smits?,"MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Fred Jones'}),(n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Rik Smits'}) WITH DISTINCT n RETURN n.name, n.inception_year","MATCH (p1:Player {name: ""Fred Jones""})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team),
+      (t)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p2:Player {name: ""Rik Smits""})
+RETURN DISTINCT t.name AS teamName, t.inception_year AS inceptionYear"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n168,,special_comparison,true,,false,false,true,1,0.5,1,1,,,false,1441,117,0.002168,9,21,"Who passed away later, Skeeter Swift or Lee Knorek?","MATCH (n:Player {name: 'Skeeter Swift'}), (m0:Player {name: 'Lee Knorek'}) RETURN CASE WHEN n.date_of_death > m0.date_of_death THEN n.name ELSE m0.name END AS answer","MATCH (p:Player)
+WHERE p.name IN ['Skeeter Swift', 'Lee Knorek']
+RETURN p.name AS name, p.date_of_death AS date_of_death
+ORDER BY p.date_of_death DESC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n169,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,2,0,,,false,6937,779,0.008808,5,24,What are the unique nicknames of players who were drafted by the Memphis Grizzlies and play as centers?,"MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Memphis Grizzlies'}),(n:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH DISTINCT n UNWIND n.nicknames AS prop RETURN DISTINCT prop","MATCH (p:Player)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(t:Team {name: ""Memphis Grizzlies""})
+MATCH (p)-[:playsPosition]->(pos:Position {name: ""Center""})
+RETURN DISTINCT p.nicknames AS nicknames"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n170,,basic_(n)-(m0*),false,wrong_values,false,true,true,1,1,1,1,,,false,3443,295,0.003938,5,24,What is the earliest year of death among players who play the power forward position?,MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'power forward'}) WITH DISTINCT n RETURN min(n.date_of_death.year),"MATCH (pl:Player)-[:playsPosition]->(pos:Position {name: ""Power Forward""})
+WHERE pl.date_of_death IS NOT NULL
+RETURN min(date(pl.date_of_death).year) AS earliestDeathYear"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n171,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,1,1,,,false,3791,409,0.005104,5,24,What are the names of divisions that include a team which has played at the Bill Graham Civic Auditorium?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'Bill Graham Civic Auditorium'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue {name: ""Bill Graham Civic Auditorium""})
+MATCH (t)-[:partOfDivision]->(d:Division)
+RETURN DISTINCT d.name AS divisionName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n172,,basic_(n)-(m0),true,,true,true,true,1,1,151,151,,,false,1105,60,0.001574,5,11,What are the names of players who have received an award?,MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(:Award)
+RETURN DISTINCT p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n173,,special_optional-match,false,no_rows,false,false,false,0,0,71,0,,,false,4511,465,0.005668,5,25,"Provide the names of all players drafted by the Indiana Pacers, along with the number of awards each player has received.","MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Indiana Pacers'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: ""Indiana Pacers""})-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)
+OPTIONAL MATCH (p)-[:hasAwardWin]->(aw:AwardWin)
+RETURN p.name AS player, count(aw) AS awardCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n174,,special_comparison,true,,true,true,true,1,1,1,1,,,false,1426,101,0.002016,7,25,How much heavier is JaVale McGee than Kevin Grevey in kilograms?,"MATCH (n:Player {name: 'JaVale McGee'}), (m0:Player {name: 'Kevin Grevey'}) RETURN n.mass_kg - m0.mass_kg AS answer","MATCH (p1:Player {name: ""JaVale McGee""}), (p2:Player {name: ""Kevin Grevey""})
+RETURN p1.mass_kg - p2.mass_kg AS weight_difference_kg"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n175,,special_optional-match,true,,true,true,true,1,1,383,383,,,false,2304,192,0.002966,11,37,"Provide the names of all players who have been part of the Brooklyn Nets at any time, along with the number of different teams each player has been associated with throughout their career.","MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Brooklyn Nets'}) OPTIONAL MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: ""Brooklyn Nets""})
+WITH DISTINCT p
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(allTeams:Team)
+RETURN p.name AS playerName, count(DISTINCT allTeams) AS numberOfTeams"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n176,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,3121,277,0.003762,8,5,Which teams played their home games at the XL Center in the year 1975?,MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'XL Center'}) WHERE r0.start_year <= 1975 AND (r0.end_year >= 1975 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:hasTenancy]->(ten:Tenancy)-[:atVenue]->(v:Venue {name: ""XL Center""})
+WHERE ten.start_year <= 1975 AND (ten.end_year IS NULL OR ten.end_year >= 1975)
+RETURN DISTINCT t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n177,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,3201,283,0.003826,5,13,What are the names of the teams Bill Russell played for during the year 1956?,MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Bill Russell'}) WHERE r0.start_year <= 1956 AND (r0.end_year >= 1956 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Bill Russell""})-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+WHERE s.start_year <= 1956 AND (s.end_year >= 1956 OR s.end_year IS NULL)
+RETURN DISTINCT t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n178,,basic_(n*),false,no_rows,false,false,false,0,0,1,0,,,false,2270,191,0.002896,4,19,Who is the head coach of the Golden State Warriors?,MATCH (n:Team {name: 'Golden State Warriors'}) WITH DISTINCT n RETURN head(COLLECT { MATCH (n)-[:coachedBy]->(x:Coach) RETURN x.name }),"MATCH (t:Team {name: ""Golden State Warriors""})-[r:coachedBy]->(c:Coach)
+WHERE r.start_year IS NOT NULL AND r.end_year IS NULL
+RETURN c.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n179,,special_comparison,true,,true,true,true,1,1,1,1,,,false,1533,92,0.001914,7,24,Are Herb Williams and Ed Mikan of the same gender?,"MATCH (n:Player {name: 'Herb Williams'}), (m0:Player {name: 'Ed Mikan'}) RETURN n.gender = m0.gender AS answer","MATCH (p1:Player {name: ""Herb Williams""}), (p2:Player {name: ""Ed Mikan""})
+RETURN p1.gender = p2.gender AS sameGender"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n180,,basic_(n),true,,true,true,true,1,1,4148,4148,,,false,640,19,0.001156,32,40,What are the names of all players?,MATCH (n:Player) WITH DISTINCT n RETURN n.name,MATCH (p:Player) RETURN p.name
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n181,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1176,48,0.00147,5,6,What is the name of the conference that the Southwest Division is part of?,MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division {name: 'Southwest Division'}) WITH DISTINCT n RETURN n.name,"MATCH (d:Division {name: ""Southwest Division""})-[:partOfConference]->(c:Conference)
+RETURN c.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n182,,special_union,false,no_rows,false,false,false,0,0,1,0,,,false,1453,101,0.00204,6,24,What are the names of teams that have had their home venue at either the Georgia Dome or Kiel Auditorium at some point in time?,"CALL { MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'Georgia Dome'}) RETURN n, m0 as m UNION MATCH (n:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'Kiel Auditorium'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:atVenue]->(v:Venue)
+WHERE v.name IN ['Georgia Dome', 'Kiel Auditorium']
+RETURN DISTINCT t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n183,,basic_(n)-(m0*),true,,false,true,true,1,1,1,5,,,false,1696,139,0.002368,5,27,What awards has Clyde Drexler received?,MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player {name: 'Clyde Drexler'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Clyde Drexler""})-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS award, aw.year AS year
+ORDER BY year"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n184,,special_time-sensitive,true,,true,true,true,1,1,2,2,,,false,2438,225,0.00326,6,28,What are the names of venues that served as the home for the Brooklyn Nets in the year 1972?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Brooklyn Nets'}) WHERE r0.start_year <= 1972 AND (r0.end_year >= 1972 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: ""Brooklyn Nets""})-[:hasTenancy]->(ten:Tenancy)-[:atVenue]->(v:Venue)
+WHERE ten.start_year <= 1972 AND (ten.end_year IS NULL OR ten.end_year >= 1972)
+RETURN DISTINCT v.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n185,,basic_(n),true,,true,true,true,1,1,2,2,,,false,1857,125,0.002226,5,7,What are the unique genders of NBA players?,MATCH (n:Player) WITH DISTINCT n RETURN DISTINCT n.gender,"MATCH (p:Player)
+RETURN DISTINCT p.gender AS gender"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n186,,special_optional-match,false,no_rows,false,false,false,0,0,3,0,,,false,1838,128,0.002288,4,22,"What are the names of divisions in the Eastern Conference, and how many teams are part of each division?","MATCH (n:Division)-[r1:partOfConference]->(m1:Conference {name: 'Eastern Conference'}) OPTIONAL MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (d:Division)-[:partOfConference]->(c:Conference {name: ""Eastern""})
+OPTIONAL MATCH (t:Team)-[:partOfDivision]->(d)
+RETURN d.name AS division, count(t) AS teamCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n187,,basic_(n)-(m0),true,,false,true,true,1,1,2888,2889,,,false,1287,93,0.001954,26,45,"What are the names of players who were drafted by a team, sorted by their mass in kilograms from heaviest to lightest?",MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team) WITH DISTINCT n RETURN n.name ORDER BY n.mass_kg DESC,"MATCH (p:Player)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(:Team)
+RETURN p.name AS name, p.mass_kg AS mass_kg
+ORDER BY p.mass_kg DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n189,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,2114,166,0.002642,9,23,Which teams drafted Bob Dandridge?,MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player {name: 'Bob Dandridge'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:hasDraftPick]->(d:DraftPick)-[:madeBy]->(p:Player {name: ""Bob Dandridge""})
+RETURN DISTINCT t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n190,,special_three-node-groupby,false,missing_rows,false,false,false,0.966667,0.966667,30,29,,,false,3004,263,0.003656,8,44,"Which teams have had players who also played for the Chicago Bulls at some point, and how many such players have been on each of those teams?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Chicago Bulls'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (bulls:Team {name: ""Chicago Bulls""})<-[:withTeam]-(:Stint)<-[:hasStint]-(p:Player)
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+WHERE t <> bulls
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n192,,special_optional-match,true,,true,true,true,1,1,2,2,,,false,2653,229,0.003306,14,18,"What are the names of all the teams Vander Blue has played for, along with the number of players who have been part of each team?","MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Vander Blue'}) OPTIONAL MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name: ""Vander Blue""})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+WITH DISTINCT t
+MATCH (other:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t)
+RETURN t.name AS teamName, count(DISTINCT other) AS numberOfPlayers"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n193,,basic_(n)-(m0)-(m1*),false,extra_rows,false,false,true,1,0.5,1,2,,,false,3431,317,0.004176,5,6,What are the names of venues that have been home to a team that also calls FedExForum their home venue?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'FedExForum'}) WITH DISTINCT n RETURN n.name,"MATCH (fedex:Venue {name: ""FedExForum""})<-[:atVenue]-(:Tenancy)<-[:hasTenancy]-(t:Team)
+MATCH (t)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue)
+RETURN DISTINCT v.name AS venueName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n194,,special_time-sensitive,true,,true,true,true,1,1,5,5,,,false,3455,290,0.0039,5,35,Who are the players that were part of the Miami Heat roster in the year 1996?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Miami Heat'}) WHERE r0.start_year <= 1996 AND (r0.end_year >= 1996 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: ""Miami Heat""})
+WHERE s.year = 1996
+   OR (s.start_year <= 1996 AND (s.end_year >= 1996 OR s.end_year IS NULL))
+RETURN DISTINCT p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n195,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1556,127,0.002262,4,18,What are the names of the divisions that include the Toronto Raptors?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team {name: 'Toronto Raptors'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: 'Toronto Raptors'})-[:partOfDivision]->(d:Division)
+RETURN d.name AS divisionName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n196,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,1938,168,0.00269,4,22,What are the names of divisions that are part of the Western Conference and include the Sacramento Kings?,"MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Western Conference'}),(n:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Sacramento Kings'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team {name: ""Sacramento Kings""})-[:partOfDivision]->(d:Division)-[:partOfConference]->(c:Conference {name: ""Western Conference""})
+RETURN d.name AS divisionName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n197,,special_optional-match,true,,true,true,true,1,1,5,5,,,false,3193,249,0.003508,13,40,"What are the names of all the teams Doc Rivers has played for, and how many players have been part of each of those teams?","MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Doc Rivers'}) OPTIONAL MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name: ""Doc Rivers""})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+WITH DISTINCT t
+MATCH (other:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t)
+RETURN t.name AS teamName, count(DISTINCT other) AS numberOfPlayers"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n198,,special_time-sensitive,true,,true,true,true,1,1,7,7,,,false,2303,193,0.002918,4,7,Who are the players currently playing for the Orlando Magic?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Orlando Magic'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: ""Orlando Magic""})
+WHERE s.start_year IS NOT NULL AND s.end_year IS NULL
+RETURN p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n199,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,2149,175,0.00276,4,33,What are the names of teams in the Southwest Division that have Stephen Silas as their head coach?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southwest Division'}) WITH DISTINCT n WHERE head(COLLECT { MATCH (n)-[:coachedBy]->(x:Coach) RETURN x.name }) = 'Stephen Silas' RETURN n.name,"MATCH (t:Team)-[:partOfDivision]->(d:Division)
+WHERE d.name CONTAINS 'Southwest'
+MATCH (t)-[:coachedBy]->(c:Coach {name: 'Stephen Silas'})
+RETURN t.name AS teamName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n200,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,3866,331,0.004318,4,28,"List the names of all teams in the Atlantic Division, along with the number of players each have drafted.","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) OPTIONAL MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: ""Atlantic""})
+MATCH (t)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(p:Player)
+RETURN t.name AS teamName, count(p) AS playersDrafted"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n201,,special_three-node-groupby,true,,true,true,true,1,1,30,30,,,false,3446,321,0.004238,5,33,"Which teams have drafted players who have played for the Memphis Grizzlies at some point, and how many such players did each team draft?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Memphis Grizzlies'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: ""Memphis Grizzlies""})
+MATCH (p)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(draftTeam:Team)
+RETURN draftTeam.name AS team, count(DISTINCT p) AS playersDrafted
+ORDER BY playersDrafted DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n202,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,1498,99,0.001986,4,10,What are the names of teams in the Southwest Division that were established in 1980?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southwest Division'}) WITH DISTINCT n WHERE n.inception_year = 1980 RETURN n.name,"MATCH (t:Team)-[:partOfDivision]->(d:Division {name: ""Southwest""})
+WHERE t.inception_year = 1980
+RETURN t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n203,,basic_(n)-(m0*),true,,true,true,true,1,1,85,85,,,false,3900,342,0.00442,5,25,What are the unique schools attended by players who were drafted by the Miami Heat?,"MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Miami Heat'}) WITH DISTINCT n UNWIND nullIf(COLLECT { MATCH (n)-[:attended]->(x:School) RETURN x.name }, []) AS prop RETURN DISTINCT prop","MATCH (p:Player)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(t:Team {name: ""Miami Heat""})
+MATCH (p)-[:attended]->(s:School)
+RETURN DISTINCT s.name AS school"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n204,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,1540,141,0.002444,4,33,Provide the names and genders of players who have been awarded the Australian Sports Medal and have played for the Houston Rockets at some point.,"MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'Australian Sports Medal'}),(n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Houston Rockets'}) WITH DISTINCT n RETURN n.name, n.gender","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name: ""Australian Sports Medal""})
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: ""Houston Rockets""})
+RETURN DISTINCT p.name AS name, p.gender AS gender"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n205,,special_three-node-groupby,false,wrong_values,false,true,true,1,1,1083,1079,,,false,2172,188,0.002892,20,39,"List the names of players who play the same positions as Joel Kramer, along with the number of those positions they play.","MATCH (n:Player)-[r0:playsPosition]->(m0:Position)<-[r1:playsPosition]-(m1:Player {name: 'Joel Kramer'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (jk:Player {name: ""Joel Kramer""})-[:playsPosition]->(pos:Position)
+WITH collect(pos) AS kramerPositions
+MATCH (p:Player)-[:playsPosition]->(pos:Position)
+WHERE pos IN kramerPositions AND p.name <> ""Joel Kramer""
+RETURN p.name AS playerName, count(pos) AS numSharedPositions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n206,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,4,4,,,false,1515,120,0.002202,4,9,What are the names of teams that are in the same division as the New Orleans Pelicans?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division)<-[r1:partOfDivision]-(m1:Team {name: 'New Orleans Pelicans'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Team {name: ""New Orleans Pelicans""})-[:partOfDivision]->(d:Division)<-[:partOfDivision]-(t:Team)
+WHERE t.name <> ""New Orleans Pelicans""
+RETURN t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n207,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1322,87,0.001846,7,22,How many positions does Robert Rose play?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Robert Rose'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Player {name: ""Robert Rose""})-[:playsPosition]->(pos:Position)
+RETURN count(pos) AS numberOfPositions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n208,,special_union,true,,true,true,true,1,1,7,7,,,false,1879,147,0.002478,7,22,What are the names of teams that Bob Christian or Dwight Jones have played for at any time?,"CALL { MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Bob Christian'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Dwight Jones'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team)
+WHERE p.name IN [""Bob Christian"", ""Dwight Jones""]
+RETURN DISTINCT t.name AS teamName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n209,,special_three-node-groupby,true,,true,true,true,1,1,5,5,,,false,4449,512,0.006134,8,29,"What are the positions played by players drafted by the Utah Jazz, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Utah Jazz'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasDraftPick]->(d:DraftPick)-[:madeBy]->(t:Team {name: 'Utah Jazz'})
+MATCH (p)-[:playsPosition]->(pos:Position)
+RETURN pos.name AS position, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n210,,special_comparison,true,,true,true,true,1,1,1,1,,,false,1358,88,0.001876,7,21,Do Mark McNamara and Chris Paul have the same handedness?,"MATCH (n:Player {name: 'Mark McNamara'}), (m0:Player {name: 'Chris Paul'}) RETURN n.handedness = m0.handedness AS answer","MATCH (p1:Player {name: ""Mark McNamara""})
+MATCH (p2:Player {name: ""Chris Paul""})
+RETURN p1.handedness = p2.handedness AS sameHandedness"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n211,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,2549,221,0.003202,8,27,How many teams have drafted either Cotton Nash or John Block?,"CALL { MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player {name: 'Cotton Nash'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'John Block'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)-[:hasDraftPick]->(d:DraftPick)-[:madeBy]->(p:Player)
+WHERE p.name IN ['Cotton Nash', 'John Block']
+RETURN count(DISTINCT t) AS teamCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n212,,special_union,false,missing_rows,false,false,false,0.085324,0.085324,1174,100,,,false,3964,455,0.00556,13,50,What are the names of players who either play as shooting guards or were drafted by the Houston Rockets?,"CALL { MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'shooting guard'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Houston Rockets'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)
+WHERE EXISTS {
+  MATCH (p)-[:playsPosition]->(pos:Position {name: 'Shooting Guard'})
+}
+OR EXISTS {
+  MATCH (p)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(t:Team {name: 'Houston Rockets'})
+}
+RETURN DISTINCT p.name AS playerName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n213,,special_optional-match,true,,true,true,true,1,1,5,5,,,false,1775,125,0.002282,6,14,"Provide the names of all teams in the Atlantic Division, along with the number of players who have played for each team, whether currently or in the past.","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) OPTIONAL MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: ""Atlantic Division""})
+OPTIONAL MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t)
+RETURN t.name AS teamName, count(DISTINCT p) AS numberOfPlayers"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n214,,basic_(n*),true,,true,true,true,1,1,1,1,,,false,1000,61,0.001596,6,11,What is Scott Padgett's weight in kilograms?,MATCH (n:Player {name: 'Scott Padgett'}) WITH DISTINCT n RETURN n.mass_kg,"MATCH (p:Player {name: ""Scott Padgett""})
+RETURN p.mass_kg AS weight_kg"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n215,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,1491,115,0.002166,3,9,What are the names of divisions that include both the Golden State Warriors and the Los Angeles Clippers?,"MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team {name: 'Golden State Warriors'}),(n:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Los Angeles Clippers'}) WITH DISTINCT n RETURN n.name","MATCH (t1:Team {name: ""Golden State Warriors""})-[:partOfDivision]->(d:Division)<-[:partOfDivision]-(t2:Team {name: ""Los Angeles Clippers""})
+RETURN DISTINCT d.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n216,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1178,92,0.001942,4,23,What are the names of teams that are part of the Pacific Division and have had the Golden 1 Center as their home venue?,"MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Pacific Division'}),(n:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'Golden 1 Center'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: ""Pacific Division""})
+MATCH (t)-[:atVenue]->(v:Venue {name: ""Golden 1 Center""})
+RETURN t.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n217,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,4994,452,0.00553,4,8,"How many venues have served as the home venue for the Atlanta Hawks at any time, past or present?",MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Atlanta Hawks'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (t:Team {name: ""Atlanta Hawks""})-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue)
+RETURN count(DISTINCT v) AS venueCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n218,,basic_(n)-(m0)-(m1*),false,extra_rows,false,false,true,1,0.666667,2,3,,,false,2343,233,0.003346,4,31,What are the names of awards received by players who have also been honored with the Princess of Asturias Award for Sports?,MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Princess of Asturias Award for Sports'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a1:Award {name: ""Princess of Asturias Award for Sports""})
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a2:Award)
+RETURN DISTINCT a2.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n219,,special_three-node-groupby,false,missing_rows,false,false,false,0.999417,0.999417,1722,1714,,,false,4610,504,0.006062,24,81,"Who are the players who have been on the same teams as Marcus Camby, and how many of those teams has each of them played for?","MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Marcus Camby'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (mc:Player {name: ""Marcus Camby""})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+WITH collect(DISTINCT t) AS campyTeams
+MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t2:Team)
+WHERE t2 IN campyTeams AND p.name <> ""Marcus Camby""
+RETURN p.name AS player, count(DISTINCT t2) AS sharedTeams
+ORDER BY sharedTeams DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n220,,special_optional-match,false,no_rows,false,false,false,0,0,992,0,,,false,1409,103,0.002034,12,28,"Provide the names of all players who play the point guard position, along with the number of awards each has received.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'point guard'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (pl:Player)-[:playsPosition]->(pos:Position {name: ""Point Guard""})
+OPTIONAL MATCH (pl)-[:hasAwardWin]->(aw:AwardWin)
+RETURN pl.name AS player_name, count(aw) AS award_count"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n221,,basic_(n)-(m0)-(m1*),true,,false,true,true,1,1,1534,1532,,,false,1723,150,0.00251,18,49,What are the names of players who play the same position as Buck Williams and weigh 130 kg or less?,MATCH (n:Player)-[r0:playsPosition]->(m0:Position)<-[r1:playsPosition]-(m1:Player {name: 'Buck Williams'}) WITH DISTINCT n WHERE n.mass_kg <= 130 RETURN n.name,"MATCH (bw:Player {name: ""Buck Williams""})-[:playsPosition]->(pos:Position)<-[:playsPosition]-(p:Player)
+WHERE p.mass_kg <= 130 AND p.name <> ""Buck Williams""
+RETURN DISTINCT p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n222,,basic_(n),true,,true,true,true,1,1,1,1,,,false,1948,119,0.002162,4,14,How many NBA divisions are there?,MATCH (n:Division) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (d:Division)
+RETURN count(d) AS nba_division_count"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n223,,special_three-node-groupby,false,no_rows,false,false,false,0,0,1624,0,,,false,1610,105,0.002076,16,8,"Can you provide the names of players who have been part of teams in the Pacific Division, along with the number of such teams each has played for?","MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Pacific Division'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)-[:partOfDivision]->(d:Division {name: ""Pacific""})
+RETURN p.name AS playerName, count(DISTINCT t) AS numberOfTeams"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n224,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,2397,221,0.003222,4,19,"How many venues have served as the home venue for the Los Angeles Clippers at any time, past or present?",MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Los Angeles Clippers'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (t:Team {name: ""Los Angeles Clippers""})-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue)
+RETURN count(DISTINCT v) AS venueCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n225,,special_time-sensitive,true,,true,true,true,1,1,1,1,,,false,2254,201,0.00302,4,13,What are the names of venues that served as the home for the Atlanta Hawks in the year 1946?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Atlanta Hawks'}) WHERE r0.start_year <= 1946 AND (r0.end_year >= 1946 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: ""Atlanta Hawks""})-[:hasTenancy]->(ten:Tenancy)-[:atVenue]->(v:Venue)
+WHERE ten.start_year <= 1946 AND (ten.end_year IS NULL OR ten.end_year >= 1946)
+RETURN DISTINCT v.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n226,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,5,0,,,false,1624,112,0.002132,4,31,What are the names of venues that have served as the home venue for the Los Angeles Clippers at any time?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team {name: 'Los Angeles Clippers'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: ""Los Angeles Clippers""})-[:atVenue]->(v:Venue)
+RETURN DISTINCT v.name AS venueName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n227,,special_three-node-groupby,false,missing_rows,false,false,false,0.966667,0.966667,30,29,,,false,2630,264,0.003666,6,40,"Which teams have had players who also played for the Atlanta Hawks at some point, and how many such players have each of these teams had?","MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Atlanta Hawks'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (hawks:Team {name: ""Atlanta Hawks""})<-[:withTeam]-(:Stint)<-[:hasStint]-(p:Player)
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+WHERE t.name <> ""Atlanta Hawks""
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n228,,special_comparison,true,,false,true,true,1,1,1,1,,,false,1465,116,0.002166,4,10,"Which team was established later, the Phoenix Suns or the Charlotte Hornets?","MATCH (n:Team {name: 'Phoenix Suns'}), (m0:Team {name: 'Charlotte Hornets'}) RETURN CASE WHEN n.inception_year > m0.inception_year THEN n.name ELSE m0.name END AS answer","MATCH (t:Team)
+WHERE t.name IN ['Phoenix Suns', 'Charlotte Hornets']
+RETURN t.name AS team, t.inception_year AS inception_year
+ORDER BY t.inception_year DESC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n229,,special_three-node-groupby,false,no_rows,false,false,false,0,0,3,0,,,false,3336,335,0.004358,5,26,"Which teams have drafted players who play the swingman position, and how many such players has each team drafted?","MATCH (n:Team)<-[:madeBy]-(r0:DraftPick)<-[:hasDraftPick]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: ""Swingman""})
+MATCH (p)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(t:Team)
+RETURN t.name AS team, count(DISTINCT p) AS playersDrafted
+ORDER BY playersDrafted DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n230,,basic_(n)-(m0)-(m1*),false,wrong_values,false,true,true,1,1,1,1,,,false,1758,147,0.002488,5,21,"How many venues have served as the home ground for any team that Pete Brennan has played for, either currently or in the past?",MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Pete Brennan'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Player {name: ""Pete Brennan""})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)-[:atVenue]->(v:Venue)
+RETURN count(DISTINCT v) AS venueCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n231,,special_three-node-groupby,true,,true,true,true,1,1,8,8,,,false,2514,247,0.003488,5,14,"What are the names of awards received by players who have been part of the Boston Celtics, and how many such players have received each award?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Boston Celtics'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: 'Boston Celtics'})
+MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+RETURN a.name AS award, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n232,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,51,0,,,false,2149,168,0.002672,11,10,Who are the point guards who have played for the Toronto Raptors?,"MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Toronto Raptors'}),(n:Player)-[r1:playsPosition]->(m1:Position {name: 'point guard'}) WITH DISTINCT n RETURN n.name","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: ""Point Guard""})
+MATCH (p)-[:hasStint]->(s:Stint)-[:withTeam]->(t:Team {name: ""Toronto Raptors""})
+RETURN DISTINCT p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n233,,basic_(n)-(m0*),true,,true,true,true,1,1,50,50,,,false,2965,239,0.003414,12,10,Who are the players that have received the NBA All-Star Game Kobe Bryant Most Valuable Player Award?,MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'NBA All-Star Game Kobe Bryant Most Valuable Player Award'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award)
+WHERE a.name = ""NBA All-Star Game Kobe Bryant Most Valuable Player Award""
+RETURN DISTINCT p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n234,,special_union,true,,true,true,true,1,1,1,1,,,false,3513,307,0.004074,13,28,How many divisions are either part of the Western Conference or include the Golden State Warriors?,"CALL { MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Western Conference'}) RETURN n, m0 as m UNION MATCH (n:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Golden State Warriors'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (d:Division)
+WHERE EXISTS {
+  MATCH (d)-[:partOfConference]->(c:Conference {name: ""Western Conference""})
+}
+OR EXISTS {
+  MATCH (t:Team {name: ""Golden State Warriors""})-[:partOfDivision]->(d)
+}
+RETURN count(DISTINCT d) AS divisionCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n235,,special_comparison,true,,true,true,true,1,1,1,1,,,false,1398,96,0.001976,8,13,Do Kevin Durant and Kareem Abdul-Jabbar use the same hand for playing?,"MATCH (n:Player {name: 'Kevin Durant'}), (m0:Player {name: 'Kareem Abdul-Jabbar'}) RETURN n.handedness = m0.handedness AS answer","MATCH (p1:Player {name: ""Kevin Durant""}), (p2:Player {name: ""Kareem Abdul-Jabbar""})
+RETURN p1.handedness = p2.handedness AS sameHand"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n236,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,2692,265,0.003668,7,33,"What are the names of awards received by both Nate ""Tiny"" Archibald and Lenny Wilkens?","MATCH (n:Award)<-[:ofAward]-(r0:AwardWin)<-[:hasAwardWin]-(m0:Player {name: 'Nate ""Tiny"" Archibald'}),(n:Award)<-[:ofAward]-(r1:AwardWin)<-[:hasAwardWin]-(m1:Player {name: 'Lenny Wilkens'}) WITH DISTINCT n RETURN n.name","MATCH (p1:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+WHERE p1.name CONTAINS ""Nate"" AND p1.name CONTAINS ""Archibald""
+MATCH (p2:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a)
+WHERE p2.name CONTAINS ""Lenny"" AND p2.name CONTAINS ""Wilkens""
+RETURN DISTINCT a.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n237,,basic_(n)-(m0*),true,,true,true,true,1,1,1,1,,,false,1120,81,0.001788,6,9,What positions does Royce O'Neale play?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Royce O\'Neale'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Royce O'Neale""})-[:playsPosition]->(pos:Position)
+RETURN pos.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n238,,basic_(n),true,,true,true,true,1,1,8,8,,,false,890,19,0.001158,3,6,What are the names of the positions?,MATCH (n:Position) WITH DISTINCT n RETURN n.name,MATCH (p:Position) RETURN p.name
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n239,,basic_(n),true,,true,true,true,1,1,6,6,,,false,2260,123,0.002206,6,9,What are the names of all NBA divisions?,MATCH (n:Division) WITH DISTINCT n RETURN n.name,"MATCH (d:Division)
+RETURN d.name AS divisionName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n240,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,8,0,,,false,3259,342,0.00442,8,26,What are the names of venues that have been home to a team that drafted Bo Erias?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Bo Erias'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Bo Erias""})<-[:madeBy]-(d:DraftPick)<-[:hasDraftPick]-(t:Team)-[:atVenue]->(v:Venue)
+RETURN DISTINCT v.name AS venueName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n241,,special_union,false,missing_rows,false,false,false,0.923664,0.923664,526,484,,,false,3323,378,0.004796,11,46,What are the names of players who have either played for the Boston Celtics or were drafted by the Miami Heat?,"CALL { MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Boston Celtics'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Miami Heat'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name: ""Boston Celtics""})
+RETURN DISTINCT p.name AS name
+UNION
+MATCH (t:Team {name: ""Miami Heat""})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p:Player)
+RETURN DISTINCT p.name AS name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n242,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,5,5,,,false,3257,307,0.004066,4,28,What positions are played by players who were drafted by the Phoenix Suns?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Phoenix Suns'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: ""Phoenix Suns""})<-[:madeBy]-(dp:DraftPick)<-[:hasDraftPick]-(p:Player)-[:playsPosition]->(pos:Position)
+RETURN DISTINCT pos.name AS position"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n243,,basic_(n)-(m0*),true,,true,true,true,1,1,3,3,,,false,1411,67,0.001662,5,10,What are the names of divisions that are part of the Eastern Conference?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Eastern Conference'}) WITH DISTINCT n RETURN n.name,"MATCH (d:Division)-[:partOfConference]->(c:Conference {name: ""Eastern Conference""})
+RETURN d.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n244,,basic_(n)-(m0)-(m1*),false,wrong,false,false,false,0,0,1,1,,,false,3595,414,0.005142,14,48,Who is the youngest player to have ever played for the same team as Billy Donovan?,MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Billy Donovan'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth DESC LIMIT 1,"MATCH (bd:Player {name:""Billy Donovan""})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t)
+WHERE p <> bd AND p.date_of_birth IS NOT NULL
+RETURN p.name AS name, p.date_of_birth AS date_of_birth
+ORDER BY p.date_of_birth DESC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n245,,special_union,false,,false,false,false,0,0,1,,,"Aggregation column contains implicit grouping expressions. For example, in 'RETURN n.a, n.a + n.b + count(*)' the aggregation expression 'n.a + n.b + count(*)' includes the implicit grouping key 'n.b'. It may be possible to rewrite the query by extracting these grouping/aggregation expressions into ",false,5025,576,0.006812,5,16,How many players have either received the NBA All-Star Game Kobe Bryant Most Valuable Player Award or have played for the Golden State Warriors at some point?,"CALL { MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'NBA All-Star Game Kobe Bryant Most Valuable Player Award'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Golden State Warriors'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award {name:""NBA All-Star Game Kobe Bryant Most Valuable Player Award""})
+WITH collect(DISTINCT p) AS awardPlayers
+MATCH (p2:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team {name:""Golden State Warriors""})
+WITH awardPlayers + collect(DISTINCT p2) AS allPlayers
+UNWIND allPlayers AS player
+RETURN count(DISTINCT player) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n247,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,19,0,,,false,1632,121,0.00222,5,21,What are the names of venues that have served as home venues for teams in the Atlantic Division at any time?,MATCH (n:Venue)<-[:atVenue]-(r0:Tenancy)<-[:hasTenancy]-(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:partOfDivision]->(d:Division {name: ""Atlantic""})
+MATCH (t)-[:atVenue]->(v:Venue)
+RETURN DISTINCT v.name AS venueName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n248,,basic_(n)-(m0)-(m1*),false,wrong_values,false,true,true,1,1,1,1,,,false,2424,211,0.003106,16,38,How many teams have players who have also played for the Washington Wizards at some point?,MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Washington Wizards'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (wiz:Team {name: ""Washington Wizards""})<-[:withTeam]-(:Stint)<-[:hasStint]-(p:Player)
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+WHERE t <> wiz
+RETURN count(DISTINCT t) AS teamCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n249,,special_comparison,true,,false,true,true,1,1,1,1,,,false,1460,107,0.002066,6,14,"Who is taller, Jordan Farmar or Michael Cooper?","MATCH (n:Player {name: 'Jordan Farmar'}), (m0:Player {name: 'Michael Cooper'}) RETURN CASE WHEN n.height_cm > m0.height_cm THEN n.name ELSE m0.name END AS answer","MATCH (p:Player)
+WHERE p.name IN [""Jordan Farmar"", ""Michael Cooper""]
+RETURN p.name AS player, p.height_cm AS height_cm
+ORDER BY p.height_cm DESC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n250,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,56,0,,,false,2845,278,0.003808,5,34,"What are the names of players born before January 22, 1950, who were drafted by a team that has played at Hy-Vee Arena?",MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team)-[:hasTenancy]->(r1:Tenancy)-[:atVenue]->(m1:Venue {name: 'Hy-Vee Arena'}) WITH DISTINCT n WHERE n.date_of_birth < date('1950-01-22') RETURN n.name,"MATCH (p:Player)-[:hasDraftPick]->(d:DraftPick)-[:madeBy]->(t:Team)-[:atVenue]->(v:Venue {name: ""Hy-Vee Arena""})
+WHERE p.date_of_birth < date(""1950-01-22"")
+RETURN p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n251,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,2443,245,0.003484,4,36,What are the names of power forwards who have won the Princess of Asturias Award for Sports and attended Lausanne Collegiate School?,"MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'power forward'}),(n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Princess of Asturias Award for Sports'}) WITH DISTINCT n WHERE 'Lausanne Collegiate School' IN nullIf(COLLECT { MATCH (n)-[:attended]->(x:School) RETURN x.name }, []) RETURN n.name","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: ""Power Forward""}),
+      (p)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award {name: ""Princess of Asturias Award for Sports""}),
+      (p)-[:attended]->(s:School {name: ""Lausanne Collegiate School""})
+RETURN p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n252,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,2277,187,0.002882,5,11,"What are the names of all teams in the Southwest Division, and how many players have been part of each team at any time?","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Southwest Division'}) OPTIONAL MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:partOfDivision]->(d:Division {name: ""Southwest""})
+OPTIONAL MATCH (p:Player)-[:hasStint]->(s:Stint)-[:withTeam]->(t)
+RETURN t.name AS teamName, count(DISTINCT p) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n253,,special_union,true,,true,true,true,1,1,1,1,,,false,7145,863,0.009654,5,46,How many teams have either used the International Amphitheatre as their home venue or have had Barney Cable as a player at some point?,"CALL { MATCH (n:Team)-[:hasTenancy]->(r0:Tenancy)-[:atVenue]->(m0:Venue {name: 'International Amphitheatre'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:withTeam]-(r1:Stint)<-[:hasStint]-(m1:Player {name: 'Barney Cable'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)-[:hasTenancy]->(:Tenancy)-[:atVenue]->(v:Venue {name: ""International Amphitheatre""})
+WITH collect(DISTINCT t) AS venueTeams
+MATCH (p:Player {name: ""Barney Cable""})-[:hasStint]->(:Stint)-[:withTeam]->(t2:Team)
+WITH venueTeams, collect(DISTINCT t2) AS playerTeams
+UNWIND venueTeams + playerTeams AS team
+RETURN count(DISTINCT team) AS teamCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n254,,special_optional-match,true,,true,true,true,1,1,15,15,,,false,3421,387,0.004894,8,41,"Provide the names of all players drafted by the Oklahoma City Thunder, along with the number of awards each player has received.","MATCH (n:Player)-[:hasDraftPick]->(r1:DraftPick)-[:madeBy]->(m1:Team {name: 'Oklahoma City Thunder'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:hasDraftPick]->(d:DraftPick)-[:madeBy]->(t:Team {name: ""Oklahoma City Thunder""})
+OPTIONAL MATCH (p)-[:hasAwardWin]->(aw:AwardWin)
+RETURN p.name AS playerName, count(aw) AS awardCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n255,,basic_(n),true,,true,true,true,1,1,2,2,,,false,1666,82,0.001788,3,11,List the NBA conferences.,MATCH (n:Conference) WITH DISTINCT n RETURN n.name,"MATCH (c:Conference)
+RETURN c.name AS conference"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n256,,special_union,true,,true,true,true,1,1,5,5,,,false,5048,559,0.0066,7,38,What are the names of teams that Mark Strickland has played for or that drafted Raul Neto?,"CALL { MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player {name: 'Mark Strickland'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[:madeBy]-(r1:DraftPick)<-[:hasDraftPick]-(m1:Player {name: 'Raul Neto'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player {name: ""Mark Strickland""})-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+RETURN DISTINCT t.name AS team_name
+UNION
+MATCH (p:Player {name: ""Raul Neto""})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(t:Team)
+RETURN DISTINCT t.name AS team_name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n257,,special_union,true,,true,true,true,1,1,1,1,,,false,3761,388,0.0049,5,60,How many players have been drafted by the Phoenix Suns or have played for the Golden State Warriors at any time?,"CALL { MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Phoenix Suns'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Golden State Warriors'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+WHERE EXISTS {
+  MATCH (p)-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(t:Team)
+  WHERE t.name = ""Phoenix Suns""
+}
+OR EXISTS {
+  MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)
+  WHERE t.name = ""Golden State Warriors""
+}
+RETURN count(DISTINCT p) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n258,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,2762,266,0.003714,4,48,What are the names and genders of players who have received both the Bill Russell NBA Finals Most Valuable Player Award and the German Sportspersonality of the Year award?,"MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'Bill Russell NBA Finals Most Valuable Player Award'}),(n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'German Sportspersonality of the Year'}) WITH DISTINCT n RETURN n.name, n.gender","MATCH (p:Player)-[:hasAwardWin]->(aw1:AwardWin)-[:ofAward]->(a1:Award {name: ""Bill Russell NBA Finals Most Valuable Player Award""})
+MATCH (p)-[:hasAwardWin]->(aw2:AwardWin)-[:ofAward]->(a2:Award {name: ""German Sportspersonality of the Year""})
+RETURN DISTINCT p.name AS name, p.gender AS gender"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n259,,basic_(n)-(m0)-(m1*),true,,true,true,true,1,1,11,11,,,false,4252,452,0.005556,4,49,Who are the unique owners of teams that have had a player who received the Big Ten Conference Men's Basketball Coach of the Year award?,"MATCH (n:Team)<-[:withTeam]-(r0:Stint)<-[:hasStint]-(m0:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Big Ten Conference Men\'s Basketball Coach of the Year'}) WITH DISTINCT n UNWIND nullIf(COLLECT { MATCH (n)-[:ownedBy]->(x:Owner) RETURN x.name }, []) AS prop RETURN DISTINCT prop","MATCH (p:Player)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award {name: ""Big Ten Conference Men's Basketball Coach of the Year""})
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t:Team)-[:ownedBy]->(o:Owner)
+RETURN DISTINCT o.name AS owner"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n260,,basic_(n),true,,true,true,true,1,1,1,1,,,false,1025,34,0.00131,4,10,How many distinct awards are there?,MATCH (n:Award) WITH DISTINCT n RETURN count(DISTINCT n),MATCH (a:Award) RETURN count(DISTINCT a) AS distinctAwards
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n261,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,39,39,,,false,2497,194,0.00299,5,50,"What are the names of players who have been part of both the Dallas Mavericks and the Indiana Pacers, sorted by their weight from heaviest to lightest?","MATCH (n:Player)-[:hasStint]->(r0:Stint)-[:withTeam]->(m0:Team {name: 'Dallas Mavericks'}),(n:Player)-[:hasStint]->(r1:Stint)-[:withTeam]->(m1:Team {name: 'Indiana Pacers'}) WITH DISTINCT n RETURN n.name ORDER BY n.mass_kg DESC","MATCH (p:Player)-[:hasStint]->(:Stint)-[:withTeam]->(t1:Team {name: ""Dallas Mavericks""})
+MATCH (p)-[:hasStint]->(:Stint)-[:withTeam]->(t2:Team {name: ""Indiana Pacers""})
+RETURN p.name AS playerName
+ORDER BY p.mass_kg DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n262,,special_union,false,missing_rows,false,false,false,0.047393,0.047393,1056,50,,,false,3886,421,0.005252,13,23,What are the names of players who have either received the NBA All-Star Game Kobe Bryant Most Valuable Player Award or play as a power forward?,"CALL { MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award {name: 'NBA All-Star Game Kobe Bryant Most Valuable Player Award'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'power forward'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)
+WHERE EXISTS {
+  MATCH (p)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+  WHERE a.name = ""NBA All-Star Game Kobe Bryant Most Valuable Player Award""
+}
+OR EXISTS {
+  MATCH (p)-[:playsPosition]->(pos:Position)
+  WHERE pos.name = ""Power Forward""
+}
+RETURN DISTINCT p.name AS playerName"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n263,,"basic_(n)-(m0*),(n)-(m1*)",true,,true,true,true,1,1,1,1,,,false,2573,257,0.003612,5,64,Who are the players drafted by the Indiana Pacers who have also received the Bill Russell NBA Finals Most Valuable Player Award?,"MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Indiana Pacers'}),(n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'Bill Russell NBA Finals Most Valuable Player Award'}) WITH DISTINCT n RETURN n.name","MATCH (p:Player)-[:hasDraftPick]->(dp:DraftPick)-[:madeBy]->(t:Team {name: ""Indiana Pacers""})
+MATCH (p)-[:hasAwardWin]->(aw:AwardWin)-[:ofAward]->(a:Award {name: ""Bill Russell NBA Finals Most Valuable Player Award""})
+RETURN DISTINCT p.name"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n264,,special_union,false,,false,false,false,0,0,1,,,"Aggregation column contains implicit grouping expressions. For example, in 'RETURN n.a, n.a + n.b + count(*)' the aggregation expression 'n.a + n.b + count(*)' includes the implicit grouping key 'n.b'. It may be possible to rewrite the query by extracting these grouping/aggregation expressions into ",false,6064,656,0.007576,4,13,How many players were either drafted by the Los Angeles Lakers or have received the All-NBA Team award?,"CALL { MATCH (n:Player)-[:hasDraftPick]->(r0:DraftPick)-[:madeBy]->(m0:Team {name: 'Los Angeles Lakers'}) RETURN n, m0 as m UNION MATCH (n:Player)-[:hasAwardWin]->(r1:AwardWin)-[:ofAward]->(m1:Award {name: 'All-NBA Team'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team {name: ""Los Angeles Lakers""})-[:hasDraftPick]->(:DraftPick)-[:madeBy]->(p1:Player)
+WITH collect(DISTINCT p1) AS lakersPlayers
+MATCH (p2:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(:Award {name: ""All-NBA Team""})
+WITH lakersPlayers + collect(DISTINCT p2) AS combined
+UNWIND combined AS player
+RETURN count(DISTINCT player) AS playerCount"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n265,,special_comparison,true,,true,true,true,1,1,1,1,,,false,1675,106,0.00207,8,18,How much taller is Isaac Bonga compared to Linas Kleiza in centimeters?,"MATCH (n:Player {name: 'Isaac Bonga'}), (m0:Player {name: 'Linas Kleiza'}) RETURN n.height_cm - m0.height_cm AS answer","MATCH (p1:Player {name: ""Isaac Bonga""})
+MATCH (p2:Player {name: ""Linas Kleiza""})
+RETURN p1.height_cm - p2.height_cm AS height_difference_cm"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n266,,special_three-node-groupby,false,missing_rows,false,false,false,0.988889,0.988889,90,89,,,false,3618,324,0.004266,8,37,"Identify the players who have received the same awards as Wilt Chamberlain, and specify how many of those awards each player has received.","MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award)<-[:ofAward]-(r1:AwardWin)<-[:hasAwardWin]-(m1:Player {name: 'Wilt Chamberlain'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (wilt:Player {name: ""Wilt Chamberlain""})-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a:Award)
+WITH wilt, collect(DISTINCT a) AS wiltAwards
+MATCH (p:Player)-[:hasAwardWin]->(:AwardWin)-[:ofAward]->(a2:Award)
+WHERE p <> wilt AND a2 IN wiltAwards
+RETURN p.name AS player, count(DISTINCT a2) AS numSharedAwards
+ORDER BY numSharedAwards DESC"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n268,,special_optional-match,true,,true,true,true,1,1,3,3,,,false,3079,213,0.003138,4,29,"Provide the names of all players who play the swingman position, along with the number of different positions each player plays.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position)
+WHERE toLower(pos.name) = 'swingman'
+WITH p
+MATCH (p)-[:playsPosition]->(allPos:Position)
+RETURN p.name AS playerName, count(DISTINCT allPos) AS numberOfPositions"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n269,,special_comparison,true,,false,false,true,1,0.5,1,1,,,false,1714,125,0.002242,7,14,"Who is younger, Al Butler or Jerry Kelly?","MATCH (n:Player {name: 'Al Butler'}), (m0:Player {name: 'Jerry Kelly'}) RETURN CASE WHEN n.date_of_birth > m0.date_of_birth THEN n.name ELSE m0.name END AS answer","MATCH (p:Player)
+WHERE p.name IN ['Al Butler', 'Jerry Kelly']
+RETURN p.name AS name, p.date_of_birth AS date_of_birth
+ORDER BY p.date_of_birth DESC
+LIMIT 1"
+claude-sonnet-5,kaggle,anthropic/claude-sonnet-5@default,n270,,special_optional-match,false,wrong_values,false,true,true,1,1,3,3,,,false,1538,102,0.002024,4,25,"Provide the names of all players who play the swingman position, along with the number of awards each has received.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) OPTIONAL MATCH (n:Player)-[:hasAwardWin]->(r0:AwardWin)-[:ofAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:playsPosition]->(pos:Position {name: ""swingman""})
+OPTIONAL MATCH (p)-[:hasAwardWin]->(aw:AwardWin)
+RETURN p.name AS playerName, count(aw) AS numberOfAwards"

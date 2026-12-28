@@ -27,7 +27,9 @@ npm run eval -- --round combined --models gpt-oss-120b --prompt structured
 npm run analyze -- combined
 ```
 
-Results go to `results/nba/<version>/`.
+Results go to `results/nba/<version>/`. The first run is described in
+`../NOTES.md` (2026-12-28). `node tools/respell.js combined` shows how many wrong
+answers only misspell a name.
 
 ## What each version changes
 

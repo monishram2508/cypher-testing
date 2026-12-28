@@ -42,6 +42,14 @@ test("the query is found after thinking text and prose", () => {
   assert.equal(extractCypher("Sure:\n```cypher\nMATCH (n) RETURN n\n```\nDone"), "MATCH (n) RETURN n");
 });
 
+test("respelling changes only names that are the reference's own, written differently", () => {
+  const { respell } = require("../tools/respell");
+  const reference = "MATCH (:Division {name: 'Atlantic Division'})--(:Position {name: 'power forward'}) RETURN 1";
+  assert.equal(respell('MATCH (:Division {name: "Atlantic"})--(:Position {name: "Power Forward"}) RETURN 1', reference), reference);
+  const other = "MATCH (:Position {name: 'center'})--(:Division {name: 'Atlantic Division'}) RETURN 'x'";
+  assert.equal(respell(other, reference), other);
+});
+
 test("the repair only adds WITH * between UNWIND and WHERE", () => {
   const { repairUnwind } = require("../repair");
   assert.equal(repairUnwind("UNWIND rows AS r\nWHERE r.n > 1\nRETURN r"), "UNWIND rows AS r\nWITH *\nWHERE r.n > 1\nRETURN r");

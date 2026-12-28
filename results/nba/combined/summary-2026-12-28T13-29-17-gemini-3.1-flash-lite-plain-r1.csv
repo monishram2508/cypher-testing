@@ -1,0 +1,2 @@
+model,provider,n,correct,exact,entity,complete,gen_errors,exec_errors,blocked,mean_latency_ms,mean_jaccard,mean_recall,correct_pct,exact_pct,entity_pct,complete_pct,exact_unknown,complete_unknown
+gemini-3.1-flash-lite,kaggle,257,140,137,167,170,0,7,0,1049,0.677,0.685,54.5%,53.3%,65.0%,66.1%,—,—
