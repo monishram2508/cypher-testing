@@ -1,0 +1,297 @@
+{
+  "at": "2026-12-28T16:48:41.411Z",
+  "round": "original",
+  "prompt": "samples",
+  "questions": 40,
+  "missing": 0,
+  "leaking": {
+    "claude-sonnet-5": [],
+    "gemini-3.1-flash-lite": [],
+    "gpt-5.4-nano": [],
+    "gpt-oss-120b": []
+  },
+  "all": [
+    {
+      "describer": "human",
+      "rewriter": "claude-sonnet-5",
+      "n": 40,
+      "correct": 37,
+      "exact": 31
+    },
+    {
+      "describer": "human",
+      "rewriter": "gemini-3.1-flash-lite",
+      "n": 40,
+      "correct": 32,
+      "exact": 32
+    },
+    {
+      "describer": "human",
+      "rewriter": "gpt-5.4-nano",
+      "n": 40,
+      "correct": 24,
+      "exact": 20
+    },
+    {
+      "describer": "human",
+      "rewriter": "gpt-oss-120b",
+      "n": 40,
+      "correct": 36,
+      "exact": 36
+    },
+    {
+      "describer": "claude-sonnet-5",
+      "rewriter": "claude-sonnet-5",
+      "n": 40,
+      "correct": 34,
+      "exact": 34
+    },
+    {
+      "describer": "claude-sonnet-5",
+      "rewriter": "gemini-3.1-flash-lite",
+      "n": 40,
+      "correct": 34,
+      "exact": 34
+    },
+    {
+      "describer": "claude-sonnet-5",
+      "rewriter": "gpt-5.4-nano",
+      "n": 40,
+      "correct": 31,
+      "exact": 27
+    },
+    {
+      "describer": "claude-sonnet-5",
+      "rewriter": "gpt-oss-120b",
+      "n": 40,
+      "correct": 30,
+      "exact": 30
+    },
+    {
+      "describer": "gemini-3.1-flash-lite",
+      "rewriter": "claude-sonnet-5",
+      "n": 40,
+      "correct": 36,
+      "exact": 33
+    },
+    {
+      "describer": "gemini-3.1-flash-lite",
+      "rewriter": "gemini-3.1-flash-lite",
+      "n": 40,
+      "correct": 36,
+      "exact": 35
+    },
+    {
+      "describer": "gemini-3.1-flash-lite",
+      "rewriter": "gpt-5.4-nano",
+      "n": 40,
+      "correct": 34,
+      "exact": 27
+    },
+    {
+      "describer": "gemini-3.1-flash-lite",
+      "rewriter": "gpt-oss-120b",
+      "n": 40,
+      "correct": 33,
+      "exact": 33
+    },
+    {
+      "describer": "gpt-5.4-nano",
+      "rewriter": "claude-sonnet-5",
+      "n": 40,
+      "correct": 34,
+      "exact": 32
+    },
+    {
+      "describer": "gpt-5.4-nano",
+      "rewriter": "gemini-3.1-flash-lite",
+      "n": 40,
+      "correct": 33,
+      "exact": 33
+    },
+    {
+      "describer": "gpt-5.4-nano",
+      "rewriter": "gpt-5.4-nano",
+      "n": 40,
+      "correct": 28,
+      "exact": 27
+    },
+    {
+      "describer": "gpt-5.4-nano",
+      "rewriter": "gpt-oss-120b",
+      "n": 40,
+      "correct": 31,
+      "exact": 31
+    },
+    {
+      "describer": "gpt-oss-120b",
+      "rewriter": "claude-sonnet-5",
+      "n": 40,
+      "correct": 36,
+      "exact": 32
+    },
+    {
+      "describer": "gpt-oss-120b",
+      "rewriter": "gemini-3.1-flash-lite",
+      "n": 40,
+      "correct": 36,
+      "exact": 36
+    },
+    {
+      "describer": "gpt-oss-120b",
+      "rewriter": "gpt-5.4-nano",
+      "n": 40,
+      "correct": 30,
+      "exact": 27
+    },
+    {
+      "describer": "gpt-oss-120b",
+      "rewriter": "gpt-oss-120b",
+      "n": 40,
+      "correct": 31,
+      "exact": 31
+    }
+  ],
+  "clean": [
+    {
+      "describer": "human",
+      "rewriter": "claude-sonnet-5",
+      "n": 40,
+      "correct": 37,
+      "exact": 31
+    },
+    {
+      "describer": "human",
+      "rewriter": "gemini-3.1-flash-lite",
+      "n": 40,
+      "correct": 32,
+      "exact": 32
+    },
+    {
+      "describer": "human",
+      "rewriter": "gpt-5.4-nano",
+      "n": 40,
+      "correct": 24,
+      "exact": 20
+    },
+    {
+      "describer": "human",
+      "rewriter": "gpt-oss-120b",
+      "n": 40,
+      "correct": 36,
+      "exact": 36
+    },
+    {
+      "describer": "claude-sonnet-5",
+      "rewriter": "claude-sonnet-5",
+      "n": 40,
+      "correct": 34,
+      "exact": 34
+    },
+    {
+      "describer": "claude-sonnet-5",
+      "rewriter": "gemini-3.1-flash-lite",
+      "n": 40,
+      "correct": 34,
+      "exact": 34
+    },
+    {
+      "describer": "claude-sonnet-5",
+      "rewriter": "gpt-5.4-nano",
+      "n": 40,
+      "correct": 31,
+      "exact": 27
+    },
+    {
+      "describer": "claude-sonnet-5",
+      "rewriter": "gpt-oss-120b",
+      "n": 40,
+      "correct": 30,
+      "exact": 30
+    },
+    {
+      "describer": "gemini-3.1-flash-lite",
+      "rewriter": "claude-sonnet-5",
+      "n": 40,
+      "correct": 36,
+      "exact": 33
+    },
+    {
+      "describer": "gemini-3.1-flash-lite",
+      "rewriter": "gemini-3.1-flash-lite",
+      "n": 40,
+      "correct": 36,
+      "exact": 35
+    },
+    {
+      "describer": "gemini-3.1-flash-lite",
+      "rewriter": "gpt-5.4-nano",
+      "n": 40,
+      "correct": 34,
+      "exact": 27
+    },
+    {
+      "describer": "gemini-3.1-flash-lite",
+      "rewriter": "gpt-oss-120b",
+      "n": 40,
+      "correct": 33,
+      "exact": 33
+    },
+    {
+      "describer": "gpt-5.4-nano",
+      "rewriter": "claude-sonnet-5",
+      "n": 40,
+      "correct": 34,
+      "exact": 32
+    },
+    {
+      "describer": "gpt-5.4-nano",
+      "rewriter": "gemini-3.1-flash-lite",
+      "n": 40,
+      "correct": 33,
+      "exact": 33
+    },
+    {
+      "describer": "gpt-5.4-nano",
+      "rewriter": "gpt-5.4-nano",
+      "n": 40,
+      "correct": 28,
+      "exact": 27
+    },
+    {
+      "describer": "gpt-5.4-nano",
+      "rewriter": "gpt-oss-120b",
+      "n": 40,
+      "correct": 31,
+      "exact": 31
+    },
+    {
+      "describer": "gpt-oss-120b",
+      "rewriter": "claude-sonnet-5",
+      "n": 40,
+      "correct": 36,
+      "exact": 32
+    },
+    {
+      "describer": "gpt-oss-120b",
+      "rewriter": "gemini-3.1-flash-lite",
+      "n": 40,
+      "correct": 36,
+      "exact": 36
+    },
+    {
+      "describer": "gpt-oss-120b",
+      "rewriter": "gpt-5.4-nano",
+      "n": 40,
+      "correct": 30,
+      "exact": 27
+    },
+    {
+      "describer": "gpt-oss-120b",
+      "rewriter": "gpt-oss-120b",
+      "n": 40,
+      "correct": 31,
+      "exact": 31
+    }
+  ]
+}

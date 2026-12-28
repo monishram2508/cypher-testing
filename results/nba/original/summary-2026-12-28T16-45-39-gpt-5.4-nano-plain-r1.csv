@@ -1,0 +1,2 @@
+model,provider,n,correct,exact,entity,complete,gen_errors,exec_errors,blocked,mean_latency_ms,mean_jaccard,mean_recall,correct_pct,exact_pct,entity_pct,complete_pct,exact_unknown,complete_unknown
+gpt-5.4-nano,kaggle,257,148,129,167,183,0,21,0,935,0.685,0.724,57.6%,50.2%,65.0%,71.2%,—,—

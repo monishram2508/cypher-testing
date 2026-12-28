@@ -338,13 +338,64 @@ Predictions, committed before either run:
   the describers, as from the original questions, because a description is made from
   the query itself. gpt-5.4-nano is the weakest describer and the weakest writer.
 
+**The weaker model.** 1,028 calls, no failed calls, $0.18, one run each. In brackets:
+after `tools/respell.js`.
+
+| Model | Original, plain | Original, structured | Combined, plain | Combined, structured |
+|---|---|---|---|---|
+| gpt-5.4-nano | 57.6% (67.3%) | 58.8% (69.6%) | 31.9% (37.0%) | 56.4% (65.4%) |
+| Lowest of the other three | 69.3% | 72.0% | 46.7% | 70.8% |
+
+- **The main finding holds for a weak model too.** It loses 25.7 points on `combined`
+  with the plain prompt: 72% -> 66% without an extra step, 48% -> 18% with one and
+  55% -> 15% with two or more.
+- **The last part of the prediction was wrong.** The structured prompt wins back 24.5 of
+  the 25.7 points, not less than half. The other two parts held.
+- **What stays weak is its Cypher.** On `original` with the structured prompt, 24 of its
+  answers do not run because of the way they are written, against 0, 2 and 6 for the
+  other three. The structured prompt fixes its layout mistakes (wrong direction,
+  endpoint or property), from 28 to 5, but not these (21 to 24).
+
+**The first round trip.** `original`, first 40 questions, samples prompt, 960 calls, no
+failed calls, $0.57. Correct queries out of 40:
+
+| Described by | claude-sonnet-5 writes | gemini-3.1-flash-lite writes | gpt-oss-120b writes | gpt-5.4-nano writes | All (160) |
+|---|---|---|---|---|---|
+| Original question | 37 | 32 | 36 | 24 | 129 |
+| claude-sonnet-5 | 34 | 34 | 30 | 31 | 129 |
+| gemini-3.1-flash-lite | 36 | 36 | 33 | 34 | 139 |
+| gpt-oss-120b | 36 | 36 | 31 | 30 | 133 |
+| gpt-5.4-nano | 34 | 33 | 31 | 28 | 126 |
+
+- **All four read Cypher about equally well.** The describers' totals are within chance of
+  each other and of the original questions. No description copied a schema name.
+- **Writing is what separates them.** Over all five sources gpt-5.4-nano writes 147 of 200
+  correctly, claude-sonnet-5 177 and gemini-3.1-flash-lite 171, both clearly more.
+  gpt-oss-120b's 161 is within chance of it.
+- **claude-sonnet-5 misreads `playsFor` as "currently plays for"** in 4 of the 11 queries
+  that use it without a year (n019, n021, n023, n039). Only 2 of 16 queries written from
+  those four descriptions are correct, against 8 from the original questions and 11 to 13
+  from the other models' descriptions. The describing prompt does not explain what counts
+  as current, although the writing prompt does.
+- **gpt-5.4-nano writes better from AI descriptions** (30.8 of 40 on average against 24).
+  They say exactly what to return. Asked "Who is the oldest player drafted by the Miami
+  Heat?", it lists every drafted player.
+- **The first part of the prediction was wrong.** claude-sonnet-5 and gpt-oss-120b write
+  fewer correct queries from the descriptions (35.0 against 37, within chance, and 31.3
+  against 36, just beyond it). gpt-5.4-nano is last on both sides as predicted, but as a
+  describer only within chance.
+
+Caveats: 40 questions and one run, so only large gaps count. The samples prompt was used
+because a description copies the exact spelling of names from the query, which the
+original question does not have.
+
 ## Next
 
-- The same comparison with weaker models. All three used so far are strong enough
-  to hide small effects.
-- Repeat the samples run twice, to see how much a score moves by itself.
-- First round trip run: seven models (without granite) on 40 questions is 2,520
-  calls, about $8.50. Without gemini-3-flash it is 1,920 calls, about $2.50.
-- Neo4j's public text2cypher-2025v1 benchmark, to test a second database.
+- Explain "current" in the describing prompt, then extend the round trip to all 257
+  questions.
+- A second CypherBench graph, such as `flight_accident` or `fictional_character`, to test
+  a second database. Neo4j's text2cypher-2025v1 fits less well: 2,310 of its 4,438 test
+  questions do not name the database they belong to.
+- `property-nodes` alone with the plain prompt.
 - Try telling the models the `UNWIND` rule in the prompt.
-- Repeat runs for the Groq models.
+- Later: repeat runs, first the samples prompt twice, then the Groq models.
