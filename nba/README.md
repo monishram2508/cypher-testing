@@ -102,6 +102,8 @@ The same as for the archive, minus its text about keywords, plus:
 
 - `property-nodes` changes only 15 of the 257 queries. Read
   it as a test of whether extra schema distracts a model.
+- `merged-labels` is a mild test. Only 10 of its 174 changed queries give another
+  answer without the `type` filter, because the relationship names stay clear.
 - 8,525 of the 10,223 `playsFor` links have no start year. The 16 questions
   that use years (8 name a year, 8 ask about current links) cover only the links
   that have a start year.

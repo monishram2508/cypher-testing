@@ -237,10 +237,29 @@ questions and graphs, one run each: 1,542 calls, no failed calls, $1.16.
 
 Caveat: one run per model and graph.
 
+**Vague labels (`merged-labels`), samples prompt.** 771 calls, no failed calls,
+$0.56, one run each.
+
+| Model | Original | Merged labels |
+|---|---|---|
+| claude-sonnet-5 | 85.6% | 85.6% |
+| gpt-oss-120b | 85.2% | 83.7% |
+| gemini-3.1-flash-lite | 75.1% | 75.1% |
+
+- **Vague labels cost nothing measurable**, but this is a mild test. Of the 174
+  queries that filter on `type`, only 10 give another answer without the filter.
+  Elsewhere the link already says what the node is: `playsPosition` can only lead
+  to a position.
+- On those 10 questions the models are right 29 times out of 30.
+- gemini-3.1-flash-lite leaves the filter out of 93 of the 174 and is still right
+  on 70 of them. The other two leave out 20 and 6.
+- Only the samples prompt was run here. The plain prompt, where `combined` lost 15
+  to 28 points, was not tried on `merged-labels`.
+
 ## Next
 
-- The `merged-labels` version with the samples prompt: vague labels are the one
-  design choice that `combined` does not contain. 771 calls, about $0.60.
+- A harder test of vagueness needs vague relationship names too, for example one
+  `relatedTo` link for division, position and award.
 - Repeat the samples run twice, to see how much a score moves by itself.
 - First round trip run: seven models (without granite) on 40 questions is 2,520
   calls, about $8.50. Without gemini-3-flash it is 1,920 calls, about $2.50.
