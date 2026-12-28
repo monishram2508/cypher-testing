@@ -46,6 +46,7 @@ npm test
 | `--models a,b` | Only these ids from `models.json` |
 | `--prompt plain` | Schema lists only (default) |
 | `--prompt structured` | Adds which labels each relationship connects and which properties each label has |
+| `--prompt samples` | `structured` plus up to three example values per text property (NBA only) |
 | `--prompt production` | The archive app's own prompt |
 | `--limit 5` | First N questions only |
 | `--tag name` | Added to the result file names |

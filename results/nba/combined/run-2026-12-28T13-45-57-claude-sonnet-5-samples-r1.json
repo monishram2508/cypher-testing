@@ -1,0 +1,366 @@
+{
+  "at": "2026-12-28T13:45:57.643Z",
+  "promptProfile": "samples",
+  "round": "combined",
+  "systemPrompt": "You are a Neo4j Cypher expert.\n          Convert the user's question into a single valid Cypher query.\n          \n          THIS DATABASE'S ACTUAL SCHEMA — use ONLY these:\n          Node labels: Team, Player, Venue, Division, Position, Award, Conference, Stint, DraftPick, AwardWin, Tenancy, Owner, Coach, Country, Place, School\n          Relationship types: hasStint, withTeam, hasDraftPick, madeBy, playsPosition, hasAwardWin, ofAward, hasTenancy, atVenue, partOfDivision, partOfConference, ownedBy, coachedBy, citizenOf, bornIn, attended\n          Property keys: name, inception_year, mass_kg, gender, date_of_birth, height_cm, nicknames, date_of_death, handedness, sport_number, start_year, end_year, year\n\n          Never invent labels or relationship types not listed above.\n\n          How the schema fits together. Relationships exist ONLY in these\n          directions and ONLY between these labels:\n            (:Tenancy)-[:atVenue]->(:Venue)\n            (:Player)-[:attended]->(:School)\n            (:Player)-[:bornIn]->(:Place)\n            (:Player)-[:citizenOf]->(:Country)\n            (:Team)-[:coachedBy]->(:Coach)\n            (:Player)-[:hasAwardWin]->(:AwardWin)\n            (:Player)-[:hasDraftPick]->(:DraftPick)\n            (:Player)-[:hasStint]->(:Stint)\n            (:Team)-[:hasTenancy]->(:Tenancy)\n            (:DraftPick)-[:madeBy]->(:Team)\n            (:AwardWin)-[:ofAward]->(:Award)\n            (:Team)-[:ownedBy]->(:Owner)\n            (:Division)-[:partOfConference]->(:Conference)\n            (:Team)-[:partOfDivision]->(:Division)\n            (:Player)-[:playsPosition]->(:Position)\n            (:Stint)-[:withTeam]->(:Team)\n\n          Properties each label actually has:\n            Award: name\n            AwardWin: year\n            Coach: name\n            Conference: name\n            Country: name\n            Division: name\n            DraftPick: year\n            Owner: name\n            Place: name\n            Player: date_of_birth, date_of_death, gender, handedness, height_cm, mass_kg, name, nicknames\n            Position: name\n            School: name\n            Stint: end_year, sport_number, start_year\n            Team: inception_year, name\n            Tenancy: end_year, start_year\n            Venue: name\n\n          How text values are written, with up to three examples each:\n            Award, name: \"ACB Most Valuable Player Award\", \"All-NBA Team\", \"Associated Press Athlete of the Year\"\n            Coach, name: \"Brad Stevens\", \"Brett Brown\", \"Darvin Ham\"\n            Conference, name: \"Eastern Conference\", \"Western Conference\"\n            Country, name: \"Antigua and Barbuda\", \"Argentina\", \"Australia\"\n            Division, name: \"Atlantic Division\", \"Central Division\", \"Northwest Division\"\n            Owner, name: \"Bob Breitbard\", \"Dan Gilbert\", \"David Blitzer\"\n            Place, name: \"Abbeville\", \"Aberdeen\", \"Abilene\"\n            Player, gender: \"female\", \"male\"\n            Player, handedness: \"left-handedness\", \"right-handedness\"\n            Player, name: \"A. C. Green\", \"A. J. Guyton\", \"A. J. Price\"\n            Player, nicknames: \"'Nute Bol\", \"A-Train\", \"A.D.\"\n            Position, name: \"center\", \"forward-center\", \"point forward\"\n            School, name: \"A&M Consolidated High School\", \"A. H. Parker High School\", \"A. N. Myer Secondary School\"\n            Team, name: \"Atlanta Hawks\", \"Boston Celtics\", \"Brooklyn Nets\"\n            Venue, name: \"69th Regiment Armory\", \"ARCO Arena\", \"ARCO Arena I\"\n\n          Return exactly what the question asks for — if it asks for a count or\n          an average, return that value, not the underlying nodes.\n          Return ONLY the Cypher query, no explanation, no markdown, no backticks.\n\n          Conventions for this database:\n          - Something is current when it has a start_year and no end_year.\n            Without a start_year, its dates are unknown.\n          - Return one row per result, holding the values the question asks\n            for rather than whole nodes or lists.",
+  "dryRun": false,
+  "goldCount": 257,
+  "models": [
+    "claude-sonnet-5"
+  ],
+  "schema": {
+    "labels": [
+      "Team",
+      "Player",
+      "Venue",
+      "Division",
+      "Position",
+      "Award",
+      "Conference",
+      "Stint",
+      "DraftPick",
+      "AwardWin",
+      "Tenancy",
+      "Owner",
+      "Coach",
+      "Country",
+      "Place",
+      "School"
+    ],
+    "relationshipTypes": [
+      "hasStint",
+      "withTeam",
+      "hasDraftPick",
+      "madeBy",
+      "playsPosition",
+      "hasAwardWin",
+      "ofAward",
+      "hasTenancy",
+      "atVenue",
+      "partOfDivision",
+      "partOfConference",
+      "ownedBy",
+      "coachedBy",
+      "citizenOf",
+      "bornIn",
+      "attended"
+    ],
+    "propertyKeys": [
+      "name",
+      "inception_year",
+      "mass_kg",
+      "gender",
+      "date_of_birth",
+      "height_cm",
+      "nicknames",
+      "date_of_death",
+      "handedness",
+      "sport_number",
+      "start_year",
+      "end_year",
+      "year"
+    ],
+    "patterns": [
+      [
+        "Tenancy",
+        "atVenue",
+        "Venue"
+      ],
+      [
+        "Player",
+        "attended",
+        "School"
+      ],
+      [
+        "Player",
+        "bornIn",
+        "Place"
+      ],
+      [
+        "Player",
+        "citizenOf",
+        "Country"
+      ],
+      [
+        "Team",
+        "coachedBy",
+        "Coach"
+      ],
+      [
+        "Player",
+        "hasAwardWin",
+        "AwardWin"
+      ],
+      [
+        "Player",
+        "hasDraftPick",
+        "DraftPick"
+      ],
+      [
+        "Player",
+        "hasStint",
+        "Stint"
+      ],
+      [
+        "Team",
+        "hasTenancy",
+        "Tenancy"
+      ],
+      [
+        "DraftPick",
+        "madeBy",
+        "Team"
+      ],
+      [
+        "AwardWin",
+        "ofAward",
+        "Award"
+      ],
+      [
+        "Team",
+        "ownedBy",
+        "Owner"
+      ],
+      [
+        "Division",
+        "partOfConference",
+        "Conference"
+      ],
+      [
+        "Team",
+        "partOfDivision",
+        "Division"
+      ],
+      [
+        "Player",
+        "playsPosition",
+        "Position"
+      ],
+      [
+        "Stint",
+        "withTeam",
+        "Team"
+      ]
+    ],
+    "labelProperties": {
+      "Award": [
+        "name"
+      ],
+      "AwardWin": [
+        "year"
+      ],
+      "Coach": [
+        "name"
+      ],
+      "Conference": [
+        "name"
+      ],
+      "Country": [
+        "name"
+      ],
+      "Division": [
+        "name"
+      ],
+      "DraftPick": [
+        "year"
+      ],
+      "Owner": [
+        "name"
+      ],
+      "Place": [
+        "name"
+      ],
+      "Player": [
+        "date_of_birth",
+        "date_of_death",
+        "gender",
+        "handedness",
+        "height_cm",
+        "mass_kg",
+        "name",
+        "nicknames"
+      ],
+      "Position": [
+        "name"
+      ],
+      "School": [
+        "name"
+      ],
+      "Stint": [
+        "end_year",
+        "sport_number",
+        "start_year"
+      ],
+      "Team": [
+        "inception_year",
+        "name"
+      ],
+      "Tenancy": [
+        "end_year",
+        "start_year"
+      ],
+      "Venue": [
+        "name"
+      ]
+    },
+    "propertyTypes": {
+      "Award": {
+        "name": "STRING"
+      },
+      "AwardWin": {
+        "year": "INTEGER"
+      },
+      "Coach": {
+        "name": "STRING"
+      },
+      "Conference": {
+        "name": "STRING"
+      },
+      "Country": {
+        "name": "STRING"
+      },
+      "Division": {
+        "name": "STRING"
+      },
+      "DraftPick": {
+        "year": "INTEGER"
+      },
+      "Owner": {
+        "name": "STRING"
+      },
+      "Place": {
+        "name": "STRING"
+      },
+      "Player": {
+        "date_of_birth": "DATE",
+        "date_of_death": "DATE",
+        "gender": "STRING",
+        "handedness": "STRING",
+        "height_cm": "FLOAT",
+        "mass_kg": "FLOAT",
+        "name": "STRING",
+        "nicknames": "LIST"
+      },
+      "Position": {
+        "name": "STRING"
+      },
+      "School": {
+        "name": "STRING"
+      },
+      "Stint": {
+        "end_year": "INTEGER",
+        "sport_number": "INTEGER",
+        "start_year": "INTEGER"
+      },
+      "Team": {
+        "inception_year": "INTEGER",
+        "name": "STRING"
+      },
+      "Tenancy": {
+        "end_year": "INTEGER",
+        "start_year": "INTEGER"
+      },
+      "Venue": {
+        "name": "STRING"
+      }
+    },
+    "relationshipProperties": {},
+    "samples": {
+      "Award, name": [
+        "ACB Most Valuable Player Award",
+        "All-NBA Team",
+        "Associated Press Athlete of the Year"
+      ],
+      "Coach, name": [
+        "Brad Stevens",
+        "Brett Brown",
+        "Darvin Ham"
+      ],
+      "Conference, name": [
+        "Eastern Conference",
+        "Western Conference"
+      ],
+      "Country, name": [
+        "Antigua and Barbuda",
+        "Argentina",
+        "Australia"
+      ],
+      "Division, name": [
+        "Atlantic Division",
+        "Central Division",
+        "Northwest Division"
+      ],
+      "Owner, name": [
+        "Bob Breitbard",
+        "Dan Gilbert",
+        "David Blitzer"
+      ],
+      "Place, name": [
+        "Abbeville",
+        "Aberdeen",
+        "Abilene"
+      ],
+      "Player, gender": [
+        "female",
+        "male"
+      ],
+      "Player, handedness": [
+        "left-handedness",
+        "right-handedness"
+      ],
+      "Player, name": [
+        "A. C. Green",
+        "A. J. Guyton",
+        "A. J. Price"
+      ],
+      "Player, nicknames": [
+        "'Nute Bol",
+        "A-Train",
+        "A.D."
+      ],
+      "Position, name": [
+        "center",
+        "forward-center",
+        "point forward"
+      ],
+      "School, name": [
+        "A&M Consolidated High School",
+        "A. H. Parker High School",
+        "A. N. Myer Secondary School"
+      ],
+      "Team, name": [
+        "Atlanta Hawks",
+        "Boston Celtics",
+        "Brooklyn Nets"
+      ],
+      "Venue, name": [
+        "69th Regiment Armory",
+        "ARCO Arena",
+        "ARCO Arena I"
+      ]
+    }
+  },
+  "summary": [
+    {
+      "model": "claude-sonnet-5",
+      "provider": "kaggle",
+      "n": 257,
+      "correct": 226,
+      "exact": 199,
+      "entity": 236,
+      "complete": 249,
+      "gen_errors": 0,
+      "exec_errors": 0,
+      "blocked": 0,
+      "mean_latency_ms": 1865,
+      "mean_jaccard": "0.961",
+      "mean_recall": "0.984",
+      "correct_pct": "87.9%",
+      "exact_pct": "77.4%",
+      "entity_pct": "91.8%",
+      "complete_pct": "96.9%",
+      "exact_unknown": "—",
+      "complete_unknown": "—"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+model,provider,n,correct,exact,entity,complete,gen_errors,exec_errors,blocked,mean_latency_ms,mean_jaccard,mean_recall,correct_pct,exact_pct,entity_pct,complete_pct,exact_unknown,complete_unknown
+claude-sonnet-5,kaggle,257,220,188,237,246,0,1,0,1559,0.957,0.972,85.6%,73.2%,92.2%,95.7%,—,—

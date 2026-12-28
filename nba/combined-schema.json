@@ -254,5 +254,79 @@
       "name": "STRING"
     }
   },
-  "relationshipProperties": {}
+  "relationshipProperties": {},
+  "samples": {
+    "Award, name": [
+      "ACB Most Valuable Player Award",
+      "All-NBA Team",
+      "Associated Press Athlete of the Year"
+    ],
+    "Coach, name": [
+      "Brad Stevens",
+      "Brett Brown",
+      "Darvin Ham"
+    ],
+    "Conference, name": [
+      "Eastern Conference",
+      "Western Conference"
+    ],
+    "Country, name": [
+      "Antigua and Barbuda",
+      "Argentina",
+      "Australia"
+    ],
+    "Division, name": [
+      "Atlantic Division",
+      "Central Division",
+      "Northwest Division"
+    ],
+    "Owner, name": [
+      "Bob Breitbard",
+      "Dan Gilbert",
+      "David Blitzer"
+    ],
+    "Place, name": [
+      "Abbeville",
+      "Aberdeen",
+      "Abilene"
+    ],
+    "Player, gender": [
+      "female",
+      "male"
+    ],
+    "Player, handedness": [
+      "left-handedness",
+      "right-handedness"
+    ],
+    "Player, name": [
+      "A. C. Green",
+      "A. J. Guyton",
+      "A. J. Price"
+    ],
+    "Player, nicknames": [
+      "'Nute Bol",
+      "A-Train",
+      "A.D."
+    ],
+    "Position, name": [
+      "center",
+      "forward-center",
+      "point forward"
+    ],
+    "School, name": [
+      "A&M Consolidated High School",
+      "A. H. Parker High School",
+      "A. N. Myer Secondary School"
+    ],
+    "Team, name": [
+      "Atlanta Hawks",
+      "Boston Celtics",
+      "Brooklyn Nets"
+    ],
+    "Venue, name": [
+      "69th Regiment Armory",
+      "ARCO Arena",
+      "ARCO Arena I"
+    ]
+  }
 }

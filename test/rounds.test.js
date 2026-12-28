@@ -16,9 +16,24 @@ test("the archive prompts are still exactly the ones used in round 2", () => {
   runs.forEach((r) => assert.equal(buildPrompt(r.promptProfile, r.schema, ROUNDS.hard), r.systemPrompt));
 });
 
+test("the NBA prompts are still exactly the ones used in the saved runs", () => {
+  for (const version of ["original", "combined"]) {
+    const { results } = ROUNDS[version];
+    const runs = fs.readdirSync(path.join(ROOT, results)).filter((f) => /^run-/.test(f)).map((f) => loadJson(`${results}/${f}`));
+    assert.ok(runs.length >= 6);
+    runs.forEach((r) => assert.equal(buildPrompt(r.promptProfile, r.schema, ROUNDS[version]), r.systemPrompt));
+  }
+});
+
+test("the samples prompt shows how names are written and needs saved values", () => {
+  assert.match(buildPrompt("samples", ...nba("original")), /Position, name: "center", /);
+  assert.match(buildPrompt("samples", ...nba("merged-labels")), /Entity with type Position, name: "center", /);
+  assert.throws(() => buildPrompt("samples", loadJson(ROUNDS.hard.schema), ROUNDS.hard), /sample values/);
+});
+
 test("the NBA prompts carry nothing about the archive", () => {
   for (const version of Object.keys(VERSIONS)) {
-    for (const name of ["plain", "structured"]) {
+    for (const name of ["plain", "structured", "samples"]) {
       assert.doesNotMatch(buildPrompt(name, ...nba(version)), /keyword|Work\b|magazine|genre/i);
     }
   }

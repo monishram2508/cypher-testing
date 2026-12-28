@@ -107,8 +107,19 @@ async function load(version) {
   return connect({ uri: SERVER, username: "neo4j", password, database: "neo4j" });
 }
 
+// The first three values of every text property, alphabetically, so that nobody picks them to suit the questions.
+async function sampleValues(db) {
+  const r = await runRead(db, `MATCH (n) UNWIND keys(n) AS key
+    WITH labels(n)[0] + coalesce(" with type " + n.type, "") AS owner, key, CASE WHEN n[key] IS :: LIST<STRING> THEN n[key] ELSE [n[key]] END AS values
+    UNWIND values AS value
+    WITH DISTINCT owner, key, value WHERE key <> "type" AND value IS :: STRING ORDER BY owner, key, value
+    RETURN owner, key, collect(value)[..3] AS values ORDER BY owner, key`);
+  if (!r.ok) throw new Error(`sample query failed: ${r.error}`);
+  return Object.fromEntries(r.records.map((x) => [`${x.get("owner")}, ${x.get("key")}`, x.get("values")]));
+}
+
 async function saveVersion(version, db, questions) {
-  const schema = await fetchSchema(db);
+  const schema = { ...await fetchSchema(db), samples: await sampleValues(db) };
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, `${version}-schema.json`), JSON.stringify(schema, null, 2) + "\n");
   fs.writeFileSync(path.join(OUT, `${version}.jsonl`), questions.filter((q) => !NOT_ASKED.has(q.id)).map(({ published, ...q }) => JSON.stringify(q)).join("\n") + "\n");

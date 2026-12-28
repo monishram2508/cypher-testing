@@ -205,10 +205,43 @@ spelling.
 Caveats: one run per model and prompt. The respelt scores use the reference
 query's spelling, so they show what is lost, not what a model would score.
 
+## 2026-12-28, last: the same run with example names
+
+New prompt, `--prompt samples`: the structured prompt plus up to three example
+values for each text property, the first three alphabetically. Same models,
+questions and graphs, one run each: 1,542 calls, no failed calls, $1.16.
+
+| Model | Original, structured | Original, samples | Combined, structured | Combined, samples |
+|---|---|---|---|---|
+| claude-sonnet-5 | 72.0% | 85.6% | 70.8% | 87.9% |
+| gpt-oss-120b | 76.7% | 85.2% | 76.7% | 86.4% |
+| gemini-3.1-flash-lite | 72.4% | 75.1% | 77.0% | 82.9% |
+
+- **Examples nearly remove the misspelt names.** On `original` they fall from 103
+  wrong answers to 6 over the three models. The gain is clear in five of the six
+  cases. gemini-3.1-flash-lite on `original` is within chance.
+- **It is the writing style that helps, not the answers.** On the 205 questions
+  that use none of the example names, every score still rises, by 3 to 14 points.
+- **The complex schema still costs nothing** once it is explained. All three
+  models score higher on it, though only gemini-3.1-flash-lite clearly so. One
+  reason: it counts each player once (`DISTINCT`) in 48 of the 85 questions that
+  need it on `combined`, but in 25 on `original`. There, nothing in the path
+  shows that a player can join the same team twice.
+- **claude-sonnet-5 and gpt-oss-120b cannot be told apart** on either graph.
+- **What all three still miss on `original`** (23 questions, read one by one): 8
+  merge different players who share a name (58 players share 28 names), 5 return
+  owners or nicknames as a list instead of one row each, 4 count repeated awards
+  or stints, 4 leave out the team or player asked about, 1 drops the sign of a
+  difference and 1 gives a date instead of a year. Several of these are open to
+  interpretation, so 100% is not a realistic target.
+
+Caveat: one run per model and graph.
+
 ## Next
 
-- Show the models how names are stored, for example a few sample values per
-  property, and repeat the NBA run.
+- The `merged-labels` version with the samples prompt: vague labels are the one
+  design choice that `combined` does not contain. 771 calls, about $0.60.
+- Repeat the samples run twice, to see how much a score moves by itself.
 - First round trip run: seven models (without granite) on 40 questions is 2,520
   calls, about $8.50. Without gemini-3-flash it is 1,920 calls, about $2.50.
 - Neo4j's public text2cypher-2025v1 benchmark, to test a second database.

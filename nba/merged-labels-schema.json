@@ -137,5 +137,79 @@
     "receivesAward": {
       "year": "INTEGER"
     }
+  },
+  "samples": {
+    "Entity with type Award, name": [
+      "ACB Most Valuable Player Award",
+      "All-NBA Team",
+      "Associated Press Athlete of the Year"
+    ],
+    "Entity with type Conference, name": [
+      "Eastern Conference",
+      "Western Conference"
+    ],
+    "Entity with type Division, name": [
+      "Atlantic Division",
+      "Central Division",
+      "Northwest Division"
+    ],
+    "Entity with type Position, name": [
+      "center",
+      "forward-center",
+      "point forward"
+    ],
+    "Entity with type Venue, name": [
+      "69th Regiment Armory",
+      "ARCO Arena",
+      "ARCO Arena I"
+    ],
+    "Player, country_of_citizenship": [
+      "Antigua and Barbuda",
+      "Argentina",
+      "Australia"
+    ],
+    "Player, gender": [
+      "female",
+      "male"
+    ],
+    "Player, handedness": [
+      "left-handedness",
+      "right-handedness"
+    ],
+    "Player, name": [
+      "A. C. Green",
+      "A. J. Guyton",
+      "A. J. Price"
+    ],
+    "Player, nicknames": [
+      "'Nute Bol",
+      "A-Train",
+      "A.D."
+    ],
+    "Player, place_of_birth": [
+      "Abbeville",
+      "Aberdeen",
+      "Abilene"
+    ],
+    "Player, schools_attended": [
+      "A&M Consolidated High School",
+      "A. H. Parker High School",
+      "A. N. Myer Secondary School"
+    ],
+    "Team, head_coach": [
+      "Brad Stevens",
+      "Brett Brown",
+      "Darvin Ham"
+    ],
+    "Team, name": [
+      "Atlanta Hawks",
+      "Boston Celtics",
+      "Brooklyn Nets"
+    ],
+    "Team, owners": [
+      "Bob Breitbard",
+      "Dan Gilbert",
+      "David Blitzer"
+    ]
   }
 }

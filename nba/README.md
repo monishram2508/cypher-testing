@@ -91,8 +91,11 @@ The same as for the archive, minus its text about keywords, plus:
 
 - **Structured prompt:** which relationship holds which property. Without it, the
   years would only be visible in the versions with middle nodes.
-- **`merged-labels`, both prompts:** the possible `type` values.
-- **All versions, both prompts:** something is current when it has a start year
+- **Samples prompt:** the structured prompt plus the first three values of each
+  text property, alphabetically, so a model can see that a position is written
+  `point forward`, not "Point Forward". `node tools/nba.js check` saves them in the schema files.
+- **`merged-labels`, all prompts:** the possible `type` values.
+- **All versions, all prompts:** something is current when it has a start year
   and no end year, and without a start year its dates are unknown.
 
 ## Limits
