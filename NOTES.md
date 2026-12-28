@@ -310,7 +310,10 @@ fact is stored several steps away and the prompt does not show the steps.
 - The same comparison with weaker models. All three used so far are strong enough
   to hide small effects.
 - `middle-nodes` alone with the plain prompt, to confirm the cause directly: the
-  split above was made after seeing the results.
+  split above was made after seeing the results. Prediction, written before the
+  run: each model scores at least 10 points below its plain score on `original`,
+  the loss grows with the number of extra steps, and questions without an extra
+  step lose less than 5 points.
 - Repeat the samples run twice, to see how much a score moves by itself.
 - First round trip run: seven models (without granite) on 40 questions is 2,520
   calls, about $8.50. Without gemini-3-flash it is 1,920 calls, about $2.50.
