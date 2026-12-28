@@ -1,6 +1,6 @@
 # NBA schema versions
 
-Five databases hold the same NBA facts and are asked the same 257 CypherBench
+Six databases hold the same NBA facts and are asked the same 257 CypherBench
 questions. Only the layout changes. A score difference between them therefore
 points to the schema, not to the data or the questions.
 
@@ -9,11 +9,12 @@ points to the schema, not to the data or the questions.
 | `original` | 7 | 7 | 4,327 | 0 | CypherBench's own schema, the baseline |
 | `middle-nodes` | 11 | 11 | 18,155 | 178 | Longer paths |
 | `property-nodes` | 12 | 12 | 8,429 | 15 | A bigger schema that most questions do not need |
-| `merged-labels` | 3 | 7 | 4,327 | 174 | Vague labels: the model must filter on `type` |
+| `merged-labels` | 3 | 7 | 4,327 | 174 | Vague labels, clear relationship names |
+| `vague-links` | 3 | 3 | 4,327 | 174 | Vague labels and vague relationship names: the model must filter on `type` |
 | `combined` | 16 | 16 | 22,257 | 183 | The most complex: `middle-nodes` plus `property-nodes` |
 
 CypherBench has 270 questions for this graph, and every rewritten query returns
-the published answer: 270 of 270 in all five versions. Check it again with
+the published answer: 270 of 270 in all six versions. Check it again with
 `node tools/nba.js check`. 13 of the 270 are then left out (see below).
 
 ## Running models on a version
@@ -56,6 +57,10 @@ nodes. Team: `coachedBy` → `Coach`, `ownedBy` → `Owner`. Player: `citizenOf`
 **`merged-labels`**: `Venue`, `Division`, `Position`, `Award` and `Conference`
 become one label, `Entity`, with the old label kept in `type`.
 
+**`vague-links`**: `merged-labels`, plus one name, `relatedTo`, for the five
+relationships that lead to an `Entity`: `hasHomeVenue`, `partOfDivision`,
+`playsPosition`, `receivesAward` and `partOfConference`.
+
 **`combined`**: `middle-nodes` and `property-nodes` together.
 
 ## The same fact in different layouts
@@ -72,6 +77,7 @@ become one label, `Entity`, with the old label kept in `type`.
 // Teams in the Southeast Division
 (:Team)-[:partOfDivision]->(:Division {name: 'Southeast Division'})           // original
 (:Team)-[:partOfDivision]->(:Entity {type: 'Division', name: 'Southeast Division'})  // merged-labels
+(:Team)-[:relatedTo]->(:Entity {type: 'Division', name: 'Southeast Division'})       // vague-links
 ```
 
 ## The 13 questions left out
@@ -94,7 +100,7 @@ The same as for the archive, minus its text about keywords, plus:
 - **Samples prompt:** the structured prompt plus the first three values of each
   text property, alphabetically, so a model can see that a position is written
   `point forward`, not "Point Forward". `node tools/nba.js check` saves them in the schema files.
-- **`merged-labels`, all prompts:** the possible `type` values.
+- **`merged-labels` and `vague-links`, all prompts:** the possible `type` values.
 - **All versions, all prompts:** something is current when it has a start year
   and no end year, and without a start year its dates are unknown.
 
@@ -103,7 +109,8 @@ The same as for the archive, minus its text about keywords, plus:
 - `property-nodes` changes only 15 of the 257 queries. Read
   it as a test of whether extra schema distracts a model.
 - `merged-labels` is a mild test. Only 10 of its 174 changed queries give another
-  answer without the `type` filter, because the relationship names stay clear.
+  answer without the `type` filter, because the relationship names stay clear. In
+  `vague-links` it is 76 of 174.
 - 8,525 of the 10,223 `playsFor` links have no start year. The 16 questions
   that use years (8 name a year, 8 ask about current links) cover only the links
   that have a start year.

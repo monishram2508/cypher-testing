@@ -9,7 +9,7 @@ generated query is run on the database and its rows are compared with a checked
 reference query.
 
 Research log: `NOTES.md`. There are two rounds on the archive, and the same scripts
-also run on [five versions of an NBA graph](#nba-graph):
+also run on [six versions of an NBA graph](#nba-graph):
 
 | Round | Questions | Marking | Results |
 |---|---|---|---|
@@ -42,7 +42,7 @@ npm test
 | Flag | Effect |
 |---|---|
 | `--round first` | Use the first round's questions (default: `hard`) |
-| `--round combined` | Use an NBA version: `original`, `middle-nodes`, `property-nodes`, `merged-labels` or `combined` |
+| `--round combined` | Use an NBA version: `original`, `middle-nodes`, `property-nodes`, `merged-labels`, `vague-links` or `combined` |
 | `--models a,b` | Only these ids from `models.json` |
 | `--prompt plain` | Schema lists only (default) |
 | `--prompt structured` | Adds which labels each relationship connects and which properties each label has |
@@ -235,7 +235,7 @@ exported copy.
 
 ## NBA graph
 
-CypherBench's NBA graph in five schema versions, described in
+CypherBench's NBA graph in six schema versions, described in
 [nba/README.md](nba/README.md). It needs Docker running and about 1.5 GB of
 memory. Download the data once (17 MB):
 

@@ -258,8 +258,10 @@ $0.56, one run each.
 
 ## Next
 
-- A harder test of vagueness needs vague relationship names too, for example one
-  `relatedTo` link for division, position and award.
+- Run the new `vague-links` version with the samples prompt. It is
+  `merged-labels` with one name, `relatedTo`, for the five relationships that lead
+  to an `Entity`. All 270 answers match, and 76 of the 174 changed queries now
+  depend on the `type` filter instead of 10. 771 calls, about $0.60.
 - Repeat the samples run twice, to see how much a score moves by itself.
 - First round trip run: seven models (without granite) on 40 questions is 2,520
   calls, about $8.50. Without gemini-3-flash it is 1,920 calls, about $2.50.

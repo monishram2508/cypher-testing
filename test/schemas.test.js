@@ -55,6 +55,15 @@ test("merged labels keep the old label as a type, with and without a name filter
   );
 });
 
+test("vague links share one name, keep their properties and leave the other links alone", () => {
+  const withYear = { ...graph, rels: [...graph.rels, { a: "p", type: "receivesAward", b: "a", props: { year: 1999 } }] };
+  assert.deepEqual(applyGraph("vague-links", withYear).rels.map((r) => [r.type, r.props]), [["playsFor", { start_year: 1990 }], ["relatedTo", {}], ["relatedTo", { year: 1999 }]]);
+  assert.equal(
+    applyCypher("vague-links", "MATCH (n:Team)<-[r0:playsFor]-(m0:Player)-[r1:receivesAward]->(m1:Award {name: 'MVP'}) WHERE r1.year = 1999 RETURN n.name"),
+    "MATCH (n:Team)<-[r0:playsFor]-(m0:Player)-[r1:relatedTo]->(m1:Entity {type: 'Award', name: 'MVP'}) WHERE r1.year = 1999 RETURN n.name"
+  );
+});
+
 test("every version leaves its input untouched", () => {
   const before = structuredClone(graph);
   Object.keys(VERSIONS).forEach((v) => applyGraph(v, graph));

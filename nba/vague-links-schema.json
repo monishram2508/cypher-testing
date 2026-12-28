@@ -1,0 +1,199 @@
+{
+  "labels": [
+    "Team",
+    "Player",
+    "Entity"
+  ],
+  "relationshipTypes": [
+    "playsFor",
+    "draftedBy",
+    "relatedTo"
+  ],
+  "propertyKeys": [
+    "name",
+    "head_coach",
+    "inception_year",
+    "owners",
+    "place_of_birth",
+    "mass_kg",
+    "schools_attended",
+    "gender",
+    "country_of_citizenship",
+    "date_of_birth",
+    "height_cm",
+    "nicknames",
+    "date_of_death",
+    "handedness",
+    "type",
+    "sport_number",
+    "start_year",
+    "end_year",
+    "year"
+  ],
+  "patterns": [
+    [
+      "Player",
+      "draftedBy",
+      "Team"
+    ],
+    [
+      "Player",
+      "playsFor",
+      "Team"
+    ],
+    [
+      "Entity",
+      "relatedTo",
+      "Entity"
+    ],
+    [
+      "Player",
+      "relatedTo",
+      "Entity"
+    ],
+    [
+      "Team",
+      "relatedTo",
+      "Entity"
+    ]
+  ],
+  "labelProperties": {
+    "Entity": [
+      "name",
+      "type"
+    ],
+    "Player": [
+      "country_of_citizenship",
+      "date_of_birth",
+      "date_of_death",
+      "gender",
+      "handedness",
+      "height_cm",
+      "mass_kg",
+      "name",
+      "nicknames",
+      "place_of_birth",
+      "schools_attended"
+    ],
+    "Team": [
+      "head_coach",
+      "inception_year",
+      "name",
+      "owners"
+    ]
+  },
+  "propertyTypes": {
+    "Entity": {
+      "name": "STRING",
+      "type": "STRING"
+    },
+    "Player": {
+      "country_of_citizenship": "LIST",
+      "date_of_birth": "DATE",
+      "date_of_death": "DATE",
+      "gender": "STRING",
+      "handedness": "STRING",
+      "height_cm": "FLOAT",
+      "mass_kg": "FLOAT",
+      "name": "STRING",
+      "nicknames": "LIST",
+      "place_of_birth": "STRING",
+      "schools_attended": "LIST"
+    },
+    "Team": {
+      "head_coach": "STRING",
+      "inception_year": "INTEGER",
+      "name": "STRING",
+      "owners": "LIST"
+    }
+  },
+  "relationshipProperties": {
+    "draftedBy": {
+      "year": "INTEGER"
+    },
+    "playsFor": {
+      "end_year": "INTEGER",
+      "sport_number": "INTEGER",
+      "start_year": "INTEGER"
+    },
+    "relatedTo": {
+      "end_year": "INTEGER",
+      "start_year": "INTEGER",
+      "year": "INTEGER"
+    }
+  },
+  "samples": {
+    "Entity with type Award, name": [
+      "ACB Most Valuable Player Award",
+      "All-NBA Team",
+      "Associated Press Athlete of the Year"
+    ],
+    "Entity with type Conference, name": [
+      "Eastern Conference",
+      "Western Conference"
+    ],
+    "Entity with type Division, name": [
+      "Atlantic Division",
+      "Central Division",
+      "Northwest Division"
+    ],
+    "Entity with type Position, name": [
+      "center",
+      "forward-center",
+      "point forward"
+    ],
+    "Entity with type Venue, name": [
+      "69th Regiment Armory",
+      "ARCO Arena",
+      "ARCO Arena I"
+    ],
+    "Player, country_of_citizenship": [
+      "Antigua and Barbuda",
+      "Argentina",
+      "Australia"
+    ],
+    "Player, gender": [
+      "female",
+      "male"
+    ],
+    "Player, handedness": [
+      "left-handedness",
+      "right-handedness"
+    ],
+    "Player, name": [
+      "A. C. Green",
+      "A. J. Guyton",
+      "A. J. Price"
+    ],
+    "Player, nicknames": [
+      "'Nute Bol",
+      "A-Train",
+      "A.D."
+    ],
+    "Player, place_of_birth": [
+      "Abbeville",
+      "Aberdeen",
+      "Abilene"
+    ],
+    "Player, schools_attended": [
+      "A&M Consolidated High School",
+      "A. H. Parker High School",
+      "A. N. Myer Secondary School"
+    ],
+    "Team, head_coach": [
+      "Brad Stevens",
+      "Brett Brown",
+      "Darvin Ham"
+    ],
+    "Team, name": [
+      "Atlanta Hawks",
+      "Boston Celtics",
+      "Brooklyn Nets"
+    ],
+    "Team, owners": [
+      "Bob Breitbard",
+      "Dan Gilbert",
+      "David Blitzer"
+    ]
+  }
+}
