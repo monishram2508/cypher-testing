@@ -256,12 +256,34 @@ $0.56, one run each.
 - Only the samples prompt was run here. The plain prompt, where `combined` lost 15
   to 28 points, was not tried on `merged-labels`.
 
+**Vague labels and links (`vague-links`), samples prompt.** A new, harder version:
+`merged-labels` with one name, `relatedTo`, for the five relationships that lead to
+an `Entity`. All 270 answers match, and 76 of the 174 changed queries now depend on
+the `type` filter instead of 10. 771 calls, no failed calls, $0.59, one run each.
+
+| Model | Original | Merged labels | Vague links |
+|---|---|---|---|
+| claude-sonnet-5 | 85.6% | 85.6% | 86.4% |
+| gpt-oss-120b | 85.2% | 83.7% | 84.4% |
+| gemini-3.1-flash-lite | 75.1% | 75.1% | 74.7% |
+
+- **Still no measurable cost.** Every difference is within chance, also on the 76
+  questions that depend on the filter alone.
+- **Models filter on `type` when they have to.** They did so in 227 of the 228
+  answers to those 76 questions. gemini-3.1-flash-lite, which used the filter in 81
+  of 174 queries on `merged-labels`, used it in 148 here.
+- **What does break is a path the prompt no longer shows.** Teams reach a conference
+  only through their division, but the prompt just says that an `Entity` is related
+  to an `Entity`. Both questions that need that path (n018, n150) are wrong for all
+  three models here and right for all three on `original`. Over the 15 conference
+  questions, correct answers fall from 43 to 35 of 45.
+- Only the samples prompt was run, so this says nothing about vague names without an
+  explanation.
+
 ## Next
 
-- Run the new `vague-links` version with the samples prompt. It is
-  `merged-labels` with one name, `relatedTo`, for the five relationships that lead
-  to an `Entity`. All 270 answers match, and 76 of the 174 changed queries now
-  depend on the `type` filter instead of 10. 771 calls, about $0.60.
+- `vague-links` with the plain prompt, to see whether vague names hurt when the
+  schema is not explained. 771 calls, about $0.80.
 - Repeat the samples run twice, to see how much a score moves by itself.
 - First round trip run: seven models (without granite) on 40 questions is 2,520
   calls, about $8.50. Without gemini-3-flash it is 1,920 calls, about $2.50.
