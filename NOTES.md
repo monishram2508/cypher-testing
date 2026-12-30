@@ -406,6 +406,32 @@ Predictions, committed before the run:
 - The share of queries that do not run stays within 5 points of the plain prompt, because
   grammar does not depend on the schema.
 
+1,028 calls, no failed calls, $0.66, one run each:
+
+| Model | No schema | Plain | Do not run: no schema | Do not run: plain |
+|---|---|---|---|---|
+| claude-sonnet-5 | 5.1% | 73.2% | 0.0% | 0.0% |
+| gemini-3.1-flash-lite | 5.4% | 69.3% | 0.8% | 1.9% |
+| gpt-oss-120b | 5.4% | 75.1% | 3.5% | 4.3% |
+| gpt-5.4-nano | 3.9% | 57.6% | 19.1% | 8.2% |
+
+- **A list of names is worth 54 to 70 points.** That is far more than any later addition
+  to the prompt.
+- **No sign that the models remember this graph.** None of the 1,028 queries uses a stored
+  link name. They write `PLAYED_FOR`, `DRAFTED_BY` and `HOME_VENUE`. This does not rule out
+  that a model has seen CypherBench, only that it brings its names up by itself.
+- **What they do get right is in the question.** All correct answers are among the 39
+  questions that need no link: 16 different ones, such as "How many conferences are there?".
+  None of the 218 questions that need a link is right. n228 is right by luck, which the
+  floor above missed: the models sort two teams by a property that does not exist.
+- **The first two parts of the prediction held.** The third held for three models.
+  gpt-5.4-nano breaks more than twice as many queries as with the plain prompt. It puts
+  several guesses into one query in 137 of 257 answers (2 with the plain prompt), and 41 of
+  its 49 broken queries are among those.
+
+Caveat: the score says how well names can be guessed, not how good a model's Cypher is. A
+correct query with `PLAYS_FOR` finds nothing here.
+
 ## Next
 
 - Explain "current" in the describing prompt, then extend the round trip to all 257

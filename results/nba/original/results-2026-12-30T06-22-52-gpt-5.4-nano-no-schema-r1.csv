@@ -1,0 +1,1192 @@
+model,provider,model_name,qid,difficulty,category,answer_match,row_diff,exact_match,entity_match,entity_complete,entity_recall,entity_jaccard,gold_rows,gen_rows,gen_error,exec_error,blocked_write,gen_latency_ms,gen_tokens,gen_usd,gold_exec_ms,gen_exec_ms,question,gold_cypher,generated_cypher
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n001,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1195,43,0.00008535,25,59,How many players have been part of either the Sacramento Kings or the Chicago Bulls at any time?,"CALL { MATCH (n:Player)-[r0:playsFor]->(m0:Team {name: 'Sacramento Kings'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsFor]->(m1:Team {name: 'Chicago Bulls'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)<-[:PLAYED_FOR]-(p:Player)
+WHERE t.name IN ['Sacramento Kings','Chicago Bulls']
+WITH DISTINCT p
+RETURN count(p) AS playersCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n002,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1002,46,0.0000887,16,45,How many players are there who play as either a shooting guard or a swingman?,"CALL { MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'shooting guard'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+MATCH (p)-[:PLAYS_POSITION]->(pos:Position)
+WHERE pos.name IN ['Shooting Guard','Swingman']
+RETURN count(DISTINCT p) AS playerCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n003,,special_three-node-groupby,false,no_rows,false,false,false,0,0,2,0,,,false,1287,80,0.000134,23,102,"What are the names of positions played by players who have received the ACB Most Valuable Player Award, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:receivesAward]->(m1:Award {name: 'ACB Most Valuable Player Award'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (award:Award {name: 'ACB Most Valuable Player Award'})<-[:RECEIVED|:WON|:AWARDED]-(p:Player)-[:PLAYED|:HAS_POSITION|:PLAYS]->(pos:Position)
+RETURN pos.name AS position, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC, position ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n004,,special_time-sensitive,false,,false,false,false,0,0,1,,,"PatternExpressions are not allowed to introduce new variables: 'r'. (line 2, column 12 (offset: 74))",false,1702,86,0.0001389,55,40,What are the names of the teams Robert Reid played for during the year 1983?,MATCH (n:Team)<-[r0:playsFor]-(m0:Player {name: 'Robert Reid'}) WHERE r0.start_year <= 1983 AND (r0.end_year >= 1983 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: 'Robert Reid'})-[:PLAYED_FOR]->(t:Team)
+WHERE (p)-[r:PLAYED_FOR]->(t)
+  AND (r.startYear <= 1983 AND (r.endYear IS NULL OR r.endYear >= 1983) OR r.year = 1983)
+RETURN DISTINCT t.name AS teamName
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n005,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1188,44,0.000086,9,40,How many awards have been received by either Wilt Chamberlain or Bob Lanier?,"CALL { MATCH (n:Award)<-[r0:receivesAward]-(m0:Player {name: 'Wilt Chamberlain'}) RETURN n, m0 as m UNION MATCH (n:Award)<-[r1:receivesAward]-(m1:Player {name: 'Bob Lanier'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p)-[:RECEIVED]->(a:Award)
+WHERE p.name IN ['Wilt Chamberlain','Bob Lanier']
+RETURN COUNT(DISTINCT a) AS awards_received_by_either"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n006,,basic_(n),true,,true,true,true,1,1,1,1,,,false,629,16,0.000049,11,17,How many conferences are there?,MATCH (n:Conference) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (c:Conference)
+RETURN count(c) AS conferenceCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n007,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1007,87,0.00013995,24,195,How many teams are either part of the Southwest Division or have drafted Lucious Harris?,"CALL { MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southwest Division'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[r1:draftedBy]-(m1:Player {name: 'Lucious Harris'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)
+WHERE (t.division = 'Southwest Division' OR EXISTS { (t)-[:IN_DIVISION]->(:Division {name:'Southwest Division'}) })
+   OR EXISTS {
+     MATCH (t)-[:HAS_PLAYER|:DRAFTED]->(p:Player {name:'Lucious Harris'})
+     RETURN p
+   }
+RETURN count(DISTINCT t) AS teamCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n008,,special_three-node-groupby,false,no_rows,false,false,false,0,0,1524,0,,,false,947,73,0.00012465,28,110,"Provide the names of players who have been part of teams in the Central Division, along with the number of such teams each has played for.","MATCH (n:Player)-[r0:playsFor]->(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Central Division'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:PLAYED_FOR|:MEMBER_OF|:ON_TEAM|:PLAYS_FOR]->(t:Team)
+WHERE t.division = 'Central'
+RETURN p.name AS playerName, count(DISTINCT t) AS centralDivisionTeamsPlayedFor
+ORDER BY centralDivisionTeamsPlayedFor DESC, playerName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n009,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1114,79,0.00013235,8,50,"Which teams have had the Chicago Coliseum and the International Amphitheatre as their home venues at some point, and who are their head coaches?","MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'Chicago Coliseum'}),(n:Team)-[r1:hasHomeVenue]->(m1:Venue {name: 'International Amphitheatre'}) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (t:Team)-[:HAS_HOME_VENUE|:HOME_VENUE]->(v:Venue)
+WHERE v.name IN ['Chicago Coliseum','International Amphitheatre']
+OPTIONAL MATCH (t)-[:HAS_HEAD_COACH|:HEAD_COACH]->(c:Coach)
+RETURN DISTINCT
+  t.name AS team,
+  c.name AS head_coach"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n010,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,980,49,0.00009225,28,31,How many positions are played by either Buddy Hield or John Laskowski?,"CALL { MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Buddy Hield'}) RETURN n, m0 as m UNION MATCH (n:Position)<-[r1:playsPosition]-(m1:Player {name: 'John Laskowski'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+WHERE p.name IN ['Buddy Hield','John Laskowski']
+MATCH (p)-[:PLAYED_POSITION]->(pos:Position)
+RETURN COUNT(DISTINCT pos) AS positionsPlayedByEither"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n011,,special_optional-match,false,,false,false,false,0,0,2,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1169,99,0.00015715,16,21,"Provide the names of all players who have received the ACB Most Valuable Player Award, along with the number of positions each player has played.","MATCH (n:Player)-[r1:receivesAward]->(m1:Award {name: 'ACB Most Valuable Player Award'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (award:Award {name: ""ACB Most Valuable Player Award""})<-[:RECEIVED|:WON|:AWARDED]-(p:Player)
+OPTIONAL MATCH (p)-[played:PLAYED|:APPEARED_IN|:HAS_PLAYED]->(pos:Position)
+WITH p, count(DISTINCT pos) AS positionsCount
+RETURN p.name AS playerName, positionsCount AS numberOfPositionsPlayed
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n012,,basic_(n)-(m0)-(m1*),false,,false,false,false,0,0,7,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1066,83,0.00013535,6,15,What are the names of awards received by players who have been part of the Detroit Pistons?,MATCH (n:Award)<-[r0:receivesAward]-(m0:Player)-[r1:playsFor]->(m1:Team {name: 'Detroit Pistons'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[r:PLAYED_FOR]->(t:Team {name: 'Detroit Pistons'})-[:IN_SEASON|:IN_LEAGUE*0..0]->()
+MATCH (p)-[:RECEIVED_AWARD|:AWARD_RECEIVED|:WON]->(a:Award)
+RETURN DISTINCT a.name AS awardName
+ORDER BY awardName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n013,,basic_(n)-(m0)-(m1*),false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,985,82,0.0001329,30,12,How many divisions have teams that Howard Eisley has played for?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team)<-[r1:playsFor]-(m1:Player {name: 'Howard Eisley'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Person {name: ""Howard Eisley""})-[:PLAYED_FOR|:PLAYED_ON|:MEMBER_OF|:TEAMMATE_OF*1..3]->(t:Team)
+MATCH (t)-[:PLAYS_IN|:IN_DIVISION|:MEMBER_OF]->(d:Division)
+RETURN count(DISTINCT d) AS divisionCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n014,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,1107,76,0.0001288,11,71,"What are the names of all teams in the Northwest Division, and how many venues have each of them called home at any time, past or present?","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Northwest Division'}) OPTIONAL MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:PLAYS_IN]->(d:Division)
+WHERE d.name = 'Northwest Division'
+OPTIONAL MATCH (t)-[:PLAYS_AT|:HOME_VENUE|:CALLS_HOME]->(v:Venue)
+RETURN t.name AS teamName, count(DISTINCT v) AS venueCount
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n015,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,72,0,,,false,1098,94,0.0001513,24,81,"What are the names of players drafted by the same team that drafted James Ray, sorted by their date of birth from the most recent to the oldest?",MATCH (n:Player)-[r0:draftedBy]->(m0:Team)<-[r1:draftedBy]-(m1:Player {name: 'James Ray'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth DESC,"MATCH (j:Player {name: 'James Ray'})-[:DRAFTED_BY|:DRAFTED_FOR]->(t:Team)<-[:DRAFTED_BY|:DRAFTED_FOR]-(p:Player)
+WHERE p.name IS NOT NULL
+  AND p.name <> 'James Ray'
+RETURN p.name AS playerName, p.dateOfBirth AS dateOfBirth
+ORDER BY p.dateOfBirth DESC, p.name ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n016,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,872,69,0.00011625,21,60,Who is the oldest player drafted by the Miami Heat?,MATCH (n:Player)-[r0:draftedBy]->(m0:Team {name: 'Miami Heat'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth ASC LIMIT 1,"MATCH (p:Player)-[:DRAFTED_BY|:DRAFTED|:DRAFTED_TEAM]->(t:Team {name:'Miami Heat'})
+RETURN p.name AS player, p.dob AS date_of_birth, p.draft_year AS draft_year
+ORDER BY p.dob ASC
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n018,,basic_(n)-(m0)-(m1*),false,,false,false,false,0,0,15,,,"PatternExpressions are not allowed to introduce new variables: 'c'. (line 4, column 38 (offset: 171))",false,1039,94,0.0001475,6,23,What are the names of teams in the Western Conference?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division)-[r1:partOfConference]->(m1:Conference {name: 'Western Conference'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)
+WHERE coalesce(t.conference, t.Conference) = 'Western'
+   OR toLower(coalesce(t.conference, t.Conference)) = 'western'
+   OR (exists((t)-[:IN_CONFERENCE]->(c:Conference)) AND coalesce(c.name, c.Name, c.conference) = 'Western')
+RETURN DISTINCT coalesce(t.name, t.Name) AS teamName
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n019,,basic_(n)-(m0)-(m1*),false,wrong_values,false,true,true,1,1,1,1,,,false,1295,42,0.0000841,5,41,What is the earliest founding year of teams that have had players drafted by the San Antonio Spurs?,MATCH (n:Team)<-[r0:playsFor]-(m0:Player)-[r1:draftedBy]->(m1:Team {name: 'San Antonio Spurs'}) WITH DISTINCT n RETURN min(n.inception_year),"MATCH (t:Team)-[:HAS_PLAYER]->(:Player)-[:DRAFTED_BY]->(:Team {name:""San Antonio Spurs""})
+RETURN min(t.foundedYear) AS earliestFoundedYear"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n020,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,169,0,,,false,935,65,0.00011405,13,57,"Who are the players drafted by the New York Knicks, listed from the oldest to the youngest based on their date of birth?",MATCH (n:Player)-[r0:draftedBy]->(m0:Team {name: 'New York Knicks'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth ASC,"MATCH (t:Team {name: 'New York Knicks'})<-[:DRAFTED_BY|:DRAFTED_TEAM|:DRAFTED]-(p:Player)
+RETURN p.name AS player, p.dateOfBirth AS dateOfBirth
+ORDER BY p.dateOfBirth ASC, p.name ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n021,,special_three-node-groupby,false,no_rows,false,false,false,0,0,5,0,,,false,1060,118,0.0001807,9,80,"What are the positions played by players who have been part of the Portland Trail Blazers, and how many players have played each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:playsFor]->(m1:Team {name: 'Portland Trail Blazers'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:PLAYED_FOR]->(t:Team)
+WHERE toLower(t.name) CONTAINS 'portland trail blazers' OR (toLower(t.abbreviation) = 'por' OR toLower(t.name) = 'portland trail blazers')
+WITH p, coalesce(p.position, p.playingPosition, p.primaryPosition) AS position
+WHERE position IS NOT NULL AND trim(position) <> ''
+RETURN position AS position, count(DISTINCT p) AS playersPlayedPosition
+ORDER BY playersPlayedPosition DESC, position ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n022,,special_three-node-groupby,false,,false,false,false,0,0,8,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 4, column 5 (offset: 62))",false,1607,138,0.0002049,10,19,"What are the names of awards received by swingman players, and how many swingman players have received each award?","MATCH (n:Award)<-[r0:receivesAward]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p)-[:RECEIVED]->(a:Award)
+WHERE (p:Player)
+  AND (
+    exists(p.swingman)
+    OR exists(p.role)
+    OR toLower(coalesce(p.position,'')) CONTAINS 'swing'
+    OR toLower(coalesce(p.role,'')) CONTAINS 'swing'
+    OR toLower(coalesce(p.position,'')) CONTAINS 'wing'
+    OR toLower(coalesce(p.position,'')) CONTAINS 'swingman'
+  )
+RETURN a.name AS awardName, count(DISTINCT p) AS swingmanPlayerCount
+ORDER BY swingmanPlayerCount DESC, awardName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n023,,special_three-node-groupby,false,no_rows,false,false,false,0,0,30,0,,,false,1249,111,0.00017175,11,70,"Which teams have players who were drafted by the Utah Jazz, and how many such players have played for each team at any time?","MATCH (n:Team)<-[r0:playsFor]-(m0:Player)-[r1:draftedBy]->(m1:Team {name: 'Utah Jazz'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (j:Team)<-[:DRAFTED_BY|:DRAFTED]-(p:Player)-[:PLAYED_FOR]->(t:Team)
+WHERE (j.name = 'Utah Jazz' OR j.abbreviation = 'UTA' OR j.city = 'Utah' OR j.nickname = 'Jazz')
+WITH t, COUNT(DISTINCT p) AS draftedPlayersCount
+RETURN t.name AS team, draftedPlayersCount AS playersDraftedByUtahJazz
+ORDER BY draftedPlayersCount DESC, team ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n024,,special_optional-match,false,no_rows,false,false,false,0,0,2,0,,,false,983,83,0.00013655,11,67,"What are the names of all the awards received by Russell Westbrook, and how many players have received each of those awards?","MATCH (n:Award)<-[r1:receivesAward]-(m1:Player {name: 'Russell Westbrook'}) OPTIONAL MATCH (n:Award)<-[r0:receivesAward]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name: 'Russell Westbrook'})-[:RECEIVED|:WON|:AWARDED]->(a:Award)
+MATCH (other:Player)-[:RECEIVED|:WON|:AWARDED]->(a)
+RETURN a.name AS awardName, count(DISTINCT other) AS playerCount
+ORDER BY awardName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n025,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,5,0,,,false,1171,103,0.00015995,13,126,What are the names of teams in the Southeast Division and who are their head coaches?,"MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southeast Division'}) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (t:Team)
+WHERE (t.division = 'Southeast' OR t.divisionName = 'Southeast' OR t.division = 'Southeastern' OR t.divisionName = 'Southeastern')
+OPTIONAL MATCH (t)-[:HAS_COACH|:COACHED_BY|:HEAD_COACH|:HAS_HEAD_COACH]->(c:Coach)
+RETURN DISTINCT t.name AS teamName, c.name AS headCoachName
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n027,,special_three-node-groupby,false,no_rows,false,false,false,0,0,2,0,,,false,781,67,0.00011755,5,104,"Which teams have players who have received the Champion des champions français de L'Équipe award, and how many such players have been part of each team?","MATCH (n:Team)<-[r0:playsFor]-(m0:Player)-[r1:receivesAward]->(m1:Award {name: 'Champion des champions français de L\'Équipe'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p)-[:RECEIVED]->(a:Award {name: ""Champion des champions français de L'Équipe""})
+MATCH (p)-[:PLAYS_FOR]->(t:Team)
+RETURN t.name AS team, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC, team ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n028,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1249,94,0.0001501,18,61,How many teams are either part of the Atlantic Division or have had Jim McMillian as a player at some point?,"CALL { MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Atlantic Division'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[r1:playsFor]-(m1:Player {name: 'Jim McMillian'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)
+OPTIONAL MATCH (t)-[:IN_DIVISION]->(d:Division {name:'Atlantic Division'})
+OPTIONAL MATCH (p:Player {name:'Jim McMillian'})<-[:PLAYED_FOR]-(t)
+WITH t, (d IS NOT NULL) AS inAtlantic, (p IS NOT NULL) AS hasJim
+WHERE inAtlantic OR hasJim
+RETURN count(DISTINCT t) AS teamsCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n030,,special_time-sensitive,false,no_rows,false,false,false,0,0,1,0,,,false,864,85,0.00013605,11,56,Which teams currently call Ball Arena their home venue?,MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'Ball Arena'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:PLAYS_IN|:HOME_VENUE|:PLAYS_HOME|:HAS_HOME_VENUE]->(v:Venue)
+WHERE coalesce(t.current,true) IS NOT NULL OR coalesce(t.active,true) IS NOT NULL OR true
+  AND toLower(coalesce(v.name,'')) = 'ball arena'
+RETURN DISTINCT t.name AS team
+ORDER BY team"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n031,,special_optional-match,false,,false,false,false,0,0,71,,,"Invalid input 'GROUP': expected 'FOREACH', ',', 'ORDER BY', 'CALL', 'CREATE', 'LOAD CSV', 'DELETE', 'DETACH', 'FINISH', 'INSERT', 'LIMIT', 'MATCH', 'MERGE', 'NODETACH', 'OFFSET', 'OPTIONAL', 'REMOVE', 'RETURN', 'SET', 'SKIP', 'UNION', 'UNWIND', 'USE', 'WITH' or <EOF> (line 4, column 1 (offset: 188))",false,1137,69,0.00011865,9,53,"Provide the names of all players drafted by the Indiana Pacers, along with the number of positions each player plays.","MATCH (n:Player)-[r1:draftedBy]->(m1:Team {name: 'Indiana Pacers'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:DRAFTED_BY]->(t:Team {name:'Indiana Pacers'})
+OPTIONAL MATCH (p)-[:PLAYS_POSITION]->(pos:Position)
+RETURN p.name AS playerName, COUNT(DISTINCT pos) AS numberOfPositions
+GROUP BY p.name
+ORDER BY p.name"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n032,,special_three-node-groupby,false,,false,false,false,0,0,11,,,"In a WITH/RETURN with DISTINCT or an aggregation, it is not possible to access variables declared before the WITH/RETURN: buddyAwards (line 6, column 30 (offset: 283))",false,1198,121,0.00018445,6,16,"List the names of players who have received the same awards as Buddy Hield, along with the count of such awards each has received.","MATCH (n:Player)-[r0:receivesAward]->(m0:Award)<-[r1:receivesAward]-(m1:Player {name: 'Buddy Hield'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (b:Player {name: ""Buddy Hield""})-[:RECEIVED]->(a:Award)
+WITH b, collect(DISTINCT a.name) AS buddyAwards
+UNWIND buddyAwards AS awardName
+MATCH (p:Player)-[:RECEIVED]->(a2:Award {name: awardName})
+WITH p, count(DISTINCT awardName) AS sameAwardsCount
+WHERE sameAwardsCount = size(buddyAwards)
+RETURN p.name AS playerName, sameAwardsCount AS awardCount
+ORDER BY awardCount DESC, playerName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n033,,special_comparison,false,no_rows,false,false,false,0,0,1,0,,,false,946,80,0.0001302,18,46,"Who is younger, Jim Burns or Jean Prioleau?","MATCH (n:Player {name: 'Jim Burns'}), (m0:Player {name: 'Jean Prioleau'}) RETURN CASE WHEN n.date_of_birth > m0.date_of_birth THEN n.name ELSE m0.name END AS answer","MATCH (p:Person) WHERE lower(p.name) IN ['jim burns','jean prioleau']
+WITH
+  p.name AS name,
+  p.birthday AS birthday
+RETURN
+  CASE
+    WHEN date(birthday) IS NULL THEN NULL
+    ELSE name
+  END AS younger_person
+ORDER BY
+  date(birthday) DESC
+LIMIT 2"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n034,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,11,0,,,false,755,45,0.00008725,11,125,What are the names of awards received by players who play the small forward position?,MATCH (n:Award)<-[r0:receivesAward]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'small forward'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:PLAYS_POSITION]->(pos:Position {name:'Small Forward'})
+MATCH (p)-[:RECEIVED]->(a:Award)
+RETURN DISTINCT a.name AS awardName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n035,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,1010,82,0.0001333,26,58,"Which teams drafted Bob Dandridge, and who are their head coaches?","MATCH (n:Team)<-[r0:draftedBy]-(m0:Player {name: 'Bob Dandridge'}) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (p:Person {name: 'Bob Dandridge'})-[:DRAFTED_BY|:DRAFTED|:DRAFTED_IN]->(t:Team)
+OPTIONAL MATCH (t)-[:HEAD_COACH|:COACHED_BY]->(c:Person)
+RETURN DISTINCT t.name AS team, c.name AS head_coach
+ORDER BY team, head_coach"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n036,,special_comparison,false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1636,231,0.00031915,20,14,"Who weighs more, JaVale McGee or Kevin Grevey?","MATCH (n:Player {name: 'JaVale McGee'}), (m0:Player {name: 'Kevin Grevey'}) RETURN CASE WHEN n.mass_kg > m0.mass_kg THEN n.name ELSE m0.name END AS answer","MATCH (p1:Player {name:'JaVale McGee'})-[:PLAYS_FOR|:HAS_TEAM|:IN_TEAM*0..1]->() 
+WITH p1
+OPTIONAL MATCH (p1)-[:PLAYS_FOR|:HAS_TEAM|:IN_TEAM*0..1]->() 
+WITH p1
+MATCH (p1) 
+OPTIONAL MATCH (p2:Player {name:'Kevin Grevey'}) 
+WITH p1, p2
+RETURN 
+  CASE 
+    WHEN coalesce(p1.weight, p1.Weight, p1.weights) > coalesce(p2.weight, p2.Weight, p2.weights) THEN 'JaVale McGee'
+    WHEN coalesce(p1.weight, p1.Weight, p1.weights) < coalesce(p2.weight, p2.Weight, p2.weights) THEN 'Kevin Grevey'
+    ELSE 'Tie'
+  END AS heavier_player,
+  coalesce(p1.weight, p1.Weight, p1.weights) AS jaVale_weight,
+  coalesce(p2.weight, p2.Weight, p2.weights) AS kevin_weight"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n037,,special_time-sensitive,false,no_rows,false,false,false,0,0,4,0,,,false,1153,76,0.0001266,8,54,Who are the players who were part of the Washington Wizards roster in the year 1964?,MATCH (n:Player)-[r0:playsFor]->(m0:Team {name: 'Washington Wizards'}) WHERE r0.start_year <= 1964 AND (r0.end_year >= 1964 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (team:Team {name: 'Washington Wizards'})<-[:PLAYS_FOR|:MEMBER_OF|:ROSTER_OF]-(player:Player)-[:PLAYED_IN|:APPEARED_IN|:RECORDED_IN]->(season:Season {year: 1964})
+RETURN DISTINCT player.name AS playerName
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n038,,special_time-sensitive,false,no_rows,false,false,false,0,0,1,0,,,false,1022,96,0.000151,15,106,What are the names of the teams that LeBron James is currently playing for?,MATCH (n:Team)<-[r0:playsFor]-(m0:Player {name: 'LeBron James'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (p:Person {name:'LeBron James'})-[r:PLAYS_FOR|PLAYS_TEAM|MEMBER_OF|PLAYS_ON]->(t:Team)
+WHERE r IS NULL OR r.status IN ['current','active'] OR coalesce(r.current,true)=true OR coalesce(r.isCurrent,true)=true
+  AND coalesce(r.endDate,'')='' AND coalesce(r.toDate,'')=''
+RETURN DISTINCT t.name AS teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n039,,basic_(n)-(m0)-(m1*),false,,false,false,false,0,0,30,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,946,91,0.00014735,11,13,"What are the names of teams that have drafted players who have played for the Brooklyn Nets, listed from the earliest to the most recent inception year?",MATCH (n:Team)<-[r0:draftedBy]-(m0:Player)-[r1:playsFor]->(m1:Team {name: 'Brooklyn Nets'}) WITH DISTINCT n RETURN n.name ORDER BY n.inception_year ASC,"MATCH (t:Team)-[:DRAFTED|:DRAFT_PICK|:SELECTED_DRAFTED]->(p:Player)-[:PLAYED_FOR|:MEMBER_OF*]->(bn:Team {name:'Brooklyn Nets'})
+WITH DISTINCT t, t.inceptionYear AS inceptionYear
+WHERE inceptionYear IS NOT NULL
+RETURN t.name AS teamName, inceptionYear
+ORDER BY inceptionYear ASC, teamName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n040,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1312,125,0.00018885,11,120,How many players have either played for the Houston Rockets at some point or have received the NBA Coach of the Year Award?,"CALL { MATCH (n:Player)-[r0:playsFor]->(m0:Team {name: 'Houston Rockets'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:receivesAward]->(m1:Award {name: 'NBA Coach of the Year Award'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+OPTIONAL MATCH (p)-[:PLAYED_FOR|:MEMBER_OF|:TEAM|:PLAYED_IN]-(r:Team {name: 'Houston Rockets'})
+WITH p, collect(DISTINCT r) AS rocketsTeams
+OPTIONAL MATCH (p)-[:RECEIVED|:AWARDED]->(a:Award {name: 'NBA Coach of the Year'})
+WITH p, (COUNT(rocketsTeams) > 0 OR COUNT(a) > 0) AS qualifies
+WHERE qualifies
+RETURN count(DISTINCT p) AS playersCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n041,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,4,0,,,false,799,74,0.0001227,11,122,Who are the unique owners of teams in the Southeast Division?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southeast Division'}) WITH DISTINCT n UNWIND n.owners AS prop RETURN DISTINCT prop,"MATCH (t:Team)-[:IN_DIVISION]->(d:Division)
+WHERE (d.name = 'Southeast Division' OR d.id = 'Southeast Division' OR d.slug = 'southeast-division')
+MATCH (t)-[:HAS_OWNER]->(o:Owner)
+RETURN DISTINCT o.name AS owner
+ORDER BY owner"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n042,,special_comparison,false,no_rows,false,true,true,1,1,1,0,,,false,813,74,0.0001229,21,79,Are Billy Lange and Thomas Francis Xavier Smith of the same gender?,"MATCH (n:Player {name: 'Billy Lange'}), (m0:Player {name: 'Thomas Francis Xavier Smith'}) RETURN n.gender = m0.gender AS answer","MATCH (p1 {name: 'Billy Lange'})-[:HAS_GENDER]->(g1)
+MATCH (p2 {name: 'Thomas Francis Xavier Smith'})-[:HAS_GENDER]->(g2)
+RETURN (g1.gender = g2.gender) AS sameGender, g1.gender AS gender1, g2.gender AS gender2"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n043,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,836,61,0.00010725,14,45,What are the positions played by both Bulbs Ehlers and Derek Anderson?,"MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Bulbs Ehlers'}),(n:Position)<-[r1:playsPosition]-(m1:Player {name: 'Derek Anderson'}) WITH DISTINCT n RETURN n.name","MATCH (p1:Player {name: 'Bulbs Ehlers'})-[:PLAYED]->(pos:Position)
+MATCH (p2:Player {name: 'Derek Anderson'})-[:PLAYED]->(pos)
+RETURN DISTINCT pos.name AS position
+ORDER BY position"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n044,,special_time-sensitive,false,no_rows,false,false,false,0,0,5,0,,,false,1035,83,0.00013375,13,51,Who are the players currently playing for the Atlanta Hawks?,MATCH (n:Player)-[r0:playsFor]->(m0:Team {name: 'Atlanta Hawks'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (team:Team {name: 'Atlanta Hawks'})<-[:PLAYS_FOR|:MEMBER_OF|:ON_ROSTER]-(player:Player)
+WHERE coalesce(player.status,'') IN ['active','Active','playing','Playing'] OR coalesce(player.isActive,false)=true OR player.currentTeam = 'Atlanta Hawks'
+RETURN DISTINCT player.name AS player
+ORDER BY player.name"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n045,,special_optional-match,false,no_rows,false,false,false,0,0,1096,0,,,false,782,62,0.0001117,28,39,"Provide the names of all players who have played as shooting guards, along with the number of teams they have been part of, whether currently or in the past.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'shooting guard'}) OPTIONAL MATCH (n:Player)-[r0:playsFor]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:PLAYED_POSITION]->(pos:Position {name:'Shooting Guard'})
+OPTIONAL MATCH (p)-[:PLAYED_FOR]->(t:Team)
+RETURN p.name AS playerName, count(DISTINCT t) AS teamCount
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n046,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,833,54,0.0000981,11,28,What are the names of teams that Sidney Wicks was drafted by?,MATCH (n:Team)<-[r0:draftedBy]-(m0:Player {name: 'Sidney Wicks'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: 'Sidney Wicks'})-[:DRAFTED_BY|:DRAFTED_FROM|:DRAFTED|:DRAFTEd_BY]->(t:Team)
+RETURN DISTINCT t.name AS teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n047,,special_optional-match,false,no_rows,false,false,false,0,0,365,0,,,false,1114,63,0.00011215,12,68,"Provide the names of all players who have been part of the Houston Rockets at any time, along with the number of awards each has received.","MATCH (n:Player)-[r1:playsFor]->(m1:Team {name: 'Houston Rockets'}) OPTIONAL MATCH (n:Player)-[r0:receivesAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:PLAYED_FOR]->(t:Team {name:'Houston Rockets'})
+OPTIONAL MATCH (p)-[:HAS_AWARD]->(a:Award)
+RETURN p.name AS playerName, count(DISTINCT a) AS awardCount
+ORDER BY playerName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n048,,special_union,false,no_rows,false,false,false,0,0,13,0,,,false,817,63,0.00011135,15,52,What are the names of players who have received either the Kareem Abdul-Jabbar Award or the Oscar Robertson Trophy?,"CALL { MATCH (n:Player)-[r0:receivesAward]->(m0:Award {name: 'Kareem Abdul-Jabbar Award'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:receivesAward]->(m1:Award {name: 'Oscar Robertson Trophy'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p)
+WHERE (p)-[:RECEIVED]->(:Award {name: ""Kareem Abdul-Jabbar Award""})
+   OR (p)-[:RECEIVED]->(:Award {name: ""Oscar Robertson Trophy""})
+RETURN DISTINCT p.name AS playerName
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n049,,special_three-node-groupby,false,no_rows,false,false,false,0,0,6,0,,,false,991,88,0.000143,21,55,"What are the names of awards received by players drafted by the Los Angeles Lakers, and how many such players have received each award?","MATCH (n:Award)<-[r0:receivesAward]-(m0:Player)-[r1:draftedBy]->(m1:Team {name: 'Los Angeles Lakers'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (team:Team {name: 'Los Angeles Lakers'})<-[:PLAYS_FOR|:CURRENT_TEAM|:DRAFTED_BY|:MEMBER_OF]-(player:Player)-[r:RECEIVED_AWARD]->(award:Award)
+WITH DISTINCT player, award
+RETURN award.name AS awardName, COUNT(DISTINCT player) AS playerCount
+ORDER BY playerCount DESC, awardName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n050,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,3,0,,,false,726,34,0.0000719,11,33,What divisions are in the Western Conference?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Western Conference'}) WITH DISTINCT n RETURN n.name,"MATCH (d:Division)-[:IN_CONFERENCE]->(c:Conference {name:'Western Conference'})
+RETURN DISTINCT d.name AS division
+ORDER BY division"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n051,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,821,47,0.00009115,17,38,How many players either play as a shooting guard or have received the Merited Master of Sports of the USSR award?,"CALL { MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'shooting guard'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:receivesAward]->(m1:Award {name: 'Merited Master of Sports of the USSR'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+WHERE p.position = 'Shooting Guard'
+   OR p.awards CONTAINS 'Merited Master of Sports of the USSR'
+RETURN COUNT(DISTINCT p) AS playerCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n052,,special_time-sensitive,false,no_rows,false,false,false,0,0,1,0,,,false,963,74,0.0001239,14,46,What are the names of the venues that currently serve as the home for the Cleveland Cavaliers?,MATCH (n:Venue)<-[r0:hasHomeVenue]-(m0:Team {name: 'Cleveland Cavaliers'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: ""Cleveland Cavaliers""})-[:PLAYS_IN|:HOME_TEAM|:HOME_OF|:CURRENT_HOME|:PLAYS_AT]->(v:Venue)
+WHERE coalesce(t.isCurrent, true) = true OR coalesce(v.isCurrent, true) = true
+RETURN DISTINCT v.name AS venueName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n053,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,17,0,,,false,1038,71,0.00012255,9,67,"Who are the players drafted by the Philadelphia 76ers and who have played for the Chicago Bulls, listed from the lightest to the heaviest?","MATCH (n:Player)-[r0:draftedBy]->(m0:Team {name: 'Philadelphia 76ers'}),(n:Player)-[r1:playsFor]->(m1:Team {name: 'Chicago Bulls'}) WITH DISTINCT n RETURN n.name ORDER BY n.mass_kg ASC","MATCH (p:Player)-[:DRAFTED_BY]->(d:Team {name: 'Philadelphia 76ers'})
+MATCH (p)-[:PLAYED_FOR]->(b:Team {name: 'Chicago Bulls'})
+RETURN p.name AS player, p.weight AS weight
+ORDER BY toFloat(p.weight) ASC, p.name ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n054,,special_optional-match,false,extra_rows,false,false,true,1,0.899614,466,518,,,false,805,69,0.00012005,11,45,"Provide the names of all players who have been part of the Golden State Warriors at any time, along with the number of positions each player has played.","MATCH (n:Player)-[r1:playsFor]->(m1:Team {name: 'Golden State Warriors'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p)-[r]->(t:Team {name: 'Golden State Warriors'})
+WHERE coalesce(r.current, false) = false OR true
+WITH p, count(DISTINCT r.position) AS positionsPlayed
+RETURN p.name AS playerName, positionsPlayed AS numberOfPositionsPlayed
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n055,,special_optional-match,false,,false,false,false,0,0,3,,,"A pattern expression should only be used in order to test the existence of a pattern. It can no longer be used inside the function size(), an alternative is to replace size() with COUNT {}. (line 7, column 69 (offset: 241))",false,1564,167,0.00024075,8,27,"List the names of all divisions in the Western Conference, along with the number of teams in each division.","MATCH (n:Division)-[r1:partOfConference]->(m1:Conference {name: 'Western Conference'}) OPTIONAL MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (d:Division)
+WHERE coalesce(d.conference, d.Conference, d.name) CONTAINS 'Western'
+   OR (d.conference = 'Western')
+   OR (d.Conference = 'Western')
+WITH d,
+     CASE
+       WHEN EXISTS { MATCH (t:Team)-[:IN_DIVISION]->(d) } THEN size((:Team)-[:IN_DIVISION]->(d))
+       WHEN EXISTS { MATCH (t:Team)<-[:IN_DIVISION]-(d) } THEN size((d)<-[:IN_DIVISION]-(:Team))
+       ELSE size((:Team)-[:IN_DIVISION|:HAS_DIVISION]->(d))
+     END AS teamsInDivision
+RETURN d.name AS divisionName, teamsInDivision AS teamCount
+ORDER BY divisionName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n056,,special_optional-match,false,no_rows,false,false,false,0,0,113,0,,,false,955,76,0.0001294,9,182,"Provide the names of all players drafted by the Portland Trail Blazers, along with the number of teams each player has played for, whether currently or in the past.","MATCH (n:Player)-[r1:draftedBy]->(m1:Team {name: 'Portland Trail Blazers'}) OPTIONAL MATCH (n:Player)-[r0:playsFor]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: ""Portland Trail Blazers""})-[:DRAFTED]->(p:Player)
+OPTIONAL MATCH (p)-[:PLAYED_FOR]->(otherTeam:Team)
+WITH p, count(DISTINCT otherTeam) AS teamsPlayedFor
+RETURN p.name AS playerName, teamsPlayedFor
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n057,,special_optional-match,false,no_rows,false,false,false,0,0,25,0,,,false,850,67,0.00011635,6,45,"List the names of all players drafted by the New Orleans Pelicans, along with the number of positions each player plays.","MATCH (n:Player)-[r1:draftedBy]->(m1:Team {name: 'New Orleans Pelicans'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: 'New Orleans Pelicans'})<-[:DRAFTED_BY|:DRAFTED]-(p:Player)-[:PLAYS_POSITION]->(pos:Position)
+RETURN p.name AS playerName, count(DISTINCT pos.name) AS positionCount
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n059,,special_three-node-groupby,false,no_rows,false,false,false,0,0,2,0,,,false,943,89,0.00014545,7,56,"What are the names of positions played by players who have received the Kareem Abdul-Jabbar Award, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:receivesAward]->(m1:Award {name: 'Kareem Abdul-Jabbar Award'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:RECEIVED]->(a:Award {name: 'Kareem Abdul-Jabbar Award'})
+OPTIONAL MATCH (p)-[:PLAYED_IN]->(pos:Position)
+WITH COALESCE(pos.name, 'Unknown') AS positionName, COUNT(DISTINCT p) AS playerCount
+RETURN positionName AS position, playerCount
+ORDER BY playerCount DESC, positionName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n060,,special_optional-match,false,no_rows,false,false,false,0,0,215,0,,,false,903,63,0.00011235,10,33,"Provide the names of all players who have been part of the Toronto Raptors at any time, along with the number of positions each player has played.","MATCH (n:Player)-[r1:playsFor]->(m1:Team {name: 'Toronto Raptors'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[r:PLAYED_FOR]->(t:Team {name: 'Toronto Raptors'})
+WHERE p IS NOT NULL
+WITH p, count(DISTINCT r.position) AS positionsPlayed
+RETURN p.name AS playerName, positionsPlayed
+ORDER BY playerName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n061,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,5,0,,,false,633,58,0.0001023,6,47,What positions have been played by Toronto Raptors members?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:playsFor]->(m1:Team {name: 'Toronto Raptors'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Person)-[:PLAYED_FOR]->(t:Team {name:'Toronto Raptors'})-[:HAS_PLAYER]->(r:Player)
+MATCH (r)-[:PLAYED_POSITION]->(pos:Position)
+RETURN DISTINCT pos.name AS position
+ORDER BY position"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n062,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,648,30,0.0000669,8,24,Which conference is Atlantic Division part of?,MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division {name: 'Atlantic Division'}) WITH DISTINCT n RETURN n.name,"MATCH (c:Conference)<-[:PART_OF]-(d:Division {name:'Atlantic Division'})
+RETURN c.name AS conference"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n063,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,743,55,0.00009955,10,116,What are the names of the divisions that include the Philadelphia 76ers?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team {name: 'Philadelphia 76ers'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: 'Philadelphia 76ers'})-[:IN_DIVISION|:PLAYS_IN_DIVISION|:DIVISION|:BELONGS_TO_DIVISION]->(d:Division)
+RETURN DISTINCT d.name AS divisionName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n064,,basic_(n)-(m0)-(m1*),false,,false,false,false,0,0,1,,,"Invalid input '1': expected an expression (line 2, column 11 (offset: 15))",false,1186,94,0.0001491,11,22,How many different genders are there among players who have received the same awards as Isiah Thomas?,MATCH (n:Player)-[r0:receivesAward]->(m0:Award)<-[r1:receivesAward]-(m1:Player {name: 'Isiah Thomas'}) WITH DISTINCT n RETURN count(DISTINCT n.gender),"WITH
+  (SELECT 1) AS dummy
+MATCH (it:Player {name: ""Isiah Thomas""})-[:RECEIVED|:WON|:AWARDED]->(a:Award)
+WITH DISTINCT a
+MATCH (p:Player)-[:RECEIVED|:WON|:AWARDED]->(a)
+WITH DISTINCT p.gender AS gender
+RETURN count(DISTINCT gender) AS numberOfGenders"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n065,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,1216,105,0.00016205,12,69,Who are the players who have received the Silbernes Lorbeerblatt award?,MATCH (n:Player)-[r0:receivesAward]->(m0:Award {name: 'Silbernes Lorbeerblatt'}) WITH DISTINCT n RETURN n.name,"MATCH (p)-[:RECEIVED|:AWARDED|:WON]->(a)
+WHERE (toLower(a.name) = 'silbernes lorbeerblatt' OR toLower(a.title) = 'silbernes lorbeerblatt' OR toLower(a.award) = 'silbernes lorbeerblatt')
+  AND (p:Player OR p:Person)
+RETURN DISTINCT coalesce(p.name, p.fullName, p.nickname, p.id) AS player
+ORDER BY player"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n066,,basic_(n*),false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1058,105,0.00016045,11,22,When was George Lehmann born?,MATCH (n:Player {name: 'George Lehmann'}) WITH DISTINCT n RETURN n.date_of_birth,"MATCH (p {name: ""George Lehmann""})-[:BORN_IN|:BORN_AT|:BIRTH|:BIRTHPLACE|:BIRTH_DATE|:BORN_ON*0..1]->(b)
+WITH p, b
+OPTIONAL MATCH (p)-[r: BORN_ON|:BIRTH_DATE|:BIRTH]->()
+RETURN COALESCE(p.birthDate, r.date, b.date, p.bornOn, p.birth_on) AS born"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n067,,special_union,false,,false,false,false,0,0,1054,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1565,150,0.0002193,29,11,What are the names of players who were either drafted by the Boston Celtics or play as a center?,"CALL { MATCH (n:Player)-[r0:draftedBy]->(m0:Team {name: 'Boston Celtics'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p)
+WHERE ( (p)-[:DRAFTED_BY|:DRAFTED|:DRAFT|:SIGNED_BY*]->(c {name:'Boston Celtics'}) OR (p)-[:PLAYS_FOR|:TEAM*]->(c {name:'Boston Celtics'}) )
+   OR (p.position = 'C' OR toLower(p.position) = 'center' OR toLower(p.position) = 'c' OR (p:Center) OR (p)-[:PLAYS_POSITION|:POSITION*]->(:Position {name:'Center'}) OR (p)-[:PLAYS_POSITION|:POSITION*]->(:Position {code:'C'}) )
+RETURN DISTINCT p.name AS playerName
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n068,,special_comparison,false,wrong,false,true,true,1,1,1,1,,,false,1108,65,0.00011225,11,39,Do the Phoenix Suns and the Charlotte Hornets share the same year of inception?,"MATCH (n:Team {name: 'Phoenix Suns'}), (m0:Team {name: 'Charlotte Hornets'}) RETURN n.inception_year = m0.inception_year AS answer","MATCH (a:Team {name:""Phoenix Suns""}),(b:Team {name:""Charlotte Hornets""})
+RETURN a.inceptionYear AS phoenixInceptionYear, b.inceptionYear AS hornetsInceptionYear, (a.inceptionYear = b.inceptionYear) AS shareSameInceptionYear"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n071,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,817,83,0.00013555,20,202,How many teams have either drafted Tom Hawkins or had George McCloud play for them at any time?,"CALL { MATCH (n:Team)<-[r0:draftedBy]-(m0:Player {name: 'Tom Hawkins'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[r1:playsFor]-(m1:Player {name: 'George McCloud'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)
+WHERE EXISTS {
+  MATCH (t)<-[:PLAYED_FOR]-(p:Player {name: 'George McCloud'})
+  RETURN 1
+}
+OR EXISTS {
+  MATCH (t)<-[:DRAFTED]-(p:Player {name: 'Tom Hawkins'})
+  RETURN 1
+}
+RETURN count(DISTINCT t) AS teamsCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n072,,special_comparison,false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1713,203,0.00028455,21,14,What is the height difference in centimeters between Jordan Farmar and Michael Cooper?,"MATCH (n:Player {name: 'Jordan Farmar'}), (m0:Player {name: 'Michael Cooper'}) RETURN n.height_cm - m0.height_cm AS answer","MATCH (p1:Person {name: 'Jordan Farmar'})-[:PLAYED_FOR|:IN_TEAM|:MEMBER_OF*0..1]->()
+MATCH (p2:Person {name: 'Michael Cooper'})-[:PLAYED_FOR|:IN_TEAM|:MEMBER_OF*0..1]->()
+WITH p1, p2
+WITH
+  CASE
+    WHEN p1.height IS NULL THEN toFloat(replace(p1.heightCm, '[^0-9\\.]', ''))
+    ELSE toFloat(replace(p1.height, '[^0-9\\.]', ''))
+  END AS h1,
+  CASE
+    WHEN p2.height IS NULL THEN toFloat(replace(p2.heightCm, '[^0-9\\.]', ''))
+    ELSE toFloat(replace(p2.height, '[^0-9\\.]', ''))
+  END AS h2
+RETURN abs(h1 - h2) AS heightDifferenceCm"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n073,,special_comparison,false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1307,140,0.0002054,15,30,How much heavier is Bud Olsen than Jerry Rullo in kilograms?,"MATCH (n:Player {name: 'Bud Olsen'}), (m0:Player {name: 'Jerry Rullo'}) RETURN n.mass_kg - m0.mass_kg AS answer","MATCH (p1:Person {name:'Bud Olsen'})-[:WAS_HOSTED_BY|:PARTICIPATED_IN|:ATTENDED|:FRIEND_OF|:RELATED_TO*0..3]-(m1:Event)<-[:WAS_HOSTED_BY|:PARTICIPATED_IN|:ATTENDED|:FRIEND_OF|:RELATED_TO*0..3]-(p2:Person {name:'Jerry Rullo'})
+WITH p1, p2
+WHERE p1.weightKg IS NOT NULL AND p2.weightKg IS NOT NULL
+RETURN (p1.weightKg - p2.weightKg) AS heavierByKg"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n074,,basic_(n),true,,true,true,true,1,1,30,30,,,false,734,74,0.0001219,10,58,List the names of all NBA teams.,MATCH (n:Team) WITH DISTINCT n RETURN n.name,"MATCH (t)
+WHERE (t:Team OR t:NBA_Team OR t:BasketballTeam OR t:NBA)
+  AND (t.name IS NOT NULL OR t.teamName IS NOT NULL OR t.abbreviation IS NOT NULL)
+RETURN DISTINCT
+  COALESCE(t.name, t.teamName) AS teamName
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n075,,special_three-node-groupby,false,no_rows,false,false,false,0,0,6,0,,,false,878,80,0.0001332,16,72,"What are the names of positions played by players who also play as power forwards, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'power forward'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)
+MATCH (p)-[:PLAYS]->(pos:Position)
+MATCH (p)-[:PLAYS]->(pf:Position {name:'Power Forward'})
+WHERE pos.name IS NOT NULL AND pos.name <> 'Power Forward'
+RETURN pos.name AS positionName, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC, positionName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n076,,special_optional-match,false,,false,false,false,0,0,404,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,944,98,0.0001561,20,14,"Provide the names of all players who have been part of the Los Angeles Clippers at any time, along with the count of awards each has received.","MATCH (n:Player)-[r1:playsFor]->(m1:Team {name: 'Los Angeles Clippers'}) OPTIONAL MATCH (n:Player)-[r0:receivesAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (c:Team {name: ""Los Angeles Clippers""})<-[:PLAYED_FOR|:MEMBER_OF|:ASSOCIATED_WITH*]-(p:Player)
+OPTIONAL MATCH (p)-[:RECEIVED|:WON|:HAS_AWARD]->(a:Award)
+WITH p.name AS playerName, count(DISTINCT a) AS awardCount
+RETURN playerName, awardCount
+ORDER BY awardCount DESC, playerName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n077,,special_three-node-groupby,false,no_rows,false,false,false,0,0,6,0,,,false,821,65,0.00011485,12,52,"What are the names of awards received by players who have been part of the Indiana Pacers, and how many such players have received each award?","MATCH (n:Award)<-[r0:receivesAward]-(m0:Player)-[r1:playsFor]->(m1:Team {name: 'Indiana Pacers'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:PLAYED_FOR]->(t:Team {name:'Indiana Pacers'})
+MATCH (p)-[:RECEIVED]->(a:Award)
+RETURN a.name AS award_name, COUNT(DISTINCT p) AS players_count
+ORDER BY players_count DESC, award_name ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n078,,special_optional-match,false,,false,false,false,0,0,6,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,909,97,0.00015465,13,10,"What are the names of all the teams Jumaine Jones has played for, and how many venues has each of those teams called home?","MATCH (n:Team)<-[r1:playsFor]-(m1:Player {name: 'Jumaine Jones'}) OPTIONAL MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name: 'Jumaine Jones'})-[r:PLAYED_FOR|:PLAYS_FOR]->(t:Team)
+OPTIONAL MATCH (t)<-[:HOME_VENUE|:PLAYS_HOME_AT|:HOSTS]-(v:Venue)
+WITH DISTINCT t.name AS teamName, v.name AS venueName
+RETURN teamName, count(DISTINCT venueName) AS homeVenuesCount
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n079,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,1086,80,0.000132,23,85,What is the latest birthdate among players who have played for a team that Chris Whitney was drafted by?,MATCH (n:Player)-[r0:playsFor]->(m0:Team)<-[r1:draftedBy]-(m1:Player {name: 'Chris Whitney'}) WITH DISTINCT n RETURN max(n.date_of_birth),"MATCH (c:Person {name:'Chris Whitney'})-[:DRAFTED_BY|:DRAFTED|:DRAFT|:DRAFTED_TO]->(t)
+MATCH (p:Player)-[:PLAYED_FOR]->(t)
+WHERE p.birthdate IS NOT NULL
+RETURN p.birthdate AS latestBirthdate
+ORDER BY p.birthdate DESC
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n080,,basic_(n),true,,true,true,true,1,1,28,28,,,false,608,17,0.00005005,12,20,List all the awards.,MATCH (n:Award) WITH DISTINCT n RETURN n.name,MATCH (a:Award) RETURN a.name AS award ORDER BY award
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n081,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1065,108,0.0001676,9,56,How many teams are either part of the Pacific Division or have had the Los Angeles Memorial Sports Arena as their home venue?,"CALL { MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Pacific Division'}) RETURN n, m0 as m UNION MATCH (n:Team)-[r1:hasHomeVenue]->(m1:Venue {name: 'Los Angeles Memorial Sports Arena'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)
+OPTIONAL MATCH (t)-[:IN_DIVISION]->(d:Division)
+OPTIONAL MATCH (t)-[:HOME_VENUE|:PLAYS_AT|:VENUE]->(v:Venue)
+WITH t,
+     CASE
+       WHEN d.name = 'Pacific Division' THEN true
+       WHEN v.name = 'Los Angeles Memorial Sports Arena' THEN true
+       ELSE false
+     END AS matches
+WHERE matches = true
+RETURN count(DISTINCT t) AS teamCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n082,,basic_(n)-(m0*),false,wrong_values,false,true,true,1,1,1,1,,,false,722,36,0.0000748,19,29,How many divisions are part of the Eastern Conference?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Eastern Conference'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (d:Division)-[:IN_CONFERENCE]->(c:Conference {name: 'Eastern Conference'})
+RETURN count(DISTINCT d) AS divisions_count"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n083,,basic_(n*),false,wrong_values,false,true,true,1,1,1,1,,,false,893,72,0.0001196,6,37,When was the Golden State Warriors team founded?,MATCH (n:Team {name: 'Golden State Warriors'}) WITH DISTINCT n RETURN n.inception_year,"MATCH (t:Team)
+WHERE toLower(coalesce(t.name,'')) IN ['golden state warriors','golden state warrior','warriors']
+   OR toLower(coalesce(t.nickname,'')) IN ['golden state warriors','warriors']
+RETURN coalesce(t.founded, t.foundedYear) AS foundedYear
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n084,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,740,54,0.0000987,7,34,What are the names of conferences that include both the Northwest Division and the Southwest Division?,"MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division {name: 'Northwest Division'}),(n:Conference)<-[r1:partOfConference]-(m1:Division {name: 'Southwest Division'}) WITH DISTINCT n RETURN n.name","MATCH (c:Conference)-[:INCLUDES]->(d1:Division {name: 'Northwest Division'})
+MATCH (c)-[:INCLUDES]->(d2:Division {name: 'Southwest Division'})
+RETURN DISTINCT c.name AS conferenceName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n085,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,809,72,0.0001222,16,44,"Provide the names of all teams in the Pacific Division, along with the number of players each team has drafted.","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Pacific Division'}) OPTIONAL MATCH (n:Team)<-[r0:draftedBy]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:IN_DIVISION]->(d:Division)
+WHERE d.name = 'Pacific'
+OPTIONAL MATCH (t)<-[:DRAFTED_FOR]-(p:Player)
+WITH t, count(p) AS draftedPlayers
+RETURN t.name AS teamName, draftedPlayers AS draftedPlayerCount
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n086,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,766,50,0.0000945,12,178,What are the positions played by athletes who have received the German Sportspersonality of the Year award?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:receivesAward]->(m1:Award {name: 'German Sportspersonality of the Year'}) WITH DISTINCT n RETURN n.name,"MATCH (a:Athlete)-[:RECEIVED|:WON|:AWARDED]->(aw:Award {name:'German Sportspersonality of the Year'})
+RETURN DISTINCT a.position AS position
+ORDER BY position"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n087,,special_three-node-groupby,false,no_rows,false,false,false,0,0,25,0,,,false,1423,70,0.0001201,7,35,"Which teams have drafted players who received the All-NBA Team award, and how many such players has each team drafted?","MATCH (n:Team)<-[r0:draftedBy]-(m0:Player)-[r1:receivesAward]->(m1:Award {name: 'All-NBA Team'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)<-[:DRAFTED]-(p:Player)-[:RECEIVED]->(a:Award {name:'All-NBA Team'})
+RETURN t.name AS team, count(DISTINCT p) AS all_nba_players_drafted
+ORDER BY all_nba_players_drafted DESC, team ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n088,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,34,0,,,false,708,58,0.0001067,11,94,"What are the names of players who play as centers and were drafted by the Atlanta Hawks, listed from the oldest to the youngest based on their date of birth?","MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'center'}),(n:Player)-[r1:draftedBy]->(m1:Team {name: 'Atlanta Hawks'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth ASC","MATCH (p:Player)-[:PLAYS_AS]->(pos:Position {name:'Center'})
+MATCH (p)-[:DRAFTED_BY]->(t:Team {name:'Atlanta Hawks'})
+RETURN p.name AS playerName
+ORDER BY p.dateOfBirth ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n089,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,904,80,0.0001316,12,42,What are the unique genders of players who have been part of a team in the Northwest Division?,MATCH (n:Player)-[r0:playsFor]->(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Northwest Division'}) WITH DISTINCT n RETURN DISTINCT n.gender,"MATCH (t:Team)-[:HAS_TEAM|:PART_OF_TEAM|:PLAYS_IN|:IN_DIVISION|:DIVISION]->(d:Division)
+MATCH (p:Player)-[:MEMBER_OF|:PLAYS_FOR|:MEMBER]->(t)
+WHERE d.name = 'Northwest Division'
+WITH DISTINCT p.gender AS gender
+RETURN gender AS gender"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n090,,basic_(n),false,,false,false,false,0,0,1,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 21 (offset: 30))",false,822,62,0.0001067,9,19,How many unique positions are there?,MATCH (n:Position) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p)
+WHERE p:Position OR exists(p.position) OR exists(p.name) OR exists(p.id)
+WITH collect(DISTINCT coalesce(p.position, p.name, toString(p.id), toString(id(p)))) AS posList
+RETURN size(posList) AS uniquePositions"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n091,,basic_(n)-(m0)-(m1*),false,wrong_values,false,true,true,1,1,1,1,,,false,712,50,0.0000929,19,29,How many divisions are in the same conference as the Central Division?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference)<-[r1:partOfConference]-(m1:Division {name: 'Central Division'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (cd:Division {name: 'Central Division'})-[:IN_CONFERENCE]-(c:Conference)<-[:IN_CONFERENCE]-(d:Division)
+RETURN count(DISTINCT d) AS divisionsInSameConference"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n092,,special_three-node-groupby,false,no_rows,false,false,false,0,0,30,0,,,false,1230,94,0.0001507,11,180,"What are the names of teams that have had players in the power forward position, and how many such players have been on each team?","MATCH (n:Team)<-[r0:playsFor]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'power forward'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)<-[:PLAYS_FOR]-(p:Player)
+WHERE any(pos IN coalesce(p.positions, [p.position, p.primaryPosition]) WHERE toLower(toString(pos)) = 'power forward' OR toLower(toString(pos)) CONTAINS 'power forward')
+RETURN t.name AS teamName, count(DISTINCT p) AS powerForwardPlayersCount
+ORDER BY powerForwardPlayersCount DESC, teamName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n093,,special_optional-match,false,no_rows,false,false,false,0,0,3,0,,,false,838,86,0.0001421,9,51,"Provide the names of all players who have received the Gold Medal of the Royal Order of Sports Merit, along with the number of teams they have played for at any time.","MATCH (n:Player)-[r1:receivesAward]->(m1:Award {name: 'Gold Medal of the Royal Order of Sports Merit'}) OPTIONAL MATCH (n:Player)-[r0:playsFor]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:RECEIVED]->(a:Award {name: ""Gold Medal of the Royal Order of Sports Merit""})
+OPTIONAL MATCH (p)-[played:PLAYED_FOR]->(t:Team)
+WITH p, COUNT(DISTINCT t) AS teamsPlayedFor
+RETURN p.name AS playerName, teamsPlayedFor AS numberOfTeamsPlayedFor
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n094,,basic_(n)-(m0)-(m1*),false,,false,false,false,0,0,6,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,903,72,0.0001214,14,13,What are the names of awards received by players who were drafted by the San Antonio Spurs?,MATCH (n:Award)<-[r0:receivesAward]-(m0:Player)-[r1:draftedBy]->(m1:Team {name: 'San Antonio Spurs'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: 'San Antonio Spurs'})<-[:DRAFTED_BY|:DRAFTED|:DRAFT_TEAM|:PLAYS_FOR*]-(p:Player)
+MATCH (p)-[:RECEIVED_AWARD|:AWARDED]->(a:Award)
+RETURN DISTINCT a.name AS awardName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n095,,basic_(n)=(m0),false,no_rows,false,false,false,0,0,30,0,,,false,577,47,0.00009055,20,142,What are the names of teams that have both drafted and had players on their roster at some point?,"MATCH (n:Team)<-[r0:playsFor]-(m0:Player),(n:Team)<-[r1:draftedBy]-(m0:Player) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:DRAFTED]->() 
+MATCH (t)-[:HAS_PLAYER|:ROSTERS|:HAS_ROSTER|:ROSTERED]->()
+RETURN DISTINCT t.name AS teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n096,,special_optional-match,false,no_rows,false,false,false,0,0,9,0,,,false,711,55,0.00010275,11,41,"Provide the names of all players who have received the Sports Illustrated Sportsperson of the Year award, along with the total number of awards each has received.","MATCH (n:Player)-[r1:receivesAward]->(m1:Award {name: 'Sports Illustrated Sportsperson of the Year'}) OPTIONAL MATCH (n:Player)-[r0:receivesAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:RECEIVED_AWARD]->(a:Award {name:""Sports Illustrated Sportsperson of the Year""})
+RETURN p.name AS playerName, count(*) AS totalAwards
+ORDER BY totalAwards DESC, playerName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n098,,basic_(n)-(m0)-(m1*),false,wrong_values,false,true,true,1,1,1,1,,,false,1251,58,0.0001033,11,51,How many different positions are played by players who also play as power forwards?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'power forward'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Player)-[:PLAYS]->(pos:Position)
+WHERE EXISTS {
+  MATCH (p)-[:PLAYS]->(:Position {role: 'Power Forward'})
+}
+RETURN count(DISTINCT pos) AS number_of_positions_played_by_power_forwards"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n099,,special_three-node-groupby,false,no_rows,false,false,false,0,0,1625,0,,,false,999,89,0.00014505,53,37,"Who are the players who have been on the same teams as Aron Baynes, and how many of those teams has each player been a part of?","MATCH (n:Player)-[r0:playsFor]->(m0:Team)<-[r1:playsFor]-(m1:Player {name: 'Aron Baynes'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p1:Player {name: ""Aron Baynes""})-[:PLAYED_FOR]->(t:Team)<-[:PLAYED_FOR]-(p2:Player)
+WHERE p1 <> p2
+WITH p2, count(DISTINCT t) AS teamsCount
+RETURN p2.name AS player, teamsCount AS teamsTogetherWithAronBaynes
+ORDER BY teamsCount DESC, player ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n100,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,831,46,0.0000883,25,28,Who is the lightest player to have ever played for the Utah Jazz?,MATCH (n:Player)-[r0:playsFor]->(m0:Team {name: 'Utah Jazz'}) WITH DISTINCT n RETURN n.name ORDER BY n.mass_kg ASC LIMIT 1,"MATCH (p:Player)-[:PLAYED_FOR]->(t:Team {name: 'Utah Jazz'})
+RETURN p.name AS player, p.weight AS weight
+ORDER BY p.weight ASC
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n101,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,3,0,,,false,1101,111,0.00017115,6,194,What are the names and founding years of teams that have had a player in the point forward position at any time?,"MATCH (n:Team)<-[r0:playsFor]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'point forward'}) WITH DISTINCT n RETURN n.name, n.inception_year","MATCH (t:Team)<-[:PLAYS_FOR|:MEMBER_OF]-(p:Player)
+WHERE EXISTS {
+  MATCH (p)-[r:PLAYED_IN]->(e)
+  WHERE (type(r) IN ['POINT_GUARD','POINTFORWARD','POINT_FORWARD'] OR toLower(coalesce(p.position,'')) IN ['point forward','pointforward','point_guard','pg'])
+}
+RETURN DISTINCT t.name AS team_name, t.foundedYear AS founding_year
+ORDER BY founding_year ASC, team_name ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n102,,special_union,false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1357,160,0.0002312,9,13,What are the names of conferences that include either the Northwest Division or the Pacific Division?,"CALL { MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division {name: 'Northwest Division'}) RETURN n, m0 as m UNION MATCH (n:Conference)<-[r1:partOfConference]-(m1:Division {name: 'Pacific Division'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (c:Conference)
+WHERE (c.name IS NOT NULL)
+  AND (
+    c.name CONTAINS 'Northwest Division' OR
+    c.name CONTAINS 'Pacific Division' OR
+    EXISTS {
+      MATCH (c)-[:INCLUDES|:INCLUSION|:PART_OF*]->(d)
+      WHERE (d.name CONTAINS 'Northwest Division' OR d.name CONTAINS 'Pacific Division')
+    } OR
+    EXISTS {
+      MATCH (c)-[:HAS_DIVISION|:DIVISION|:INCLUDES*]->(d)
+      WHERE (d.name CONTAINS 'Northwest Division' OR d.name CONTAINS 'Pacific Division')
+    }
+  )
+RETURN DISTINCT c.name AS conferenceName
+ORDER BY conferenceName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n104,,special_comparison,false,wrong_values,false,true,true,1,1,1,1,,,false,891,50,0.0000943,13,29,What is the difference in the founding years between the Portland Trail Blazers and the Los Angeles Lakers?,"MATCH (n:Team {name: 'Portland Trail Blazers'}), (m0:Team {name: 'Los Angeles Lakers'}) RETURN n.inception_year - m0.inception_year AS answer","MATCH (b1:Team {name:""Portland Trail Blazers""}), (b2:Team {name:""Los Angeles Lakers""})
+RETURN abs(b1.foundedYear - b2.foundedYear) AS foundingYearDifferenceYears"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n105,,special_time-sensitive,false,no_rows,false,false,false,0,0,1,0,,,false,922,47,0.00008935,11,26,What are the names of teams that currently play at the Delta Center?,MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'Delta Center'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:PLAYS_AT|:PLAYS_IN|:HOME_TEAM|:PLAYS_VENUE]->(v:Venue {name:'Delta Center'})
+RETURN DISTINCT t.name AS teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n106,,special_three-node-groupby,false,,false,false,false,0,0,7,,,"Variable `p` not defined (line 4, column 44 (offset: 534))",false,1688,183,0.00026275,8,58,"What are the names of awards received by players who have also won the L'Équipe Champion of Champions, and how many such players have received each award?","MATCH (n:Award)<-[r0:receivesAward]-(m0:Player)-[r1:receivesAward]->(m1:Award {name: 'L\'Équipe Champion of Champions'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:RECEIVED_AWARD]->(a:Award)
+WHERE (p)-[:WON]->(:Award {name:""L'Équipe Champion of Champions""}) OR (p)-[:RECEIVED_AWARD]->(:Award {name:""L'Équipe Champion of Champions""}) OR (p)-[:WON]->(:Award {title:""L'Équipe Champion of Champions""}) OR (p)-[:RECEIVED_AWARD]->(:Award {title:""L'Équipe Champion of Champions""}) OR (p)-[:RECEIVED_AWARD]->(:Award {name_fr:""L'Équipe Champion of Champions""}) OR (p)-[:RECEIVED_AWARD]->(:Award {nameEn:""L'Équipe Champion of Champions""})
+WITH a
+RETURN a.name AS awardName, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC, awardName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n107,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,1246,86,0.0001415,9,42,"Provide the names of all teams in the Atlantic Division, along with the number of venues they have had as home venues at any time, past or present.","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) OPTIONAL MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:IN_DIVISION]->(d:Division {name: 'Atlantic'})
+OPTIONAL MATCH (t)-[:HOME_TEAM|:HOME_VENUE|:PLAYS_AT]-(v:Venue)
+WITH t, d, COUNT(DISTINCT v) AS homeVenueCount
+RETURN t.name AS teamName, homeVenueCount AS numberOfVenues
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n108,,special_three-node-groupby,false,no_rows,false,false,false,0,0,28,0,,,false,1268,91,0.00014615,10,98,"Which teams have drafted players who have played for the Sacramento Kings, and how many such players has each team drafted?","MATCH (n:Team)<-[r0:draftedBy]-(m0:Player)-[r1:playsFor]->(m1:Team {name: 'Sacramento Kings'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)<-[:DRAFTED_BY]-(p:Player)-[:PLAYED_FOR]->(k:Team {name:'Sacramento Kings'})
+WITH t, count(DISTINCT p) AS drafted_played_for_kings
+RETURN t.name AS team, drafted_played_for_kings AS drafted_players_played_for_sacramento_kings
+ORDER BY drafted_played_for_kings DESC, team ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n109,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,38,0,,,false,1515,174,0.0002493,16,120,What are the unique nicknames of players who have been part of the Denver Nuggets at any time?,MATCH (n:Player)-[r0:playsFor]->(m0:Team {name: 'Denver Nuggets'}) WITH DISTINCT n UNWIND n.nicknames AS prop RETURN DISTINCT prop,"MATCH (p)-[:PLAYED_FOR|:PLAYS_FOR|:MEMBER_OF|:AFFILIATED_WITH|:TEAM_MEMBER]-(t)
+WHERE (t.name IS NOT NULL AND (toLower(t.name) = 'denver nuggets' OR toLower(t.name) CONTAINS 'denver nuggets'))
+   OR (t.teamName IS NOT NULL AND (toLower(t.teamName) = 'denver nuggets' OR toLower(t.teamName) CONTAINS 'denver nuggets'))
+   OR (t.city IS NOT NULL AND toLower(t.city) = 'denver' AND (t.name IS NULL OR toLower(t.name) CONTAINS 'nuggets'))
+WITH DISTINCT p
+WHERE p.nickname IS NOT NULL AND trim(p.nickname) <> ''
+RETURN DISTINCT p.nickname AS nickname
+ORDER BY nickname"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n110,,special_union,false,,false,false,false,0,0,1320,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1120,114,0.0001751,59,16,What are the names of players who either play as shooting guards or have been part of the Dallas Mavericks at some point?,"CALL { MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'shooting guard'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsFor]->(m1:Team {name: 'Dallas Mavericks'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)
+WHERE p.position IN ['SG','Shooting Guard','Shooting Guard (SG)']
+   OR (p)-[:PLAYED_FOR|:PLAYS_FOR|:MEMBER_OF*0..]->(:Team {name:'Dallas Mavericks'})
+   OR EXISTS {
+     MATCH (p)-[:PLAYED_FOR|:PLAYS_FOR|:MEMBER_OF*0..]->(t:Team {name:'Dallas Mavericks'})
+     RETURN 1
+   }
+RETURN DISTINCT p.name AS playerName
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n111,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,4,0,,,false,937,60,0.000108,14,29,"What are the names of the teams that Walt Hazzard has played for at any time, whether in the past or present?",MATCH (n:Team)<-[r0:playsFor]-(m0:Player {name: 'Walt Hazzard'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Walt Hazzard""})-[:PLAYED_FOR|:PLAYS_FOR|:MEMBER_OF|:TEAM|:PLAYED_IN]-(t:Team)
+RETURN DISTINCT t.name AS teamName
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n112,,basic_(n)=(m0),false,no_rows,false,false,false,0,0,30,0,,,false,876,65,0.00011485,23,42,"What are the names of teams that have players who were both drafted by and have played for them, along with the names of their head coaches?","MATCH (n:Team)<-[r0:draftedBy]-(m0:Player),(n:Team)<-[r1:playsFor]-(m0:Player) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (t:Team)<-[:PLAYS_FOR]-(p:Player)
+WHERE (p)-[:DRAFTED_BY]->(t)
+OPTIONAL MATCH (t)-[:HAS_HEAD_COACH]->(hc:Coach)
+RETURN DISTINCT t.name AS team_name, hc.name AS head_coach_name"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n113,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,724,50,0.0000935,29,27,What are the names of teams that drafted both Dennis Hopson and Marcus Williams?,"MATCH (n:Team)<-[r0:draftedBy]-(m0:Player {name: 'Dennis Hopson'}),(n:Team)<-[r1:draftedBy]-(m1:Player {name: 'Marcus Williams'}) WITH DISTINCT n RETURN n.name","MATCH (p1 {name:'Dennis Hopson'})-[:DRAFTED_BY]-(t:Team)<-[:DRAFTED_BY]-(p2 {name:'Marcus Williams'})
+RETURN DISTINCT t.name AS teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n114,,"basic_(n)-(m0*),(n)-(m1*)",false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1092,97,0.00015345,11,15,What are the names of teams in the Pacific Division that Cheick Diallo has played for at some point?,"MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Pacific Division'}),(n:Team)<-[r1:playsFor]-(m1:Player {name: 'Cheick Diallo'}) WITH DISTINCT n RETURN n.name","MATCH (p:Player {name:'Cheick Diallo'})-[:PLAYED_FOR|:PLAYS_FOR|:MEMBER_OF|:ROSTERED_FOR*1..3]-(t:Team)
+WHERE (t.division = 'Pacific' OR t.divisionName = 'Pacific' OR t.division = 'Pacific Division' OR t.divisionName = 'Pacific Division')
+RETURN DISTINCT t.name AS teamName
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n115,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1315,82,0.0001333,9,41,What are the names of teams in the Pacific Division that drafted Derek Fisher?,"MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Pacific Division'}),(n:Team)<-[r1:draftedBy]-(m1:Player {name: 'Derek Fisher'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:DRAFTED|:DRAFT_PICK|:DRAFTED_PLAYER]->(p:Player {name: ""Derek Fisher""})
+WHERE (t.division = ""Pacific"" OR t.divisionName = ""Pacific"" OR t.division = ""Pacific Division"" OR t.divisionName = ""Pacific Division"")
+RETURN DISTINCT t.name AS teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n116,,special_three-node-groupby,false,no_rows,false,false,false,0,0,6,0,,,false,998,96,0.000153,10,43,"What are the names of positions played by players drafted by the Brooklyn Nets, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:draftedBy]->(m1:Team {name: 'Brooklyn Nets'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (d:Player)-[:DRAFTED_BY|:DRAFTED|:DRAFT]->(t:Team {name:'Brooklyn Nets'})
+WITH DISTINCT d, t
+MATCH (d)-[:PLAYED_POSITION|:POSITION]->(p:Position)
+WITH p.name AS positionName, count(DISTINCT d) AS playersCount
+RETURN positionName AS position, playersCount AS playersCount
+ORDER BY playersCount DESC, positionName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n117,,special_three-node-groupby,false,no_rows,false,false,false,0,0,5,0,,,false,927,69,0.00011925,11,51,"What are the names of positions played by players who also play as center, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:PLAYS]->(pos:Position)
+MATCH (p)-[:PLAYS]->(center:Position {name: 'Center'})
+WHERE pos.name <> 'Center'
+RETURN pos.name AS positionName, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC, positionName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n118,,special_three-node-groupby,false,no_rows,false,false,false,0,0,15,0,,,false,1044,70,0.0001203,8,33,"What are the names of awards received by players who play the center position, and how many such players have received each award?","MATCH (n:Award)<-[r0:receivesAward]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:RECEIVED]->(a:Award)
+WHERE coalesce(p.position, p.primaryPosition, p.role, p.positionName) IN ['C','Center','center']
+RETURN a.name AS awardName, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC, awardName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n119,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,795,64,0.0001114,8,190,How many players have either been part of the Utah Jazz or played as a small forward?,"CALL { MATCH (n:Player)-[r0:playsFor]->(m0:Team {name: 'Utah Jazz'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'small forward'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+WHERE (p:Player)-[:PLAYED_FOR]->(:Team {name:'Utah Jazz'})
+   OR EXISTS {
+     MATCH (p)-[:PLAYED_POSITION]->(:Position {name:'Small Forward'})
+   }
+RETURN count(DISTINCT p) AS playerCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n120,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,2,0,,,false,639,41,0.00008045,8,29,What positions does Robert Rose play?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Robert Rose'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: 'Robert Rose'})-[:PLAYS|:PLAYS_FOR|:HAS_POSITION|:POSITION]-(pos)
+RETURN DISTINCT pos.name AS position"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n121,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,806,62,0.0001097,10,39,What are the names of teams that have played at Indiana Farmers Coliseum and are part of the Central Division?,"MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'Indiana Farmers Coliseum'}),(n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Central Division'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:PLAYS_FOR]->(l:League {name:'Central'}) 
+MATCH (t)-[:HOME_VENUE|:PLAYS_AT|:VENUE]->(v:Venue {name:'Indiana Farmers Coliseum'})
+RETURN DISTINCT t.name AS teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n122,,special_time-sensitive,false,no_rows,false,false,false,0,0,1,0,,,false,631,57,0.00010245,13,48,Which teams played their home games at Madison Square Garden in the year 1946?,MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'Madison Square Garden'}) WHERE r0.start_year <= 1946 AND (r0.end_year >= 1946 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:PLAYS_HOME]->(g:Venue {name: 'Madison Square Garden'})
+MATCH (t)-[:PLAYED]->(game:Game {seasonYear: 1946})
+RETURN DISTINCT t.name AS team
+ORDER BY team"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n123,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,3,0,,,false,834,52,0.0000962,12,30,What are the unique handedness types of players drafted by teams in the Atlantic Division?,MATCH (n:Player)-[r0:draftedBy]->(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) WITH DISTINCT n RETURN DISTINCT n.handedness,"MATCH (d:Division {name: 'Atlantic'})<-[:IN_DIVISION]-(t:Team)-[:DRAFTED_BY]-(p:Player)
+RETURN DISTINCT p.handedness AS handednessType
+ORDER BY handednessType"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n124,,special_optional-match,false,no_rows,false,false,false,0,0,3,0,,,false,854,65,0.00011545,12,40,"Provide the names of all players who have received the Gold Medal of the Royal Order of Sports Merit, along with the total number of awards each player has received.","MATCH (n:Player)-[r1:receivesAward]->(m1:Award {name: 'Gold Medal of the Royal Order of Sports Merit'}) OPTIONAL MATCH (n:Player)-[r0:receivesAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[r]->(m:Medal {name: 'Gold Medal of the Royal Order of Sports Merit'}) 
+WITH DISTINCT p, r
+OPTIONAL MATCH (p)-[:RECEIVED]->(:Medal)
+RETURN p.name AS playerName, COUNT(*) AS totalAwards"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n125,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,717,48,0.0000904,17,29,What are the names of the awards received by José Calderón?,MATCH (n:Award)<-[r0:receivesAward]-(m0:Player {name: 'José Calderón'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Person {name: 'José Calderón'})-[:RECEIVED|:WON|:AWARDED]->(a:Award)
+RETURN DISTINCT a.name AS awardName
+ORDER BY awardName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n126,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,886,108,0.0001686,6,153,"Who is the player associated with a team that has used Gainbridge Fieldhouse as their home venue, and has the earliest recorded date of death?",MATCH (n:Player)-[r0:playsFor]->(m0:Team)-[r1:hasHomeVenue]->(m1:Venue {name: 'Gainbridge Fieldhouse'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_death ASC LIMIT 1,"MATCH (t:Team)-[:HAS_HOME_VENUE|:HOME_VENUE]->(v:Venue)
+WHERE v.name = 'Gainbridge Fieldhouse'
+MATCH (t)<-[:PLAYS_FOR|:MEMBER_OF|:ASSIGNED_TO]-(p:Player)
+MATCH (p)-[:DEATH_DATE|:DIED_ON|:HAS_DEATH_DATE]->(d:Date)
+RETURN p.name AS player, d.value AS deathDate
+ORDER BY d.value ASC
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n127,,basic_(n),false,no_rows,false,false,false,0,0,1,0,,,false,957,46,0.0000869,9,112,Which NBA team was established the earliest?,MATCH (n:Team) WITH DISTINCT n RETURN n.name ORDER BY n.inception_year ASC LIMIT 1,"MATCH (t:NBA_Team)
+WHERE t.establishedYear IS NOT NULL
+RETURN t.name AS team, t.establishedYear AS establishedYear
+ORDER BY t.establishedYear ASC
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n128,,special_comparison,false,no_rows,false,false,false,0,0,1,0,,,false,744,51,0.00009395,24,100,"Who passed away later, Greg Jackson or Nate Hawthorne?","MATCH (n:Player {name: 'Greg Jackson'}), (m0:Player {name: 'Nate Hawthorne'}) RETURN CASE WHEN n.date_of_death > m0.date_of_death THEN n.name ELSE m0.name END AS answer","MATCH (p:Person)
+WHERE p.name IN ['Greg Jackson','Nate Hawthorne']
+WITH p.name AS name, p.deathDate AS deathDate
+RETURN name, deathDate
+ORDER BY deathDate DESC
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n129,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,28,0,,,false,666,71,0.00012035,10,42,Who are the unique owners of teams that have drafted a player who plays the small forward position?,MATCH (n:Team)<-[r0:draftedBy]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'small forward'}) WITH DISTINCT n UNWIND n.owners AS prop RETURN DISTINCT prop,"MATCH (t:Team)<-[:PLAYS_FOR]-(p:Player)-[:DRAFTED]->(d:Draft)
+WHERE toLower(coalesce(p.position,'')) IN ['small forward','sf','sma','smallforward']
+WITH DISTINCT t.owner AS owner
+WHERE owner IS NOT NULL
+RETURN DISTINCT owner AS unique_owner"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n130,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,852,67,0.00011655,10,33,What are the names of teams that have the Los Angeles Memorial Sports Arena as their home venue and that drafted Dave Meyers?,"MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'Los Angeles Memorial Sports Arena'}),(n:Team)<-[r1:draftedBy]-(m1:Player {name: 'Dave Meyers'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:HAS_HOME_VENUE|:HOME_VENUE|:PLAYS_AT]->(v:Venue {name:""Los Angeles Memorial Sports Arena""})
+MATCH (t)-[:DRAFTED]->(p:Player {name:""Dave Meyers""})
+RETURN DISTINCT t.name AS teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n131,,special_optional-match,false,no_rows,false,false,false,0,0,377,0,,,false,958,129,0.00019605,33,174,"Provide the names of all players who have been part of the Chicago Bulls at any time, along with the number of different teams each player has been associated with throughout their career.","MATCH (n:Player)-[r1:playsFor]->(m1:Team {name: 'Chicago Bulls'}) OPTIONAL MATCH (n:Player)-[r0:playsFor]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:PLAYED_FOR]->(t:Team)
+WHERE toLower(coalesce(t.name,'')) = 'chicago bulls' OR toLower(coalesce(t.city,'')) = 'chicago' OR toLower(coalesce(t.nickname,'')) = 'bulls'
+WITH p, collect(DISTINCT t) AS bullsTeams
+WHERE size(bullsTeams) > 0
+MATCH (p)-[:PLAYED_FOR]->(t2:Team)
+WITH p.name AS playerName, count(DISTINCT t2) AS teamCount
+RETURN playerName, teamCount
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n132,,special_three-node-groupby,false,no_rows,false,false,false,0,0,991,0,,,false,1084,78,0.0001301,22,67,"List the names of players who play the same positions as Jack Stephens, along with the number of those positions each plays.","MATCH (n:Player)-[r0:playsPosition]->(m0:Position)<-[r1:playsPosition]-(m1:Player {name: 'Jack Stephens'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (jack:Player {name: ""Jack Stephens""})-[:PLAYS]->(pos:Position)
+MATCH (p:Player)-[:PLAYS]->(pos)
+WHERE p.name <> ""Jack Stephens""
+WITH p, pos, COUNT(DISTINCT pos) AS positions
+RETURN p.name AS playerName, positions AS numberOfPositionsPlayed
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n133,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,1169,127,0.00019275,9,66,"What are the names of teams that have had the Spectrum as their home venue and for which Toni Kukoč has played, along with their head coaches?","MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'Spectrum'}),(n:Team)<-[r1:playsFor]-(m1:Player {name: 'Toni Kukoč'}) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (team)-[:HAS_VENUE|:PLAYS_AT|:HOME_VENUE]->(venue)
+WHERE coalesce(venue.name, venue.title, venue.label) =~ '(?i)^spectrum$'
+MATCH (player:Player {name: 'Toni Kukoč'})-[:PLAYED_FOR|:BELONGED_TO|:MEMBER_OF|:PLAYED]->(team)
+OPTIONAL MATCH (team)-[:HAS_COACH|:COACHED_BY]->(coach:Coach)
+RETURN DISTINCT team.name AS teamName, coach.name AS headCoach
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n134,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,984,74,0.0001243,6,34,What are the names and head coaches of teams that have the Denver Coliseum as their home venue?,"MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'Denver Coliseum'}) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (t)-[:PLAYS_IN|:HOME_VENUE|:HOME]->(v)
+WHERE (v.name = 'Denver Coliseum' OR v.venue = 'Denver Coliseum' OR v.title = 'Denver Coliseum')
+RETURN DISTINCT t.name AS team_name, t.headCoach AS head_coach
+ORDER BY team_name"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n135,,basic_(n),true,,true,true,true,1,1,1,1,,,false,488,21,0.00005545,11,13,How many unique venues are there?,MATCH (n:Venue) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (v:Venue)
+RETURN count(DISTINCT v) AS unique_venues"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n136,,basic_(n),true,,true,true,true,1,1,105,105,,,false,627,21,0.00005565,7,18,What are the names of the venues?,MATCH (n:Venue) WITH DISTINCT n RETURN n.name,"MATCH (v:Venue)
+RETURN v.name AS venueName
+ORDER BY venueName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n137,,special_comparison,false,no_rows,false,false,false,0,0,1,0,,,false,1099,102,0.0001575,16,154,"Who weighs more, Bud Olsen or Jerry Rullo?","MATCH (n:Player {name: 'Bud Olsen'}), (m0:Player {name: 'Jerry Rullo'}) RETURN CASE WHEN n.mass_kg > m0.mass_kg THEN n.name ELSE m0.name END AS answer","MATCH (p:Person)
+WHERE toLower(p.name) IN ['bud olsen','bud olsen','bud olson','bud olsen','bud olsen'] OR toLower(p.name) = 'bud olsen' OR toLower(p.name) = 'jerry rullo' OR toLower(p.name) IN ['jerry rullo','jerry rulo']
+WITH p
+RETURN p.name AS name, p.weight AS weight
+ORDER BY weight DESC
+LIMIT 2"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n138,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,959,126,0.0001907,20,121,"What are the names of players who have been part of the Utah Jazz and were born on February 28th, 1978?",MATCH (n:Player)-[r0:playsFor]->(m0:Team {name: 'Utah Jazz'}) WITH DISTINCT n WHERE n.date_of_birth = date('1978-02-28') RETURN n.name,"MATCH (p:Player)
+WHERE p.bornOn IS NOT NULL
+  AND date(p.bornOn) = date('1978-02-28')
+  AND ( (p:Player)-[:PLAYED_FOR]->(:Team {name: 'Utah Jazz'}) OR (p)-[:PLAYED_FOR]->(:Team {city: 'Utah', name: 'Jazz'}) OR (p)-[:PLAYED_FOR]->(:Team {name: 'Jazz'}) OR (p)-[:PLAYED_FOR]->(:Team {name: 'Utah Jazz'}) )
+RETURN DISTINCT p.name AS playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n139,,special_optional-match,false,no_rows,false,false,false,0,0,1084,0,,,false,819,74,0.0001251,25,32,"Provide the names of all players who play as a small forward, along with the number of different positions each player plays.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'small forward'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:PLAYS_AS]->(pos:Position)
+WHERE pos.name = 'Small Forward'
+MATCH (p)-[:PLAYS_AS]->(p2:Position)
+RETURN p.name AS playerName, count(DISTINCT p2.name) AS numberOfPositionsPlayed
+ORDER BY numberOfPositionsPlayed DESC, playerName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n140,,special_optional-match,false,no_rows,false,false,false,0,0,98,0,,,false,889,74,0.0001265,12,103,"Provide the names of all players drafted by the Cleveland Cavaliers, along with the number of teams each player has played for, whether currently or in the past.","MATCH (n:Player)-[r1:draftedBy]->(m1:Team {name: 'Cleveland Cavaliers'}) OPTIONAL MATCH (n:Player)-[r0:playsFor]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:DRAFTED_BY]->(t:ClevelandCavaliers)
+OPTIONAL MATCH (p)-[:PLAYED_FOR]->(tm:Team)
+WITH p, count(DISTINCT tm) AS teamsPlayedFor
+RETURN p.name AS playerName, teamsPlayedFor AS numberOfTeamsPlayedFor
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n141,,special_three-node-groupby,false,,false,false,false,0,0,5,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 45 (offset: 107))",false,1415,97,0.00015425,10,11,"What are the positions played by players who have been part of the Atlanta Hawks, and how many such players have played each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:playsFor]->(m1:Team {name: 'Atlanta Hawks'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:PLAYED_FOR|:TEAM|:BELONGS_TO_TEAM]-(t:Team)
+WHERE toLower(t.name) = 'atlanta hawks' OR (exists(t.abbreviation) AND toUpper(t.abbreviation) = 'ATL')
+WITH DISTINCT p, p.position AS position
+WHERE position IS NOT NULL
+RETURN position, count(DISTINCT p) AS playerCount
+ORDER BY playerCount DESC, position ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n142,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,757,52,0.0000976,12,28,What are the names and head coaches of teams that have used the Toyota Coliseum as their home venue at some point?,"MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'Toyota Coliseum'}) WITH DISTINCT n RETURN n.name, n.head_coach","MATCH (t:Team)-[:PLAYS_AT|:HOME_VENUE|:VENUE|:HOME]->(v:Venue {name:'Toyota Coliseum'})
+RETURN DISTINCT t.name AS teamName, t.headCoach AS headCoach"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n143,,special_time-sensitive,false,no_rows,false,false,false,0,0,1,0,,,false,989,75,0.00012515,14,28,What are the names of the teams that Elfrid Payton is currently playing for?,MATCH (n:Team)<-[r0:playsFor]-(m0:Player {name: 'Elfrid Payton'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: 'Elfrid Payton'})-[:PLAYS_FOR|:MEMBER_OF]->(t:Team)
+WHERE coalesce(p.currentTeamId, p.currentTeam, p.current_team, p.team, p.currentTeamName) IS NULL OR true
+RETURN DISTINCT t.name AS teamName
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n144,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1004,110,0.0001693,14,139,How many players have either received the NBA Most Valuable Player Award or been drafted by the Utah Jazz?,"CALL { MATCH (n:Player)-[r0:receivesAward]->(m0:Award {name: 'NBA Most Valuable Player Award'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:draftedBy]->(m1:Team {name: 'Utah Jazz'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+OPTIONAL MATCH (p)-[:RECEIVED_AWARD]->(a:Award {name: ""NBA Most Valuable Player""})
+WITH p, COUNT(a) > 0 AS hasMVP
+OPTIONAL MATCH (p)-[:DRAFTED_BY]->(:Team {name: ""Utah Jazz""})
+WITH p, hasMVP, COUNT(*) > 0 AS draftedByJazz
+RETURN COUNT(DISTINCT CASE WHEN hasMVP OR draftedByJazz THEN p END) AS playersCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n145,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,839,76,0.0001258,8,37,What are the names of divisions that include a team which drafted Keith Booth?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team)<-[r1:draftedBy]-(m1:Player {name: 'Keith Booth'}) WITH DISTINCT n RETURN n.name,"MATCH (d:Division)-[:INCLUDES|:HAS_TEAM|:CONTAINS_TEAM|:IN_DIVISION]->(t:Team),
+      (t)-[:DRAFTED|:DRAFT_PICK|:DRAFTED_BY]->(p:Player {name: ""Keith Booth""})
+RETURN DISTINCT d.name AS divisionName
+ORDER BY divisionName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n146,,special_union,false,,false,false,false,0,0,1,,,"Invalid input 'WHERE': expected 'FOREACH', ',', 'ORDER BY', 'CALL', 'CREATE', 'LOAD CSV', 'DELETE', 'DETACH', 'FINISH', 'INSERT', 'LIMIT', 'MATCH', 'MERGE', 'NODETACH', 'OFFSET', 'OPTIONAL', 'REMOVE', 'RETURN', 'SET', 'SKIP', 'UNION', 'UNWIND', 'USE', 'WITH' or <EOF> (line 8, column 1 (offset: 266))",false,1383,168,0.0002418,11,20,What are the names of teams that have either played at Baltimore Arena or have drafted Jerry McKee?,"CALL { MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'Baltimore Arena'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[r1:draftedBy]-(m1:Player {name: 'Jerry McKee'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (t:Team)
+OPTIONAL MATCH (t)-[r1:PLAYED_AT|:PLAYED|:HOSTED|:COMPETED_AT]->(v:Venue)
+WHERE v.name = 'Baltimore Arena'
+WITH t
+OPTIONAL MATCH (t)-[r2:DRAFTED|:DRAFT]->(p:Player {name: 'Jerry McKee'})
+WHERE p.name = 'Jerry McKee'
+RETURN DISTINCT t.name AS teamName
+WHERE ( (EXISTS { MATCH (t)-[:PLAYED_AT|:PLAYED|:HOSTED|:COMPETED_AT]->(:Venue {name:'Baltimore Arena'}) }) OR (EXISTS { MATCH (t)-[:DRAFTED|:DRAFT]->(:Player {name:'Jerry McKee'}) }) )"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n147,,special_three-node-groupby,false,no_rows,false,false,false,0,0,30,0,,,false,816,59,0.00010675,9,40,"What are the names of teams that have had players in the center position, and how many such players have been on each team?","MATCH (n:Team)<-[r0:playsFor]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)<-[:PLAYS_FOR]-(p:Player)-[:PLAYS_POSITION]->(pos:Position {name:'center'})
+RETURN t.name AS team, count(DISTINCT p) AS centerPlayers
+ORDER BY centerPlayers DESC, team ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n148,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,8,0,,,false,1171,56,0.0001018,6,33,What are the names of venues that have served as the home for the Atlanta Hawks at any time?,MATCH (n:Venue)<-[r0:hasHomeVenue]-(m0:Team {name: 'Atlanta Hawks'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:HOME_TEAM]->(v:Venue)
+WHERE (t.name = 'Atlanta Hawks' OR t.shortName = 'Atlanta Hawks' OR t.nickname = 'Atlanta Hawks')
+RETURN DISTINCT v.name AS venueName
+ORDER BY venueName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n149,,basic_(n*),false,no_rows,false,false,false,0,0,1,0,,,false,549,45,0.00008605,7,31,Who is the head coach of the Brooklyn Nets?,MATCH (n:Team {name: 'Brooklyn Nets'}) WITH DISTINCT n RETURN n.head_coach,"MATCH (t:Team {name:'Brooklyn Nets'})-[:HAS_COACH|:COACH|:TEAM_COACH]->(c:Coach)
+RETURN c.name AS headCoach
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n150,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,840,50,0.0000925,6,23,Which conference does the Memphis Grizzlies belong to?,MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Memphis Grizzlies'}) WITH DISTINCT n RETURN n.name,"MATCH (g:Team {name: 'Memphis Grizzlies'})-[:BELONGS_TO|:IN_CONFERENCE|:CONFERENCE|:MEMBER_OF]->(c:Conference)
+RETURN DISTINCT c.name AS conference"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n151,,"basic_(n)-(m0*),(n)-(m1*)",false,wrong,false,false,false,0,0,1,1,,,false,861,69,0.00011885,9,88,What is the earliest date of death among players who have received the All-NBA Team award and played as a center?,"MATCH (n:Player)-[r0:receivesAward]->(m0:Award {name: 'All-NBA Team'}),(n:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH DISTINCT n RETURN min(n.date_of_death)","MATCH (p:Player)-[:RECEIVED]->(a:Award {name: 'All-NBA Team'})
+MATCH (p)-[:PLAYED_POSITION]->(pos:Position {name: 'Center'})
+WHERE p.dateOfDeath IS NOT NULL
+RETURN min(date(p.dateOfDeath)) AS earliestDateOfDeath"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n153,,basic_(n*),false,wrong_values,false,true,true,1,1,1,1,,,false,554,31,0.00006815,8,27,What year were the Brooklyn Nets founded?,MATCH (n:Team {name: 'Brooklyn Nets'}) WITH DISTINCT n RETURN n.inception_year,"MATCH (t:Team)
+WHERE toLower(t.name) CONTAINS 'brooklyn nets'
+RETURN t.foundedYear AS foundedYear"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n154,,special_union,false,extra_rows,false,false,true,1,0.166667,5,30,,,false,1104,79,0.00013095,13,36,What are the names of teams that have either played at Madison Square Garden or are part of the Atlantic Division?,"CALL { MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'Madison Square Garden'}) RETURN n, m0 as m UNION MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (t:Team)
+OPTIONAL MATCH (t)-[:PLAYS_AT]->(g:Venue {name: ""Madison Square Garden""})
+OPTIONAL MATCH (t)-[:IN_DIVISION]->(d:Division {name: ""Atlantic Division""})
+WHERE g IS NOT NULL OR d IS NOT NULL
+RETURN DISTINCT t.name AS teamName
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n155,,special_optional-match,false,wrong_values,false,true,true,1,1,992,992,,,false,918,92,0.0001492,21,60,"Provide the names of all players who have played as point guards, along with the number of teams they have been part of, whether currently or in the past.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'point guard'}) OPTIONAL MATCH (n:Player)-[r0:playsFor]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[r]->(pos:Position)
+WHERE toLower(pos.name) = 'point guard' OR toLower(r.role) = 'point guard'
+OPTIONAL MATCH (p)-[:PLAYED_FOR]->(t:Team)
+WITH p, collect(DISTINCT t) AS teams
+RETURN p.name AS playerName, size(teams) AS teamCount
+ORDER BY teamCount DESC, playerName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n156,,special_time-sensitive,false,,false,false,false,0,0,1,,,"PatternExpressions are not allowed to introduce new variables: 'r'. (line 3, column 12 (offset: 108))",false,661,65,0.00011325,14,10,What are the names of the venues that currently serve as the home venue for the Memphis Grizzlies?,MATCH (n:Venue)<-[r0:hasHomeVenue]-(m0:Team {name: 'Memphis Grizzlies'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name:'Memphis Grizzlies'})-[:PLAYS_HOME]->(v:Venue)
+WHERE (t)-[:PLAYS_HOME]->(v) 
+  AND (t)-[r:PLAYS_HOME]->() IS NOT NULL
+RETURN DISTINCT v.name AS venueName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n157,,special_three-node-groupby,false,no_rows,false,false,false,0,0,26,0,,,false,971,83,0.00013595,14,37,"Which teams have had players drafted by the Toronto Raptors, and how many such players have played for each team?","MATCH (n:Team)<-[r0:playsFor]-(m0:Player)-[r1:draftedBy]->(m1:Team {name: 'Toronto Raptors'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (r:Team {name: 'Toronto Raptors'})<-[:DRAFTED_BY|:DRAFTS|:DRAFTED]-(p:Player)
+MATCH (p)-[:PLAYED_FOR|:PLAYS_FOR]->(t:Team)
+RETURN t.name AS team, COUNT(DISTINCT p) AS draftedPlayersCount
+ORDER BY draftedPlayersCount DESC, team ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n158,,special_comparison,false,wrong,false,false,false,0,0,1,1,,,false,757,47,0.00009015,12,29,"Which team was founded more recently, the Portland Trail Blazers or the Los Angeles Lakers?","MATCH (n:Team {name: 'Portland Trail Blazers'}), (m0:Team {name: 'Los Angeles Lakers'}) RETURN CASE WHEN n.inception_year > m0.inception_year THEN n.name ELSE m0.name END AS answer","MATCH (t:Team)
+WHERE t.name IN ['Portland Trail Blazers','Los Angeles Lakers']
+WITH t
+RETURN t.name AS team, t.founded AS founded
+ORDER BY founded DESC
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n159,,special_three-node-groupby,false,no_rows,false,false,false,0,0,3,0,,,false,1132,93,0.00014965,12,41,"Which teams have drafted players who received the Merited Master of Sports of the USSR award, and how many such players has each team drafted?","MATCH (n:Team)<-[r0:draftedBy]-(m0:Player)-[r1:receivesAward]->(m1:Award {name: 'Merited Master of Sports of the USSR'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)<-[:DRAFTED|:DRAFT|:HAS_DRAFT]-(:Player)-[:RECEIVED|:AWARDED]->(a:Award {name: 'Merited Master of Sports of the USSR'})
+RETURN t.name AS team, count(DISTINCT a) AS merited_master_of_sports_players_drafted
+ORDER BY merited_master_of_sports_players_drafted DESC, team ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n160,,special_union,false,no_rows,false,false,false,0,0,1,0,,,false,635,45,0.00008765,13,28,What are the names of the divisions that include either the Atlanta Hawks or the Washington Wizards?,"CALL { MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team {name: 'Atlanta Hawks'}) RETURN n, m0 as m UNION MATCH (n:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Washington Wizards'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:PLAYS_IN|:IN|:MEMBER_OF]->(d:Division)
+WHERE t.name IN ['Atlanta Hawks','Washington Wizards']
+RETURN DISTINCT d.name AS divisionName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n161,,basic_(n)-(m0*),false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1023,54,0.0000997,9,11,"What are the names of the teams that Barry Orms has played for, either currently or in the past?",MATCH (n:Team)<-[r0:playsFor]-(m0:Player {name: 'Barry Orms'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Barry Orms""})-[:PLAYED_FOR|:PLAYS_FOR|:MEMBER_OF*1..5]->(t:Team)
+RETURN DISTINCT t.name AS teamName
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n162,,basic_(n)-(m0*),false,wrong_values,false,true,true,1,1,1,1,,,false,612,36,0.0000748,20,112,How many divisions are part of the Western Conference?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Western Conference'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (d:Division)-[:IN_CONFERENCE]->(c:Conference {name:'Western Conference'}) 
+RETURN count(DISTINCT d) AS divisionCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n163,,special_three-node-groupby,false,no_rows,false,false,false,0,0,5,0,,,false,1011,83,0.00013655,13,41,"What are the names of awards received by players drafted by the Utah Jazz, and how many such players have received each award?","MATCH (n:Award)<-[r0:receivesAward]-(m0:Player)-[r1:draftedBy]->(m1:Team {name: 'Utah Jazz'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name:'Utah Jazz'})<-[:DRAFTED_BY|:DRAFTED_TEAM|:DRAFTED|:PLAYS_FOR]-(p:Player)
+MATCH (p)-[:RECEIVED]->(a:Award)
+RETURN a.name AS awardName, count(DISTINCT p) AS playersCount
+ORDER BY playersCount DESC, awardName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n164,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,937,69,0.00011725,13,35,Which teams have drafted players who have received the MVP Supercup of Spain award?,MATCH (n:Team)<-[r0:draftedBy]-(m0:Player)-[r1:receivesAward]->(m1:Award {name: 'MVP Supercup of Spain'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)<-[:PLAYS_FOR|:MEMBER_OF|:AFFILIATED_WITH]-(p:Player)-[:WON|:RECEIVED|:AWARDED]->(a:Award {name:'MVP Supercup of Spain'})
+RETURN DISTINCT t.name AS team
+ORDER BY team"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n165,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,2,0,,,false,666,47,0.00008995,9,26,What are the names and heights in centimeters of players who play the forward-center position?,"MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'forward-center'}) WITH DISTINCT n RETURN n.name, n.height_cm","MATCH (p:Player)-[:PLAYS_POSITION|:HAS_POSITION]->(pos:Position {name:'Forward-Center'})
+RETURN p.name AS name, p.height_cm AS height_cm
+ORDER BY name ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n166,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,12,0,,,false,866,82,0.0001371,13,33,"What are the names of players who were drafted by the same team that Khalid El-Amin has played for, and who passed away before the year 2019?",MATCH (n:Player)-[r0:draftedBy]->(m0:Team)<-[r1:playsFor]-(m1:Player {name: 'Khalid El-Amin'}) WITH DISTINCT n WHERE n.date_of_death.year < 2019 RETURN n.name,"MATCH (k:Player {name: 'Khalid El-Amin'})-[:PLAYED_FOR]->(t:Team)<-[:DRAFTED_BY]-(p:Player)
+WHERE p.name <> 'Khalid El-Amin'
+  AND p.diedYear IS NOT NULL
+  AND p.diedYear < 2019
+RETURN DISTINCT p.name AS playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n167,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,843,68,0.0001172,16,40,What are the names and inception years of teams that Fred Jones has played for and that drafted Rik Smits?,"MATCH (n:Team)<-[r0:playsFor]-(m0:Player {name: 'Fred Jones'}),(n:Team)<-[r1:draftedBy]-(m1:Player {name: 'Rik Smits'}) WITH DISTINCT n RETURN n.name, n.inception_year","MATCH (p:Person {name: 'Fred Jones'})-[:PLAYED_FOR]->(t:Team)<-[:DRAFTED]-(r:Player {name: 'Rik Smits'})
+RETURN DISTINCT t.name AS teamName, t.inceptionYear AS inceptionYear
+ORDER BY inceptionYear, teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n168,,special_comparison,false,no_rows,false,false,false,0,0,1,0,,,false,680,52,0.0000954,17,31,"Who passed away later, Skeeter Swift or Lee Knorek?","MATCH (n:Player {name: 'Skeeter Swift'}), (m0:Player {name: 'Lee Knorek'}) RETURN CASE WHEN n.date_of_death > m0.date_of_death THEN n.name ELSE m0.name END AS answer","MATCH (p:Person)
+WHERE p.name IN ['Skeeter Swift','Lee Knorek']
+WITH p
+ORDER BY p.dateOfDeath DESC
+RETURN p.name AS person, p.dateOfDeath AS dateOfDeath
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n169,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,2,0,,,false,729,70,0.0001197,5,115,What are the unique nicknames of players who were drafted by the Memphis Grizzlies and play as centers?,"MATCH (n:Player)-[r0:draftedBy]->(m0:Team {name: 'Memphis Grizzlies'}),(n:Player)-[r1:playsPosition]->(m1:Position {name: 'center'}) WITH DISTINCT n UNWIND n.nicknames AS prop RETURN DISTINCT prop","MATCH (p:Player)-[:DRAFTED_BY]->(t:Team {name: 'Memphis Grizzlies'})
+WHERE (p)-[:PLAYS_POSITION]->(:Position {name: 'Center'}) OR (p)-[:PLAYS_POSITION]->(:Position {abbreviation: 'C'})
+RETURN DISTINCT p.nickname AS nickname"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n170,,basic_(n)-(m0*),false,,false,false,false,0,0,1,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 7 (offset: 82))",false,757,43,0.00008475,10,28,What is the earliest year of death among players who play the power forward position?,MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'power forward'}) WITH DISTINCT n RETURN min(n.date_of_death.year),"MATCH (p:Player)-[:PLAYED_POSITION]->(pos:Position {name: 'Power Forward'})
+WHERE exists(p.deathYear)
+RETURN min(p.deathYear) AS earliestDeathYear"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n171,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,998,49,0.00009305,16,49,What are the names of divisions that include a team which has played at the Bill Graham Civic Auditorium?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team)-[r1:hasHomeVenue]->(m1:Venue {name: 'Bill Graham Civic Auditorium'}) WITH DISTINCT n RETURN n.name,"MATCH (d:Division)<-[:IN_DIVISION]-(t:Team)-[:PLAYS_AT]->(v:Venue {name:'Bill Graham Civic Auditorium'})
+RETURN DISTINCT d.name AS divisionName
+ORDER BY divisionName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n172,,basic_(n)-(m0),false,,false,false,false,0,0,151,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 19 (offset: 65))",false,948,48,0.0000902,9,11,What are the names of players who have received an award?,MATCH (n:Player)-[r0:receivesAward]->(m0:Award) WITH DISTINCT n RETURN n.name,"MATCH (p)-[:RECEIVED|:WON|:AWARDED]->(a:Award)
+WHERE p:Player OR exists(p.name) 
+RETURN DISTINCT p.name AS playerName
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n173,,special_optional-match,false,no_rows,false,false,false,0,0,71,0,,,false,928,71,0.00012135,13,48,"Provide the names of all players drafted by the Indiana Pacers, along with the number of awards each player has received.","MATCH (n:Player)-[r1:draftedBy]->(m1:Team {name: 'Indiana Pacers'}) OPTIONAL MATCH (n:Player)-[r0:receivesAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:DRAFTED_BY]->(t:Team {name: 'Indiana Pacers'})
+OPTIONAL MATCH (p)-[:HAS_AWARD]->(a:Award)
+WITH p, count(a) AS awardsCount
+RETURN p.name AS playerName, awardsCount AS numberOfAwards
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n174,,special_comparison,false,wrong_values,false,true,true,1,1,1,40,,,false,888,103,0.00015955,20,231,How much heavier is JaVale McGee than Kevin Grevey in kilograms?,"MATCH (n:Player {name: 'JaVale McGee'}), (m0:Player {name: 'Kevin Grevey'}) RETURN n.mass_kg - m0.mass_kg AS answer","MATCH (p1 {name: ""JaVale McGee""})-[r1*0..1]-(t1)
+MATCH (p2 {name: ""Kevin Grevey""})-[r2*0..1]-(t2)
+WITH
+  coalesce(p1.weightKg, toFloat(p1.weight)) AS w1,
+  coalesce(p2.weightKg, toFloat(p2.weight)) AS w2
+RETURN (w1 - w2) AS kilogramsHeavier"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n175,,special_optional-match,false,no_rows,false,false,false,0,0,383,0,,,false,952,66,0.0001173,15,78,"Provide the names of all players who have been part of the Brooklyn Nets at any time, along with the number of different teams each player has been associated with throughout their career.","MATCH (n:Player)-[r1:playsFor]->(m1:Team {name: 'Brooklyn Nets'}) OPTIONAL MATCH (n:Player)-[r0:playsFor]->(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:PLAYED_FOR]->(t:Team)
+WHERE toLower(t.name) CONTAINS 'brooklyn nets'
+WITH p, collect(DISTINCT t) AS teams
+RETURN p.name AS playerName, size(teams) AS numberOfTeamsAssociated
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n176,,special_time-sensitive,false,no_rows,false,false,false,0,0,1,0,,,false,914,78,0.0001287,9,55,Which teams played their home games at the XL Center in the year 1975?,MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'XL Center'}) WHERE r0.start_year <= 1975 AND (r0.end_year >= 1975 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (t:Team)-[:PLAYS_FOR]->(s:Season)
+WHERE s.year = 1975
+  AND EXISTS {
+    MATCH (s)-[:HOME_GAMES]->(g:Game)-[:AT_VENUE]->(v:Venue)
+    WHERE v.name = 'XL Center'
+  }
+RETURN DISTINCT t.name AS team
+ORDER BY team"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n177,,special_time-sensitive,false,no_rows,false,false,false,0,0,1,0,,,false,1004,86,0.0001389,10,157,What are the names of the teams Bill Russell played for during the year 1956?,MATCH (n:Team)<-[r0:playsFor]-(m0:Player {name: 'Bill Russell'}) WHERE r0.start_year <= 1956 AND (r0.end_year >= 1956 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: 'Bill Russell'})-[:PLAYED_FOR]->(t:Team)
+WHERE (p)-[:PLAYED_FOR {year: 1956}]->(t) OR exists {
+  MATCH (p)-[r:PLAYED_FOR]->(t)
+  WHERE r.year = 1956
+}
+RETURN DISTINCT t.name AS teamName
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n178,,basic_(n*),false,no_rows,false,false,false,0,0,1,0,,,false,692,46,0.0000875,13,67,Who is the head coach of the Golden State Warriors?,MATCH (n:Team {name: 'Golden State Warriors'}) WITH DISTINCT n RETURN n.head_coach,"MATCH (team:Team {name: ""Golden State Warriors""})-[:HAS_COACH|:COACH|:COACHED_BY]->(coach:Coach)
+RETURN coach.name AS head_coach LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n179,,special_comparison,false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1416,126,0.0001877,15,10,Are Herb Williams and Ed Mikan of the same gender?,"MATCH (n:Player {name: 'Herb Williams'}), (m0:Player {name: 'Ed Mikan'}) RETURN n.gender = m0.gender AS answer","MATCH (p1:Person {name: 'Herb Williams'})-[:PLAYED_FOR|:COACHED_BY|:COACH|:PLAYED_IN|:MEMBER_OF*0..5]-(g1:Gender)
+WITH p1, g1
+MATCH (p2:Person {name: 'Ed Mikan'})-[:PLAYED_FOR|:COACHED_BY|:COACH|:PLAYED_IN|:MEMBER_OF*0..5]-(g2:Gender)
+RETURN CASE WHEN g1.name = g2.name THEN true ELSE false END AS same_gender"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n180,,basic_(n),false,,false,false,false,0,0,4148,,,"Unknown function 'CONCAT' (line 3, column 46 (offset: 214))",false,928,89,0.00014065,47,202,What are the names of all players?,MATCH (n:Player) WITH DISTINCT n RETURN n.name,"MATCH (p)
+WHERE (p:Player OR p:PLAYERS OR p:players OR p:Person) AND (p.name IS NOT NULL OR p.fullName IS NOT NULL OR p.firstName IS NOT NULL OR p.lastName IS NOT NULL)
+RETURN DISTINCT COALESCE(p.name, p.fullName, CONCAT(p.firstName, ' ', p.lastName), p.firstName, p.lastName) AS playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n181,,basic_(n)-(m0*),false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,985,81,0.00013205,6,10,What is the name of the conference that the Southwest Division is part of?,MATCH (n:Conference)<-[r0:partOfConference]-(m0:Division {name: 'Southwest Division'}) WITH DISTINCT n RETURN n.name,"MATCH (d)-[:PART_OF|:MEMBER_OF|:DIVISION_OF*1..2]->(c:Conference)
+WHERE toLower(d.name) CONTAINS 'southwest' OR toLower(d.division) CONTAINS 'southwest' OR toLower(d.name) CONTAINS 'south west'
+RETURN DISTINCT c.name AS conferenceName
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n182,,special_union,false,no_rows,false,false,false,0,0,1,0,,,false,1035,63,0.00011175,9,42,What are the names of teams that have had their home venue at either the Georgia Dome or Kiel Auditorium at some point in time?,"CALL { MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'Georgia Dome'}) RETURN n, m0 as m UNION MATCH (n:Team)-[r1:hasHomeVenue]->(m1:Venue {name: 'Kiel Auditorium'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:PLAYS_IN|:HOME_VENUE|:HAS_HOME_VENUE]->(v:Venue)
+WHERE (v.name = 'Georgia Dome' OR v.name = 'Kiel Auditorium')
+RETURN DISTINCT t.name AS teamName
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n183,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,795,50,0.0000921,7,33,What awards has Clyde Drexler received?,MATCH (n:Award)<-[r0:receivesAward]-(m0:Player {name: 'Clyde Drexler'}) WITH DISTINCT n RETURN n.name,"MATCH (p {name: 'Clyde Drexler'})-[:RECEIVED|:AWARDED|:WON]->(a)
+RETURN DISTINCT coalesce(a.name, a.title) AS award
+ORDER BY award"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n184,,special_time-sensitive,false,,false,false,false,0,0,2,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1188,115,0.00017595,6,14,What are the names of venues that served as the home for the Brooklyn Nets in the year 1972?,MATCH (n:Venue)<-[r0:hasHomeVenue]-(m0:Team {name: 'Brooklyn Nets'}) WHERE r0.start_year <= 1972 AND (r0.end_year >= 1972 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (v:Venue)-[:HOME_FOR|:HOSTED|:TENANT_OF]-(t:Team {name:'Brooklyn Nets'})
+WHERE (t)-[:PLAYED_AT|:HOME|:TENANT_AT]-(v)
+  AND ((t)-[r:PLAYED_AT|:HOME|:TENANT_AT]-(v) AND r.year = 1972 OR (r.yearStart <= 1972 AND (r.yearEnd IS NULL OR r.yearEnd >= 1972)))
+RETURN DISTINCT v.name AS venueName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n185,,basic_(n),false,no_rows,false,false,false,0,0,2,0,,,false,655,35,0.00007335,11,25,What are the unique genders of NBA players?,MATCH (n:Player) WITH DISTINCT n RETURN DISTINCT n.gender,"MATCH (p:NBAPlayer)
+UNWIND [p.gender] AS gender
+WITH DISTINCT gender
+WHERE gender IS NOT NULL
+RETURN gender AS uniqueGender"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n186,,special_optional-match,false,no_rows,false,false,false,0,0,3,0,,,false,899,93,0.00014825,11,69,"What are the names of divisions in the Eastern Conference, and how many teams are part of each division?","MATCH (n:Division)-[r1:partOfConference]->(m1:Conference {name: 'Eastern Conference'}) OPTIONAL MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (d:Division)
+WHERE coalesce(d.conference, d.Conference, d.name) =~ '(?i)^eastern'
+WITH d, d.name AS divisionName
+OPTIONAL MATCH (t:Team)-[:IN_DIVISION|:BELONGS_TO_DIVISION|:DIVISION]->(d)
+WITH divisionName, count(DISTINCT t) AS teamCount
+RETURN divisionName, teamCount
+ORDER BY divisionName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n187,,basic_(n)-(m0),false,no_rows,false,false,false,0,0,2888,0,,,false,654,38,0.0000805,38,101,"What are the names of players who were drafted by a team, sorted by their mass in kilograms from heaviest to lightest?",MATCH (n:Player)-[r0:draftedBy]->(m0:Team) WITH DISTINCT n RETURN n.name ORDER BY n.mass_kg DESC,"MATCH (t:Team)<-[:DRAFTED_BY]-(p:Player)
+RETURN p.name AS playerName
+ORDER BY p.massKg DESC, p.name ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n189,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,717,54,0.0000969,37,36,Which teams drafted Bob Dandridge?,MATCH (n:Team)<-[r0:draftedBy]-(m0:Player {name: 'Bob Dandridge'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: 'Bob Dandridge'})-[:DRAFTED_BY|:DRAFTER|:DRAFTED|:SELECTED_BY]->(t:Team)
+RETURN DISTINCT t.name AS team
+ORDER BY team"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n190,,special_three-node-groupby,false,no_rows,false,false,false,0,0,30,0,,,false,995,83,0.00013735,14,43,"Which teams have had players who also played for the Chicago Bulls at some point, and how many such players have been on each of those teams?","MATCH (n:Team)<-[r0:playsFor]-(m0:Player)-[r1:playsFor]->(m1:Team {name: 'Chicago Bulls'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t1:Team)<-[:PLAYS_FOR]-(p:Player)-[:PLAYS_FOR]->(t2:Team)
+WHERE t2.name = 'Chicago Bulls' AND t1.name <> 'Chicago Bulls'
+WITH t1, p
+RETURN t1.name AS team, count(DISTINCT p) AS players_on_team
+ORDER BY players_on_team DESC, team ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n192,,special_optional-match,false,no_rows,false,false,false,0,0,2,0,,,false,941,71,0.00012215,25,159,"What are the names of all the teams Vander Blue has played for, along with the number of players who have been part of each team?","MATCH (n:Team)<-[r1:playsFor]-(m1:Player {name: 'Vander Blue'}) OPTIONAL MATCH (n:Team)<-[r0:playsFor]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name:'Vander Blue'})-[:PLAYED_FOR]->(t:Team)
+WITH DISTINCT t, p
+OPTIONAL MATCH (p2:Player)-[:PLAYED_FOR]->(t)
+RETURN t.name AS teamName, count(DISTINCT p2) AS playerCount
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n193,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,769,50,0.0000949,9,27,What are the names of venues that have been home to a team that also calls FedExForum their home venue?,MATCH (n:Venue)<-[r0:hasHomeVenue]-(m0:Team)-[r1:hasHomeVenue]->(m1:Venue {name: 'FedExForum'}) WITH DISTINCT n RETURN n.name,"MATCH (v1:Venue)<-[:HOME_VENUE]-(t:Team)-[:HOME_VENUE]->(v2:Venue {name: 'FedExForum'})
+RETURN DISTINCT v1.name AS venueName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n194,,special_time-sensitive,false,no_rows,false,false,false,0,0,5,0,,,false,1000,91,0.00014535,13,70,Who are the players that were part of the Miami Heat roster in the year 1996?,MATCH (n:Player)-[r0:playsFor]->(m0:Team {name: 'Miami Heat'}) WHERE r0.start_year <= 1996 AND (r0.end_year >= 1996 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:PLAYED_FOR]->(t:Team)
+WHERE t.name = 'Miami Heat' OR t.city = 'Miami' AND t.name CONTAINS 'Heat'
+  AND EXISTS {
+    MATCH (p)-[r:PLAYED_FOR]->(t)
+    WHERE r.season = 1996 OR r.year = 1996
+  }
+RETURN DISTINCT p.name AS player
+ORDER BY player"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n195,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,726,49,0.00009165,8,61,What are the names of the divisions that include the Toronto Raptors?,MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team {name: 'Toronto Raptors'}) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name:""Toronto Raptors""})-[:PART_OF|:IN_DIVISION|:PLAYS_IN|:MEMBER_OF|:IN]-(d:Division)
+RETURN DISTINCT d.name AS divisionName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n196,,"basic_(n)-(m0*),(n)-(m1*)",false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1134,107,0.00016535,40,11,What are the names of divisions that are part of the Western Conference and include the Sacramento Kings?,"MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Western Conference'}),(n:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Sacramento Kings'}) WITH DISTINCT n RETURN n.name","MATCH (d:Division)
+WHERE (d)-[:PART_OF|:IN_CONFERENCE|:CONTAINS*]->(c:Conference {name:'Western Conference'})
+  AND EXISTS {
+    MATCH (d)-[:PART_OF|:IN_CONFERENCE|:CONTAINS*]->(c)
+    MATCH (team:Team {name:'Sacramento Kings'})-[:IN_DIVISION|:PLAYS_IN|:MEMBER_OF*]->(d)
+  }
+RETURN DISTINCT d.name AS divisionName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n197,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,768,64,0.0001132,48,36,"What are the names of all the teams Doc Rivers has played for, and how many players have been part of each of those teams?","MATCH (n:Team)<-[r1:playsFor]-(m1:Player {name: 'Doc Rivers'}) OPTIONAL MATCH (n:Team)<-[r0:playsFor]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Person {name:'Doc Rivers'})-[:PLAYED_FOR]->(t:Team)
+WITH DISTINCT t
+MATCH (x:Player)-[:PLAYED_FOR]->(t)
+RETURN t.name AS teamName, count(DISTINCT x) AS playerCount
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n198,,special_time-sensitive,false,no_rows,false,false,false,0,0,7,0,,,false,836,74,0.0001225,15,45,Who are the players currently playing for the Orlando Magic?,MATCH (n:Player)-[r0:playsFor]->(m0:Team {name: 'Orlando Magic'}) WHERE r0.start_year IS NOT NULL AND r0.end_year IS NULL WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: 'Orlando Magic'})<-[:PLAYS_FOR|:CURRENT_TEAM|:ON_TEAM|:MEMBER_OF]-(p:Player)
+WHERE coalesce(p.status,'') IN ['Active','Playing','Current',''] OR p.status IS NULL
+RETURN DISTINCT p.name AS player
+ORDER BY player ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n199,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,749,56,0.0001018,9,29,What are the names of teams in the Southwest Division that have Stephen Silas as their head coach?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southwest Division'}) WITH DISTINCT n WHERE n.head_coach = 'Stephen Silas' RETURN n.name,"MATCH (t:Team)
+MATCH (t)-[:HAS_COACH]->(c:Coach {name: ""Stephen Silas""})
+MATCH (t)-[:IN_DIVISION]->(d:Division {name: ""Southwest""})
+RETURN t.name AS teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n200,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,929,77,0.00012825,6,38,"List the names of all teams in the Atlantic Division, along with the number of players each have drafted.","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) OPTIONAL MATCH (n:Team)<-[r0:draftedBy]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (d:Division {name: 'Atlantic'})<-[:IN_DIVISION|:DIVISION]-(t:Team)
+OPTIONAL MATCH (t)<-[:DRAFTED|:HAS_DRAFT|:DRAFT]-(p:Player)
+RETURN t.name AS teamName, count(DISTINCT p) AS draftedPlayers
+ORDER BY teamName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n201,,special_three-node-groupby,false,no_rows,false,false,false,0,0,30,0,,,false,971,69,0.00011965,9,38,"Which teams have drafted players who have played for the Memphis Grizzlies at some point, and how many such players did each team draft?","MATCH (n:Team)<-[r0:draftedBy]-(m0:Player)-[r1:playsFor]->(m1:Team {name: 'Memphis Grizzlies'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)<-[:DRAFTED]-(p:Player)-[:PLAYED_FOR]->(:Team {name:'Memphis Grizzlies'})
+WITH t, count(DISTINCT p) AS draftedPlayers
+RETURN t.name AS team, draftedPlayers AS draftedPlayers
+ORDER BY draftedPlayers DESC, team ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n202,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,629,34,0.0000739,7,23,What are the names of teams in the Southwest Division that were established in 1980?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Southwest Division'}) WITH DISTINCT n WHERE n.inception_year = 1980 RETURN n.name,"MATCH (t:Team)
+WHERE t.division = 'Southwest' AND t.establishedYear = 1980
+RETURN t.name AS teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n203,,basic_(n)-(m0*),false,,false,false,false,0,0,85,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,627,61,0.00010725,9,12,What are the unique schools attended by players who were drafted by the Miami Heat?,MATCH (n:Player)-[r0:draftedBy]->(m0:Team {name: 'Miami Heat'}) WITH DISTINCT n UNWIND n.schools_attended AS prop RETURN DISTINCT prop,"MATCH (team:Team {name: ""Miami Heat""})<-[:DRAFTED_BY|:DRAFTED_TEAM]-(player:Player)-[:ATTENDED|:WENT_TO*1..3]->(school:School)
+RETURN DISTINCT school.name AS school
+ORDER BY school"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n204,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,886,70,0.0001205,8,53,Provide the names and genders of players who have been awarded the Australian Sports Medal and have played for the Houston Rockets at some point.,"MATCH (n:Player)-[r0:receivesAward]->(m0:Award {name: 'Australian Sports Medal'}),(n:Player)-[r1:playsFor]->(m1:Team {name: 'Houston Rockets'}) WITH DISTINCT n RETURN n.name, n.gender","MATCH (p:Player)-[:AWARDED]->(a:Award {name: ""Australian Sports Medal""})-[:OF_PLAYER]-(p)
+WHERE EXISTS {
+  MATCH (p)-[:PLAYED_FOR]->(t:Team {name: ""Houston Rockets""})
+}
+RETURN DISTINCT p.name AS name, p.gender AS gender"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n205,,special_three-node-groupby,false,,false,false,false,0,0,1083,,,"Invalid use of aggregating function collect(...) in this context (line 3, column 14 (offset: 111))",false,1145,79,0.00013135,30,13,"List the names of players who play the same positions as Joel Kramer, along with the number of those positions they play.","MATCH (n:Player)-[r0:playsPosition]->(m0:Position)<-[r1:playsPosition]-(m1:Player {name: 'Joel Kramer'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player {name: 'Joel Kramer'})-[:PLAYS]->(pos:Position)
+MATCH (p2:Player)-[:PLAYS]->(pos)
+WHERE pos IN collect(pos) AND p2 <> p
+WITH p2, collect(DISTINCT pos) AS positions
+RETURN p2.name AS playerName, size(positions) AS numPositions"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n206,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,4,0,,,false,898,67,0.00011535,8,82,What are the names of teams that are in the same division as the New Orleans Pelicans?,MATCH (n:Team)-[r0:partOfDivision]->(m0:Division)<-[r1:partOfDivision]-(m1:Team {name: 'New Orleans Pelicans'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Team {name:'New Orleans Pelicans'})-[:IN_DIVISION|:DIVISION|:IN]-(d:Division)
+MATCH (t:Team)-[:IN_DIVISION|:DIVISION|:IN]-(d)
+RETURN DISTINCT t.name AS teamName
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n207,,basic_(n)-(m0*),false,wrong_values,false,true,true,1,1,1,1,,,false,795,55,0.00009815,18,27,How many positions does Robert Rose play?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Robert Rose'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Player {name: 'Robert Rose'})-[:PLAYED_FOR|:PLAYS_FOR|:HAS_POSITION|:PLAYS|:ASSIGNED_TO]-(pos:Position)
+RETURN count(DISTINCT pos) AS positionsPlayed"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n208,,special_union,false,no_rows,false,false,false,0,0,7,0,,,false,851,66,0.0001141,21,100,What are the names of teams that Bob Christian or Dwight Jones have played for at any time?,"CALL { MATCH (n:Team)<-[r0:playsFor]-(m0:Player {name: 'Bob Christian'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[r1:playsFor]-(m1:Player {name: 'Dwight Jones'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)-[:PLAYED_FOR]->(t:Team)
+WHERE (p.firstName = 'Bob' AND p.lastName = 'Christian') OR (p.firstName = 'Dwight' AND p.lastName = 'Jones')
+RETURN DISTINCT t.name AS teamName
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n209,,special_three-node-groupby,false,,false,false,false,0,0,5,,,refused: calls a restricted procedure,true,1680,143,0.00021135,17,0,"What are the positions played by players drafted by the Utah Jazz, and how many such players are there for each position?","MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:draftedBy]->(m1:Team {name: 'Utah Jazz'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (team:Team)-[:DRAFTED|:DRAFTS]-(player:Player)
+WHERE (team.name = 'Utah Jazz' OR team.abbreviation = 'UTA' OR team.teamId = 'UTA')
+UNWIND (CASE
+  WHEN player.positions IS NOT NULL THEN (CASE WHEN apoc.meta.type(player.positions) = 'LIST' THEN player.positions ELSE [player.positions] END)
+  WHEN player.position IS NOT NULL THEN [player.position]
+  ELSE []
+END) AS position
+WITH position
+WHERE position IS NOT NULL AND position <> ''
+RETURN position AS position, count(DISTINCT player) AS playerCount
+ORDER BY playerCount DESC, position"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n210,,special_comparison,false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,2163,267,0.00036435,17,15,Do Mark McNamara and Chris Paul have the same handedness?,"MATCH (n:Player {name: 'Mark McNamara'}), (m0:Player {name: 'Chris Paul'}) RETURN n.handedness = m0.handedness AS answer","MATCH (p1:Person {name: ""Mark McNamara""})-[:PLAYS_FOR|:HAS_PLAYER|:PLAYER_OF*0..5]-(a1)
+OPTIONAL MATCH (p1)-[:PLAYS_FOR|:HAS_PLAYER|:PLAYER_OF*0..5]-(a1)
+WITH p1, a1
+OPTIONAL MATCH (p1)-[r1]->(:Profile {handedness: true})
+WITH p1
+OPTIONAL MATCH (p1)-[:HAS_PROFILE|:PROFILE]->(pr1)
+WITH pr1
+OPTIONAL MATCH (p1)-[:HAS_PROFILE|:PROFILE]->(profile1)
+WITH profile1
+OPTIONAL MATCH (p2:Person {name: ""Chris Paul""})
+OPTIONAL MATCH (p2)-[:HAS_PROFILE|:PROFILE]->(profile2)
+RETURN
+  CASE
+    WHEN profile1.handedness IS NULL OR profile2.handedness IS NULL THEN null
+    WHEN toLower(trim(profile1.handedness)) = toLower(trim(profile2.handedness)) THEN true
+    ELSE false
+  END AS same_handedness,
+  profile1.handedness AS mark_mcnamara_handedness,
+  profile2.handedness AS chris_paul_handedness"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n211,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,673,42,0.0000827,32,25,How many teams have drafted either Cotton Nash or John Block?,"CALL { MATCH (n:Team)<-[r0:draftedBy]-(m0:Player {name: 'Cotton Nash'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[r1:draftedBy]-(m1:Player {name: 'John Block'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)-[:DRAFTED]->(p:Player)
+WHERE p.name IN ['Cotton Nash','John Block']
+RETURN count(DISTINCT t) AS teamsCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n212,,special_union,false,,false,false,false,0,0,1174,,,"PatternExpressions are not allowed to introduce new variables: 't'. (line 3, column 54 (offset: 106))",false,787,65,0.00011305,20,10,What are the names of players who either play as shooting guards or were drafted by the Houston Rockets?,"CALL { MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'shooting guard'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:draftedBy]->(m1:Team {name: 'Houston Rockets'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)
+WHERE p.position = 'Shooting Guard'
+   OR (p)-[:DRAFTED_BY|:PLAYED_FOR|:TEAM|:DRAFTED]->(t:Team {name:'Houston Rockets'})
+RETURN DISTINCT p.name AS playerName
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n213,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,729,71,0.00012275,8,40,"Provide the names of all teams in the Atlantic Division, along with the number of players who have played for each team, whether currently or in the past.","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) OPTIONAL MATCH (n:Team)<-[r0:playsFor]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:IN_DIVISION]->(d:Division {name:'Atlantic'})
+OPTIONAL MATCH (t)<-[:PLAYED_FOR|:HAS_PLAYER_FOR|:PLAYER_FOR]-(p:Player)
+RETURN t.name AS teamName, count(DISTINCT p) AS playerCount
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n214,,basic_(n*),false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,835,57,0.00010105,9,14,What is Scott Padgett's weight in kilograms?,MATCH (n:Player {name: 'Scott Padgett'}) WITH DISTINCT n RETURN n.mass_kg,"MATCH (p {name: 'Scott Padgett'})-[:HAS_MEASUREMENT|:MEASURED_BY|:HAS_ATTRIBUTE*0..]->(m)
+WHERE m.weight IS NOT NULL
+RETURN toFloat(m.weight) AS weightKg
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n215,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,974,73,0.00012285,9,40,What are the names of divisions that include both the Golden State Warriors and the Los Angeles Clippers?,"MATCH (n:Division)<-[r0:partOfDivision]-(m0:Team {name: 'Golden State Warriors'}),(n:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Los Angeles Clippers'}) WITH DISTINCT n RETURN n.name","MATCH (w:Team {name: 'Golden State Warriors'})-[:PLAYS_IN|:IN_CONFERENCE|:IN_DIVISION]->(d:Division)<-[:PLAYS_IN|:IN_CONFERENCE|:IN_DIVISION]-(c:Team {name: 'Los Angeles Clippers'})
+RETURN DISTINCT d.name AS divisionName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n216,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,777,71,0.00012175,9,41,What are the names of teams that are part of the Pacific Division and have had the Golden 1 Center as their home venue?,"MATCH (n:Team)-[r0:partOfDivision]->(m0:Division {name: 'Pacific Division'}),(n:Team)-[r1:hasHomeVenue]->(m1:Venue {name: 'Golden 1 Center'}) WITH DISTINCT n RETURN n.name","MATCH (t:Team)-[:PLAYS_IN]->(d:Division)
+WHERE d.name = 'Pacific Division'
+MATCH (t)-[:HAS_HOME_VENUE|:PLAYS_AT|:HOME_VENUE]->(v:Venue)
+WHERE v.name = 'Golden 1 Center'
+RETURN DISTINCT t.name AS teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n217,,basic_(n)-(m0*),false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1133,64,0.000112,9,9,"How many venues have served as the home venue for the Atlanta Hawks at any time, past or present?",MATCH (n:Venue)<-[r0:hasHomeVenue]-(m0:Team {name: 'Atlanta Hawks'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (t:Team {name: 'Atlanta Hawks'})-[:HOME_VENUE|:PLAYS_AT|:HOME|:HOME_AT|:HOMEVENUE|:HOME_VENUES*]->(v:Venue)
+RETURN count(DISTINCT v) AS homeVenuesCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n218,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,2,0,,,false,982,74,0.0001249,10,36,What are the names of awards received by players who have also been honored with the Princess of Asturias Award for Sports?,MATCH (n:Award)<-[r0:receivesAward]-(m0:Player)-[r1:receivesAward]->(m1:Award {name: 'Princess of Asturias Award for Sports'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:RECEIVED_AWARD]->(a:Award)
+MATCH (p)-[:RECEIVED_AWARD|:HONORED_WITH|:AWARDED]->(pa:Award)
+WHERE pa.name CONTAINS 'Princess of Asturias Award for Sports'
+RETURN DISTINCT a.name AS awardName
+ORDER BY awardName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n219,,special_three-node-groupby,false,no_rows,false,false,false,0,0,1722,0,,,false,1016,90,0.0001461,35,57,"Who are the players who have been on the same teams as Marcus Camby, and how many of those teams has each of them played for?","MATCH (n:Player)-[r0:playsFor]->(m0:Team)<-[r1:playsFor]-(m1:Player {name: 'Marcus Camby'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p1:Player {name:'Marcus Camby'})-[:PLAYED_FOR]->(t:Team)<-[:PLAYED_FOR]-(p2:Player)
+WHERE p2.name <> 'Marcus Camby'
+WITH p2, count(DISTINCT t) AS teams_count
+RETURN p2.name AS player, teams_count AS number_of_teams_played_for
+ORDER BY teams_count DESC, player ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n220,,special_optional-match,false,no_rows,false,false,false,0,0,992,0,,,false,942,63,0.00011115,22,40,"Provide the names of all players who play the point guard position, along with the number of awards each has received.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'point guard'}) OPTIONAL MATCH (n:Player)-[r0:receivesAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:PLAYS_POSITION]->(pos:Position {name: 'Point Guard'})
+OPTIONAL MATCH (p)-[:RECEIVED_AWARD]->(a:Award)
+RETURN p.name AS playerName, count(a) AS awardCount
+ORDER BY playerName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n221,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1534,0,,,false,788,73,0.00012345,47,39,What are the names of players who play the same position as Buck Williams and weigh 130 kg or less?,MATCH (n:Player)-[r0:playsPosition]->(m0:Position)<-[r1:playsPosition]-(m1:Player {name: 'Buck Williams'}) WITH DISTINCT n WHERE n.mass_kg <= 130 RETURN n.name,"MATCH (bw:Player {name: ""Buck Williams""})-[:PLAYS_POSITION|:PLAYS_IN_POSITION|:HAS_POSITION]->(pos)
+MATCH (p:Player)-[:PLAYS_POSITION|:PLAYS_IN_POSITION|:HAS_POSITION]->(pos)
+WHERE p.weightKg <= 130
+RETURN DISTINCT p.name AS playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n222,,basic_(n),true,,true,true,true,1,1,1,1,,,false,508,18,0.0000517,12,13,How many NBA divisions are there?,MATCH (n:Division) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (d:Division)
+RETURN count(d) AS nba_divisions"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n223,,special_three-node-groupby,false,no_rows,false,false,false,0,0,1624,0,,,false,1133,68,0.0001188,50,39,"Can you provide the names of players who have been part of teams in the Pacific Division, along with the number of such teams each has played for?","MATCH (n:Player)-[r0:playsFor]->(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Pacific Division'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:PLAYED_FOR]->(t:Team)-[:IN_DIVISION]->(d:Division {name:'Pacific'})
+RETURN p.name AS playerName, count(DISTINCT t) AS pacificDivisionTeamsPlayedFor
+ORDER BY pacificDivisionTeamsPlayedFor DESC, playerName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n224,,basic_(n)-(m0*),false,wrong_values,false,true,true,1,1,1,1,,,false,838,61,0.00010845,13,33,"How many venues have served as the home venue for the Los Angeles Clippers at any time, past or present?",MATCH (n:Venue)<-[r0:hasHomeVenue]-(m0:Team {name: 'Los Angeles Clippers'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Team {name: 'Los Angeles Clippers'})-[:HOME_VENUE|:HOME|:PLAYS_AT|:HOME_STADIUM|:HOME_COURT]->(v:Venue)
+RETURN count(DISTINCT v) AS home_venues_count"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n225,,special_time-sensitive,false,no_rows,false,false,false,0,0,1,0,,,false,1152,65,0.00011345,8,48,What are the names of venues that served as the home for the Atlanta Hawks in the year 1946?,MATCH (n:Venue)<-[r0:hasHomeVenue]-(m0:Team {name: 'Atlanta Hawks'}) WHERE r0.start_year <= 1946 AND (r0.end_year >= 1946 OR r0.end_year IS NULL) WITH DISTINCT n RETURN n.name,"MATCH (t:Team {name: 'Atlanta Hawks'})-[:PLAYED_AT|:HOME_VENUE|:PLAYS_AT]->(v:Venue)<-[:HAS_TEAM|:HOME_OF]-(se:Season {year: 1946})
+RETURN DISTINCT v.name AS venue_name"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n226,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,5,0,,,false,732,43,0.00008595,16,25,What are the names of venues that have served as the home venue for the Los Angeles Clippers at any time?,MATCH (n:Venue)<-[r0:hasHomeVenue]-(m0:Team {name: 'Los Angeles Clippers'}) WITH DISTINCT n RETURN n.name,"MATCH (v:Venue)<-[:HOME_VENUE]-(t:Team)
+WHERE t.name = 'Los Angeles Clippers'
+RETURN DISTINCT v.name AS venueName
+ORDER BY venueName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n227,,special_three-node-groupby,false,no_rows,false,false,false,0,0,30,0,,,false,936,94,0.0001509,15,95,"Which teams have had players who also played for the Atlanta Hawks at some point, and how many such players have each of these teams had?","MATCH (n:Team)<-[r0:playsFor]-(m0:Player)-[r1:playsFor]->(m1:Team {name: 'Atlanta Hawks'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t1:Team)<-[:PLAYED_FOR]-(p:Player)-[:PLAYED_FOR]->(t2:Team)
+WHERE toLower(t2.name) = 'atlanta hawks' AND toLower(t1.name) <> 'atlanta hawks'
+RETURN t1.name AS team, COUNT(DISTINCT p) AS playersWithAtlantaHawksExperience
+ORDER BY playersWithAtlantaHawksExperience DESC, team ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n228,,special_comparison,true,,false,true,true,1,1,1,1,,,false,741,44,0.0000858,13,12,"Which team was established later, the Phoenix Suns or the Charlotte Hornets?","MATCH (n:Team {name: 'Phoenix Suns'}), (m0:Team {name: 'Charlotte Hornets'}) RETURN CASE WHEN n.inception_year > m0.inception_year THEN n.name ELSE m0.name END AS answer","MATCH (t:Team)
+WHERE t.name IN ['Phoenix Suns','Charlotte Hornets']
+WITH t
+RETURN t.name AS team, t.founded AS founded
+ORDER BY founded DESC
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n229,,special_three-node-groupby,false,no_rows,false,false,false,0,0,3,0,,,false,1210,130,0.0001947,12,42,"Which teams have drafted players who play the swingman position, and how many such players has each team drafted?","MATCH (n:Team)<-[r0:draftedBy]-(m0:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)<-[:DRAFTED|:DRAFTS]-(p:Player)
+WHERE toLower(coalesce(p.position,'')) IN ['swingman','sf','pf','sg','sf/pf','sg/sf']
+   OR any(pos IN coalesce(p.positions,[]) WHERE toLower(pos) IN ['swingman','sf','pf','sg','sf/pf','sg/sf'])
+WITH t, count(DISTINCT p) AS swingmanDraftedPlayers
+RETURN t.name AS team, swingmanDraftedPlayers
+ORDER BY swingmanDraftedPlayers DESC, team ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n230,,basic_(n)-(m0)-(m1*),false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,905,78,0.0001305,12,11,"How many venues have served as the home ground for any team that Pete Brennan has played for, either currently or in the past?",MATCH (n:Venue)<-[r0:hasHomeVenue]-(m0:Team)<-[r1:playsFor]-(m1:Player {name: 'Pete Brennan'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (p:Player {name: ""Pete Brennan""})-[:PLAYED_FOR|:PLAYS_FOR|:MEMBER_OF|:MEMBER*0..1]-(t:Team)
+MATCH (t)-[:HOME_GROUND|:HOME|:PLAYS_HOME_GROUND]->(v:Venue)
+RETURN count(DISTINCT v) AS venueCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n231,,special_three-node-groupby,false,,false,false,false,0,0,8,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1037,91,0.00014715,11,8,"What are the names of awards received by players who have been part of the Boston Celtics, and how many such players have received each award?","MATCH (n:Award)<-[r0:receivesAward]-(m0:Player)-[r1:playsFor]->(m1:Team {name: 'Boston Celtics'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[partRel:PLAYED_FOR|:WAS_ON|:MEMBER_OF]-(t:Team {name:'Boston Celtics'})
+MATCH (p)-[r:RECEIVED|:WON]->(a:Award)
+RETURN a.name AS award_name, COUNT(DISTINCT p) AS players_who_received_award
+ORDER BY players_who_received_award DESC, award_name ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n232,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,51,0,,,false,1072,101,0.00015665,26,149,Who are the point guards who have played for the Toronto Raptors?,"MATCH (n:Player)-[r0:playsFor]->(m0:Team {name: 'Toronto Raptors'}),(n:Player)-[r1:playsPosition]->(m1:Position {name: 'point guard'}) WITH DISTINCT n RETURN n.name","MATCH (p:Player)-[:PLAYED_FOR]->(t:Team {name:'Toronto Raptors'})
+WHERE (p)-[:PLAYED_FOR]->(t)
+  AND (coalesce(p.position,'')='Point Guard' OR coalesce(p.position,'')='PG' OR toLower(coalesce(p.position,'')) CONTAINS 'point guard' OR toLower(coalesce(p.position,'')) IN ['pg','point guard'])
+RETURN DISTINCT p.name AS player
+ORDER BY player"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n233,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,50,0,,,false,695,52,0.0000966,12,104,Who are the players that have received the NBA All-Star Game Kobe Bryant Most Valuable Player Award?,MATCH (n:Player)-[r0:receivesAward]->(m0:Award {name: 'NBA All-Star Game Kobe Bryant Most Valuable Player Award'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:RECEIVED|:WON|:AWARDED]->(a:Award {name:'NBA All-Star Game Kobe Bryant Most Valuable Player Award'})
+RETURN DISTINCT p.name AS player
+ORDER BY player ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n234,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1046,74,0.0001237,10,63,How many divisions are either part of the Western Conference or include the Golden State Warriors?,"CALL { MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Western Conference'}) RETURN n, m0 as m UNION MATCH (n:Division)<-[r1:partOfDivision]-(m1:Team {name: 'Golden State Warriors'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (d:Division)-[:PART_OF]->(c:Conference)
+WHERE c.name = 'Western Conference'
+   OR EXISTS {
+     MATCH (team:Team)-[:PART_OF]->(:Division)<-[:PART_OF]-(d)
+     WHERE team.name = 'Golden State Warriors'
+   }
+RETURN count(DISTINCT d) AS divisionsCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n235,,special_comparison,false,wrong,false,true,true,1,1,1,1,,,false,1249,69,0.00011745,16,28,Do Kevin Durant and Kareem Abdul-Jabbar use the same hand for playing?,"MATCH (n:Player {name: 'Kevin Durant'}), (m0:Player {name: 'Kareem Abdul-Jabbar'}) RETURN n.handedness = m0.handedness AS answer","MATCH (p1:Player {name:""Kevin Durant""}), (p2:Player {name:""Kareem Abdul-Jabbar""})
+RETURN p1.hand AS kevin_durant_hand, p2.hand AS kareem_abdul_jabbar_hand, (p1.hand = p2.hand) AS same_hand"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n236,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,982,87,0.00014095,5,34,"What are the names of awards received by both Nate ""Tiny"" Archibald and Lenny Wilkens?","MATCH (n:Award)<-[r0:receivesAward]-(m0:Player {name: 'Nate ""Tiny"" Archibald'}),(n:Award)<-[r1:receivesAward]-(m1:Player {name: 'Lenny Wilkens'}) WITH DISTINCT n RETURN n.name","MATCH (p1:Person {name:'Nate ""Tiny"" Archibald'})-[:RECEIVED|:WON|:AWARDED|:RECEIVES]->(a:Award)<-[:RECEIVED|:WON|:AWARDED|:RECEIVES]-(p2:Person {name:'Lenny Wilkens'})
+RETURN DISTINCT a.name AS awardName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n237,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,1,0,,,false,864,44,0.0000848,11,24,What positions does Royce O'Neale play?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player {name: 'Royce O\'Neale'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Royce O'Neale""})-[:PLAYS|:POSITION|:HAS_POSITION]->(pos)
+RETURN DISTINCT pos.name AS position
+LIMIT 100"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n238,,basic_(n),false,,false,false,false,0,0,8,,,"The property existence syntax `... exists(variable.property)` is no longer supported. Please use `variable.property IS NOT NULL` instead. (line 2, column 22 (offset: 32))",false,825,44,0.0000844,8,8,What are the names of the positions?,MATCH (n:Position) WITH DISTINCT n RETURN n.name,"MATCH (p) 
+WHERE (p:Position OR exists(p.name)) 
+RETURN DISTINCT COALESCE(p.name, p.title, p.position, p.label) AS positionName
+ORDER BY positionName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n239,,basic_(n),true,,true,true,true,1,1,6,6,,,false,1051,106,0.0001621,6,75,What are the names of all NBA divisions?,MATCH (n:Division) WITH DISTINCT n RETURN n.name,"MATCH (d)
+WHERE (toLower(coalesce(d.type,'')) CONTAINS 'division'
+   OR toLower(coalesce(d.label,'')) CONTAINS 'division'
+   OR any(l IN labels(d) WHERE toLower(l) = 'division'))
+  AND (d.league IS NULL OR toLower(coalesce(d.league,'')) IN ['nba','n.b.a.'])
+RETURN DISTINCT coalesce(d.name, d.divisionName, d.title) AS divisionName
+ORDER BY divisionName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n240,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,8,0,,,false,930,73,0.00012285,9,37,What are the names of venues that have been home to a team that drafted Bo Erias?,MATCH (n:Venue)<-[r0:hasHomeVenue]-(m0:Team)<-[r1:draftedBy]-(m1:Player {name: 'Bo Erias'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player {name: ""Bo Erias""})-[:DRAFTED_BY|:DRAFTED|:DRAFT]-(t:Team)
+MATCH (t)-[:PLAYED_FOR|:HOME_TEAM|:PLAYS_AT|:PLAYS_HOME_AT]-(v:Venue)
+RETURN DISTINCT v.name AS venueName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n241,,special_union,false,no_rows,false,false,false,0,0,526,0,,,false,795,52,0.0000972,12,43,What are the names of players who have either played for the Boston Celtics or were drafted by the Miami Heat?,"CALL { MATCH (n:Player)-[r0:playsFor]->(m0:Team {name: 'Boston Celtics'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:draftedBy]->(m1:Team {name: 'Miami Heat'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)
+WHERE (p)-[:PLAYED_FOR]->(:Team {name:'Boston Celtics'})
+   OR (p)-[:DRAFTED_BY]->(:Team {name:'Miami Heat'})
+RETURN DISTINCT p.name AS playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n242,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,5,0,,,false,548,35,0.00007435,7,23,What positions are played by players who were drafted by the Phoenix Suns?,MATCH (n:Position)<-[r0:playsPosition]-(m0:Player)-[r1:draftedBy]->(m1:Team {name: 'Phoenix Suns'}) WITH DISTINCT n RETURN n.name,"MATCH (p:Player)-[:DRAFTED_BY]->(t:Team {name:'Phoenix Suns'})
+RETURN DISTINCT p.position AS position
+ORDER BY position"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n243,,basic_(n)-(m0*),false,no_rows,false,false,false,0,0,3,0,,,false,949,52,0.0000956,9,31,What are the names of divisions that are part of the Eastern Conference?,MATCH (n:Division)-[r0:partOfConference]->(m0:Conference {name: 'Eastern Conference'}) WITH DISTINCT n RETURN n.name,"MATCH (d:Division)-[:PART_OF|:IN_CONFERENCE]->(c:Conference)
+WHERE c.name = 'Eastern Conference' OR c.abbreviation = 'EAST'
+RETURN DISTINCT d.name AS divisionName
+ORDER BY divisionName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n244,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,1,0,,,false,786,85,0.00013745,13,51,Who is the youngest player to have ever played for the same team as Billy Donovan?,MATCH (n:Player)-[r0:playsFor]->(m0:Team)<-[r1:playsFor]-(m1:Player {name: 'Billy Donovan'}) WITH DISTINCT n RETURN n.name ORDER BY n.date_of_birth DESC LIMIT 1,"MATCH (p:Player)-[:PLAYED_FOR]->(t:Team)<-[:PLAYED_FOR]-(donovan:Player {name: ""Billy Donovan""})
+WITH t, p, donovan
+WHERE p.birthday IS NOT NULL
+WITH t, p
+ORDER BY date(p.birthday) ASC
+LIMIT 1
+RETURN p.name AS youngest_player, p.birthday AS youngest_birthday"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n245,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1124,90,0.0001461,13,92,How many players have either received the NBA All-Star Game Kobe Bryant Most Valuable Player Award or have played for the Golden State Warriors at some point?,"CALL { MATCH (n:Player)-[r0:receivesAward]->(m0:Award {name: 'NBA All-Star Game Kobe Bryant Most Valuable Player Award'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsFor]->(m1:Team {name: 'Golden State Warriors'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p)
+WHERE (p)-[:RECEIVED_AWARD|:WON|:AWARD]->(:Award {name:'NBA All-Star Game Kobe Bryant Most Valuable Player'}) 
+   OR (p)-[:PLAYED_FOR|:MEMBER_OF|:PLAYED|:CURRENT_TEAM|:PAST_TEAM]->(:Team {name:'Golden State Warriors'})
+RETURN count(DISTINCT p) AS player_count"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n247,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,19,0,,,false,583,54,0.0000997,6,28,What are the names of venues that have served as home venues for teams in the Atlantic Division at any time?,MATCH (n:Venue)<-[r0:hasHomeVenue]-(m0:Team)-[r1:partOfDivision]->(m1:Division {name: 'Atlantic Division'}) WITH DISTINCT n RETURN n.name,"MATCH (d:Division {name: 'Atlantic'})-[:HAS_TEAM]->(t:Team)-[:HAS_HOME_VENUE|:PLAYS_HOME_AT]->(v:Venue)
+RETURN DISTINCT v.name AS venueName
+ORDER BY venueName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n248,,basic_(n)-(m0)-(m1*),false,wrong_values,false,true,true,1,1,1,1,,,false,778,44,0.0000862,10,23,How many teams have players who have also played for the Washington Wizards at some point?,MATCH (n:Team)<-[r0:playsFor]-(m0:Player)-[r1:playsFor]->(m1:Team {name: 'Washington Wizards'}) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (t:Team)<-[:PLAYS_FOR]-(p:Player)-[:PLAYED_FOR]->(:Team {name: 'Washington Wizards'})
+RETURN count(DISTINCT t) AS teamCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n249,,special_comparison,false,no_rows,false,false,false,0,0,1,0,,,false,685,43,0.00008375,33,23,"Who is taller, Jordan Farmar or Michael Cooper?","MATCH (n:Player {name: 'Jordan Farmar'}), (m0:Player {name: 'Michael Cooper'}) RETURN CASE WHEN n.height_cm > m0.height_cm THEN n.name ELSE m0.name END AS answer","MATCH (p:Person)
+WHERE p.name IN ['Jordan Farmar','Michael Cooper']
+WITH p
+RETURN p.name AS name, p.height AS height
+ORDER BY height DESC
+LIMIT 1"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n250,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,56,0,,,false,874,88,0.000144,23,46,"What are the names of players born before January 22, 1950, who were drafted by a team that has played at Hy-Vee Arena?",MATCH (n:Player)-[r0:draftedBy]->(m0:Team)-[r1:hasHomeVenue]->(m1:Venue {name: 'Hy-Vee Arena'}) WITH DISTINCT n WHERE n.date_of_birth < date('1950-01-22') RETURN n.name,"MATCH (p:Player)
+WHERE p.birthDate < date('1950-01-22')
+MATCH (p)-[:DRAFTED_BY]->(t:Team)
+MATCH (t)-[:PLAYS_AT|:PLAYS_HERE|:HOME_VENUE|:PLAYS_IN]->(a:Venue)
+WHERE a.name CONTAINS 'Hy-Vee Arena'
+RETURN DISTINCT p.name AS playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n251,,"basic_(n)-(m0*),(n)-(m1*)",false,,false,false,false,0,0,1,,,"PatternExpressions are not allowed to introduce new variables: 's'. (line 4, column 52 (offset: 454))",false,1608,174,0.0002501,7,8,What are the names of power forwards who have won the Princess of Asturias Award for Sports and attended Lausanne Collegiate School?,"MATCH (n:Player)-[r0:playsPosition]->(m0:Position {name: 'power forward'}),(n:Player)-[r1:receivesAward]->(m1:Award {name: 'Princess of Asturias Award for Sports'}) WITH DISTINCT n WHERE 'Lausanne Collegiate School' IN n.schools_attended RETURN n.name","MATCH (a:Athlete)-[:WON|:WINS|:RECEIVED]->(aw:Award)
+WHERE (aw.name = 'Princess of Asturias Award for Sports' OR aw.title = 'Princess of Asturias Award for Sports' OR aw.awardName = 'Princess of Asturias Award for Sports' OR aw.shortName = 'Princess of Asturias Award for Sports')
+  AND (a.position = 'Power Forward' OR a.position = 'PF' OR a.role = 'Power Forward' OR a.positionType = 'Power Forward')
+  AND (a)-[:ATTENDED|:ALUMNI_OF|:GRADUATED_FROM]->(s:School)
+  AND (s.name = 'Lausanne Collegiate School' OR s.schoolName = 'Lausanne Collegiate School')
+RETURN DISTINCT a.name AS name"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n252,,special_optional-match,false,no_rows,false,false,false,0,0,5,0,,,false,646,65,0.00011425,14,37,"What are the names of all teams in the Southwest Division, and how many players have been part of each team at any time?","MATCH (n:Team)-[r1:partOfDivision]->(m1:Division {name: 'Southwest Division'}) OPTIONAL MATCH (n:Team)<-[r0:playsFor]-(m0:Player) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team)-[:IN_DIVISION]->(d:Division)
+WHERE d.name = 'Southwest'
+OPTIONAL MATCH (t)<-[:PLAYED_FOR]-(p:Player)
+RETURN t.name AS teamName, count(DISTINCT p) AS playerCount
+ORDER BY teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n253,,special_union,false,,false,false,false,0,0,1,,,"PatternExpressions are not allowed to introduce new variables: 'p'. (line 3, column 38 (offset: 139))",false,793,76,0.0001282,17,10,How many teams have either used the International Amphitheatre as their home venue or have had Barney Cable as a player at some point?,"CALL { MATCH (n:Team)-[r0:hasHomeVenue]->(m0:Venue {name: 'International Amphitheatre'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[r1:playsFor]-(m1:Player {name: 'Barney Cable'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (t:Team)
+WHERE (t)-[:HAS_HOME_VENUE|:HOME_VENUE]->(:Venue {name: 'International Amphitheatre'})
+   OR (t)<-[:PLAYED_FOR|:MEMBER_OF]-(p:Player {name: 'Barney Cable'})
+RETURN COUNT(DISTINCT t) AS teamCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n254,,special_optional-match,false,no_rows,false,false,false,0,0,15,0,,,false,1015,101,0.00015885,20,45,"Provide the names of all players drafted by the Oklahoma City Thunder, along with the number of awards each player has received.","MATCH (n:Player)-[r1:draftedBy]->(m1:Team {name: 'Oklahoma City Thunder'}) OPTIONAL MATCH (n:Player)-[r0:receivesAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (t:Team {name: 'Oklahoma City Thunder'})<-[:DRAFTED|:DRAFTS|:DRAFTED_BY]-(p:Player)
+OPTIONAL MATCH (p)-[:HAS_AWARD|:RECEIVED|:AWARD|:WON]-(a:Award)
+WITH p, count(DISTINCT a) AS awardCount
+RETURN p.name AS playerName, awardCount AS numberOfAwards
+ORDER BY playerName ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n255,,basic_(n),true,,true,true,true,1,1,2,2,,,false,711,33,0.00007005,9,20,List the NBA conferences.,MATCH (n:Conference) WITH DISTINCT n RETURN n.name,"MATCH (c)
+WHERE (c:Conference OR c:TeamConference OR c:LeagueConference)
+RETURN DISTINCT c.name AS conference
+ORDER BY conference"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n256,,special_union,false,no_rows,false,false,false,0,0,5,0,,,false,1235,110,0.0001693,27,43,What are the names of teams that Mark Strickland has played for or that drafted Raul Neto?,"CALL { MATCH (n:Team)<-[r0:playsFor]-(m0:Player {name: 'Mark Strickland'}) RETURN n, m0 as m UNION MATCH (n:Team)<-[r1:draftedBy]-(m1:Player {name: 'Raul Neto'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player {name: ""Mark Strickland""})-[:PLAYED_FOR|:DRAFTED|:DRAFTED_FOR|:PLAYED|:MEMBER_OF]-(t:Team)
+RETURN DISTINCT t.name AS teamName
+UNION
+MATCH (p:Player {name: ""Raul Neto""})-[:PLAYED_FOR|:DRAFTED|:DRAFTED_FOR|:PLAYED|:MEMBER_OF]-(t:Team)
+RETURN DISTINCT t.name AS teamName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n257,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,1359,104,0.0001622,39,40,How many players have been drafted by the Phoenix Suns or have played for the Golden State Warriors at any time?,"CALL { MATCH (n:Player)-[r0:draftedBy]->(m0:Team {name: 'Phoenix Suns'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsFor]->(m1:Team {name: 'Golden State Warriors'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+OPTIONAL MATCH (p)-[:DRAFTED_BY]->(t1:Team {name:'Phoenix Suns'})
+OPTIONAL MATCH (p)-[:PLAYED_FOR]->(t2:Team {name:'Golden State Warriors'})
+WITH p, (t1 IS NOT NULL) AS draftedByPhoenix, (t2 IS NOT NULL) AS playedForGoldenState
+WHERE draftedByPhoenix OR playedForGoldenState
+RETURN count(DISTINCT p) AS playersCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n258,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,981,77,0.00013065,35,102,What are the names and genders of players who have received both the Bill Russell NBA Finals Most Valuable Player Award and the German Sportspersonality of the Year award?,"MATCH (n:Player)-[r0:receivesAward]->(m0:Award {name: 'Bill Russell NBA Finals Most Valuable Player Award'}),(n:Player)-[r1:receivesAward]->(m1:Award {name: 'German Sportspersonality of the Year'}) WITH DISTINCT n RETURN n.name, n.gender","MATCH (p:Player)
+MATCH (p)-[:RECEIVED]->(a1)
+WHERE a1.name = 'Bill Russell NBA Finals Most Valuable Player Award'
+MATCH (p)-[:RECEIVED]->(a2)
+WHERE a2.name = 'German Sportspersonality of the Year award'
+RETURN DISTINCT p.name AS name, p.gender AS gender"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n259,,basic_(n)-(m0)-(m1*),false,no_rows,false,false,false,0,0,11,0,,,false,844,67,0.00011675,16,30,Who are the unique owners of teams that have had a player who received the Big Ten Conference Men's Basketball Coach of the Year award?,MATCH (n:Team)<-[r0:playsFor]-(m0:Player)-[r1:receivesAward]->(m1:Award {name: 'Big Ten Conference Men\'s Basketball Coach of the Year'}) WITH DISTINCT n UNWIND n.owners AS prop RETURN DISTINCT prop,"MATCH (t:Team)<-[:PLAYS_FOR]-(p:Player)-[:RECEIVED_AWARD]->(a:Award {name: ""Big Ten Conference Men's Basketball Coach of the Year""})
+MATCH (t)<-[:OWNED_BY]-(o:Owner)
+RETURN DISTINCT o.name AS owner_name"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n260,,basic_(n),true,,true,true,true,1,1,1,1,,,false,469,19,0.00005295,13,17,How many distinct awards are there?,MATCH (n:Award) WITH DISTINCT n RETURN count(DISTINCT n),"MATCH (a:Award)
+RETURN count(DISTINCT a) AS distinctAwards"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n261,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,39,0,,,false,794,63,0.00011295,11,40,"What are the names of players who have been part of both the Dallas Mavericks and the Indiana Pacers, sorted by their weight from heaviest to lightest?","MATCH (n:Player)-[r0:playsFor]->(m0:Team {name: 'Dallas Mavericks'}),(n:Player)-[r1:playsFor]->(m1:Team {name: 'Indiana Pacers'}) WITH DISTINCT n RETURN n.name ORDER BY n.mass_kg DESC","MATCH (m1:Team {name: 'Dallas Mavericks'})<-[:PLAYED_FOR]-(p:Player)-[:PLAYED_FOR]->(m2:Team {name: 'Indiana Pacers'})
+RETURN p.name AS name, p.weight AS weight
+ORDER BY weight DESC, name ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n262,,special_union,false,extra_rows,false,false,true,1,0.256192,1056,4118,,,false,1351,110,0.0001709,25,54,What are the names of players who have either received the NBA All-Star Game Kobe Bryant Most Valuable Player Award or play as a power forward?,"CALL { MATCH (n:Player)-[r0:receivesAward]->(m0:Award {name: 'NBA All-Star Game Kobe Bryant Most Valuable Player Award'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'power forward'}) RETURN n, m1 as m } WITH DISTINCT n RETURN n.name","MATCH (p:Player)
+OPTIONAL MATCH (p)-[:RECEIVED|:AWARDED]->(a:Award)
+WHERE (a.name = ""NBA All-Star Game Kobe Bryant Most Valuable Player"" OR a.title = ""NBA All-Star Game Kobe Bryant Most Valuable Player"")
+   OR (p.position = ""Power Forward"" OR p.primaryPosition = ""Power Forward"" OR p.positionShort = ""PF"" OR p.primaryPositionShort = ""PF"")
+RETURN DISTINCT p.name AS playerName
+ORDER BY playerName"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n263,,"basic_(n)-(m0*),(n)-(m1*)",false,no_rows,false,false,false,0,0,1,0,,,false,935,74,0.0001251,16,42,Who are the players drafted by the Indiana Pacers who have also received the Bill Russell NBA Finals Most Valuable Player Award?,"MATCH (n:Player)-[r0:draftedBy]->(m0:Team {name: 'Indiana Pacers'}),(n:Player)-[r1:receivesAward]->(m1:Award {name: 'Bill Russell NBA Finals Most Valuable Player Award'}) WITH DISTINCT n RETURN n.name","MATCH (p:Player)-[:DRAFTED_BY]->(t:DangT:BASKETBALL_TEAM)
+WHERE t.name = ""Indiana Pacers""
+MATCH (p)-[:AWARDED]->(a:Award)
+WHERE a.name CONTAINS ""Bill Russell NBA Finals Most Valuable Player""
+RETURN DISTINCT p.name AS player
+ORDER BY player"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n264,,special_union,false,wrong_values,false,true,true,1,1,1,1,,,false,852,82,0.0001345,11,41,How many players were either drafted by the Los Angeles Lakers or have received the All-NBA Team award?,"CALL { MATCH (n:Player)-[r0:draftedBy]->(m0:Team {name: 'Los Angeles Lakers'}) RETURN n, m0 as m UNION MATCH (n:Player)-[r1:receivesAward]->(m1:Award {name: 'All-NBA Team'}) RETURN n, m1 as m } WITH DISTINCT n RETURN count(n)","MATCH (p:Player)
+OPTIONAL MATCH (p)-[:DRAFTED_BY]->(t:Lakers)
+WITH p, t
+MATCH (p)-[:AWARDED]->(a:AllNBA)
+WITH p, t
+WHERE (t.name = 'Los Angeles Lakers' OR a.name = 'All-NBA Team')
+RETURN COUNT(DISTINCT p) AS playersCount"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n265,,special_comparison,false,,false,false,false,0,0,1,,,The semantics of using colon in the separation of alternative relationship types in conjunction with,false,1410,165,0.00023725,16,10,How much taller is Isaac Bonga compared to Linas Kleiza in centimeters?,"MATCH (n:Player {name: 'Isaac Bonga'}), (m0:Player {name: 'Linas Kleiza'}) RETURN n.height_cm - m0.height_cm AS answer","MATCH (p1:Player {name: 'Isaac Bonga'})-[:PLAYED_FOR|:PLAYS_FOR|:IN_TEAM|:MEMBER_OF*0..0]-(a1:PlayerAttributes)
+MATCH (p2:Player {name: 'Linas Kleiza'})-[:PLAYED_FOR|:PLAYS_FOR|:IN_TEAM|:MEMBER_OF*0..0]-(a2:PlayerAttributes)
+WITH
+  coalesce(a1.heightCm, a1.height, p1.heightCm, p1.height) AS height1,
+  coalesce(a2.heightCm, a2.height, p2.heightCm, p2.height) AS height2
+RETURN (toFloat(height1) - toFloat(height2)) AS heightDifferenceCm"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n266,,special_three-node-groupby,false,,false,false,false,0,0,90,,,"In a WITH/RETURN with DISTINCT or an aggregation, it is not possible to access variables declared before the WITH/RETURN: w (line 4, column 12 (offset: 164))",false,853,81,0.00013425,16,9,"Identify the players who have received the same awards as Wilt Chamberlain, and specify how many of those awards each player has received.","MATCH (n:Player)-[r0:receivesAward]->(m0:Award)<-[r1:receivesAward]-(m1:Player {name: 'Wilt Chamberlain'}) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (w:Player {name: ""Wilt Chamberlain""})-[:RECEIVED_AWARD]->(a:Award)
+MATCH (p:Player)-[:RECEIVED_AWARD]->(a)
+WITH p, count(DISTINCT a) AS awardCount
+WHERE p <> w
+RETURN p.name AS player, awardCount
+ORDER BY awardCount DESC, player ASC"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n268,,special_optional-match,false,no_rows,false,false,false,0,0,3,0,,,false,1031,92,0.0001476,18,29,"Provide the names of all players who play the swingman position, along with the number of different positions each player plays.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) OPTIONAL MATCH (n:Player)-[r0:playsPosition]->(m0:Position) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[r:PLAYS_POSITION]->(pos:Position)
+WHERE toLower(pos.name) IN ['swingman','swing']
+WITH p, pos
+WITH p, collect(DISTINCT toLower(pos.name)) AS posNames
+WHERE 'swingman' IN posNames OR 'swing' IN posNames
+RETURN p.name AS playerName, size(posNames) AS numberOfDifferentPositionsPlayed"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n269,,special_comparison,false,no_rows,false,false,false,0,0,1,0,,,false,2317,158,0.0002273,16,46,"Who is younger, Al Butler or Jerry Kelly?","MATCH (n:Player {name: 'Al Butler'}), (m0:Player {name: 'Jerry Kelly'}) RETURN CASE WHEN n.date_of_birth > m0.date_of_birth THEN n.name ELSE m0.name END AS answer","MATCH (p1 {name: 'Al Butler'})-[:BORN_IN]->() WITH p1
+MATCH (p2 {name: 'Jerry Kelly'})-[:BORN_IN]->() WITH p1, p2
+RETURN CASE
+  WHEN coalesce(p1.bornYear, p1.birthYear, p1.yearOfBirth) > coalesce(p2.bornYear, p2.birthYear, p2.yearOfBirth) THEN 'Jerry Kelly'
+  WHEN coalesce(p1.bornYear, p1.birthYear, p1.yearOfBirth) < coalesce(p2.bornYear, p2.birthYear, p2.yearOfBirth) THEN 'Al Butler'
+  ELSE 'Both are the same age'
+END AS younger_person"
+gpt-5.4-nano,kaggle,openai/gpt-5.4-nano-2026-03-17,n270,,special_optional-match,false,no_rows,false,false,false,0,0,3,0,,,false,1049,92,0.0001474,8,167,"Provide the names of all players who play the swingman position, along with the number of awards each has received.","MATCH (n:Player)-[r1:playsPosition]->(m1:Position {name: 'swingman'}) OPTIONAL MATCH (n:Player)-[r0:receivesAward]->(m0:Award) WITH n, count(DISTINCT m0) AS num RETURN n.name, num","MATCH (p:Player)-[:PLAYS_POSITION]->(pos:Position)
+WHERE pos.name = 'swingman' OR pos.title = 'swingman' OR toLower(pos.name) = 'swingman'
+OPTIONAL MATCH (p)-[:HAS_AWARD]->(a:Award)
+RETURN p.name AS playerName, count(DISTINCT a) AS awardCount
+ORDER BY awardCount DESC, playerName ASC"
