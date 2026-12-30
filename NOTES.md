@@ -356,7 +356,9 @@ after `tools/respell.js`.
   other three. The structured prompt fixes its layout mistakes (wrong direction,
   endpoint or property), from 28 to 5, but not these (21 to 24).
 
-**The first round trip.** `original`, first 40 questions, samples prompt, 960 calls, no
+**The first round trip** (replaced by the full one on 2026-12-30, which does not confirm
+that all four describe equally well or that gpt-5.4-nano writes better from descriptions).
+`original`, first 40 questions, samples prompt, 960 calls, no
 failed calls, $0.57. Correct queries out of 40:
 
 | Described by | claude-sonnet-5 writes | gemini-3.1-flash-lite writes | gpt-oss-120b writes | gpt-5.4-nano writes | All (160) |
@@ -450,13 +452,55 @@ Predictions, committed before the run:
 - gpt-5.4-nano is the weakest writer from every source, and writes at least 5 points more
   correct queries from AI descriptions than from the original questions.
 
+6,008 calls, no failed calls, $3.36. Percent of the 257 questions answered correctly:
+
+| Described by | claude-sonnet-5 writes | gemini-3.1-flash-lite writes | gpt-oss-120b writes | gpt-5.4-nano writes | All |
+|---|---|---|---|---|---|
+| Original question | 86.4 | 75.1 | 84.0 | 72.0 | 79.4 |
+| claude-sonnet-5 | 87.5 | 86.0 | 86.8 | 73.2 | 83.4 |
+| gemini-3.1-flash-lite | 81.3 | 80.5 | 79.8 | 72.8 | 78.6 |
+| gpt-oss-120b | 89.1 | 82.9 | 81.7 | 72.0 | 81.4 |
+| gpt-5.4-nano | 82.9 | 79.8 | 76.7 | 75.5 | 78.7 |
+
+"Beyond chance" below means that a 95% range from resampling the questions leaves out zero.
+
+- **Little meaning is lost on the way.** Descriptions by any of the four lead to about as
+  many correct queries as the original questions, or more.
+- **claude-sonnet-5 is the best describer.** It is beyond chance ahead of the original
+  questions (4.0 points), gemini-3.1-flash-lite (4.8) and gpt-5.4-nano (4.7), but not of
+  gpt-oss-120b (1.9).
+- **claude-sonnet-5 is also the best writer:** 85.4% over all five sources, against 81.8%
+  for gpt-oss-120b, 80.9% for gemini-3.1-flash-lite and 73.1% for gpt-5.4-nano. Each gap is
+  beyond chance except the one between the middle two.
+- **gemini-3.1-flash-lite gains most from descriptions**, 7.2 points. 28 questions that it
+  gets wrong from the original wording it gets right from at least three descriptions. In
+  23 of them it had left out `DISTINCT`. The originals ask for "the number of awards"; the
+  descriptions say "unique awards", which is what the reference query counts.
+- **The wrong "currently" is gone from claude-sonnet-5's descriptions:** 0 of the 73 queries
+  that use `playsFor` without a year. gemini-3.1-flash-lite makes the slip in 8 and
+  gpt-5.4-nano in 5. On the first 40 questions gemini-3.1-flash-lite made it once before the
+  prompt changed and twice after, so nothing shows that the change caused it.
+- **A Cypher rule that the models miss.** One `MATCH` never uses the same link twice, so
+  "positions of players who also play as power forwards" leaves out power forward itself
+  (n098, n193). No description says so, and claude-sonnet-5 states the opposite.
+- **Predictions.** The first held. The second held narrowly (4.8 points). The third is half
+  right: gpt-5.4-nano is the weakest writer from every source, but gains only 1.4 points
+  from descriptions, within chance. Its large gain on the first 40 questions was luck.
+
+**A free look at luck.** The "original question" row repeats the samples run of 2026-12-28:
+same prompt, questions and database. Between the two, claude-sonnet-5 changed on 6 of 257
+questions (85.6% -> 86.4%), gemini-3.1-flash-lite on none (75.1% both times) and
+gpt-oss-120b on 17 (85.2% -> 84.0%). So one run is within about a point of the next here.
+
+Caveats: one run, one graph, and only the simple layout. Beating the original questions
+partly shows that those are sometimes vague, not that a model writes better English.
+
 ## Next
 
-- Explain "current" in the describing prompt, then extend the round trip to all 257
-  questions.
 - A second CypherBench graph, such as `flight_accident` or `fictional_character`, to test
   a second database. Neo4j's text2cypher-2025v1 fits less well: 2,310 of its 4,438 test
   questions do not name the database they belong to.
 - `property-nodes` alone with the plain prompt.
 - Try telling the models the `UNWIND` rule in the prompt.
-- Later: repeat runs, first the samples prompt twice, then the Groq models.
+- Later: repeat runs. The samples prompt has been repeated once on `original` for three
+  models (see 2026-12-30). Next would be the other prompts, then the Groq models.
