@@ -1,16 +1,16 @@
-// node tools/nba.js load <version>   start a local Neo4j holding that version
-// node tools/nba.js check [version]  load each version, compare all 270 answers with CypherBench's, save the 257 to ask in nba/
+// For both CypherBench graphs, NBA and company. A round is a graph in one version: "combined", "company-middle-nodes".
+// node tools/nba.js load <round>   start a local Neo4j holding that version
+// node tools/nba.js check [round]  load each version, compare all answers with CypherBench's, save the questions to ask in nba/ or company/
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { execFileSync } = require("child_process");
 const { connect, runRead, fetchSchema } = require("../lib/db");
 const { score } = require("../lib/score");
-const { VERSIONS, applyGraph, applyCypher } = require("../lib/schemas");
+const { ROOT, ROUNDS } = require("../lib/setup");
+const { applyGraph, applyCypher } = require("../lib/schemas");
 
-const ROOT = path.join(__dirname, "..");
 const DATA = path.join(ROOT, "data/cypherbench");
-const OUT = path.join(ROOT, "nba");
 const ENV_FILE = path.join(ROOT, ".env.nba");
 const CONTAINER = "cypher-nba";
 const IMAGE = "neo4j:5.26-community";
@@ -18,15 +18,28 @@ const SERVER = "http://localhost:7474";
 const START_TIMEOUT_MS = 90000;
 const BATCH = 5000;
 const PARALLEL = 8;
-// Checked but never asked. The first ten return a list, which a model answering one row per item would fail;
-// the last three depend on missing data.
-const NOT_ASKED = new Set(["n026", "n029", "n058", "n069", "n070", "n103", "n188", "n191", "n246", "n267", "n017", "n097", "n152"]);
-// JSON has no dates, and JavaScript writes 198.0 as 198
-const CASTS = { Player: { date_of_birth: "date", date_of_death: "date", height_cm: "toFloat", mass_kg: "toFloat" } };
+// notAsked: checked but never asked. The first line returns a list, which a model answering one row per item would fail.
+// The others depend on missing data. Six company questions want the latest date or year, and Cypher sorts missing values
+// first, so the published answer is any row without one.
+// casts: JSON has no dates, and JavaScript writes 198.0 as 198
+const GRAPHS = {
+  nba: {
+    id: "n",
+    notAsked: new Set(["n026", "n029", "n058", "n069", "n070", "n103", "n188", "n191", "n246", "n267",
+      "n017", "n097", "n152"]),
+    casts: { Player: { date_of_birth: "date", date_of_death: "date", height_cm: "toFloat", mass_kg: "toFloat" } }
+  },
+  company: {
+    id: "c",
+    notAsked: new Set(["c007", "c073",
+      "c003", "c129", "c246", "c035", "c130", "c188", "c191", "c224", "c259"]),
+    casts: { Person: { date_of_birth: "date", date_of_death: "date" } }
+  }
+};
 
 const readJson = (file) => {
   const full = path.join(DATA, file);
-  if (!fs.existsSync(full)) throw new Error(`Missing ${full}. The README's "NBA graph" section has the download command.`);
+  if (!fs.existsSync(full)) throw new Error(`Missing ${full}. The README's "CypherBench graphs" section has the download command.`);
   return JSON.parse(fs.readFileSync(full, "utf8"));
 };
 const chunks = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
@@ -67,10 +80,10 @@ async function startEmpty() {
   throw new Error(`Neo4j did not start in ${START_TIMEOUT_MS / 1000}s (${last}). See: docker logs ${CONTAINER}`);
 }
 
-async function createNodes(auth, nodes) {
+async function createNodes(auth, nodes, allCasts) {
   const ids = new Map();
   for (const label of new Set(nodes.map((n) => n.label))) {
-    const casts = Object.entries(CASTS[label] || {}).map(([key, fn]) => ` SET n.${key} = ${fn}(row.props.${key})`).join("");
+    const casts = Object.entries(allCasts[label] || {}).map(([key, fn]) => ` SET n.${key} = ${fn}(row.props.${key})`).join("");
     for (const rows of chunks(nodes.filter((n) => n.label === label), BATCH)) {
       const made = await write(auth, `UNWIND $rows AS row CREATE (n:${label}) SET n = row.props${casts} RETURN row.id, elementId(n)`, { rows });
       made.forEach(([id, elementId]) => ids.set(id, elementId));
@@ -91,45 +104,57 @@ async function createRels(auth, rels, ids) {
   return linked;
 }
 
-async function load(version) {
-  const raw = readJson("nba_simplekg.json");
+async function load(name) {
+  const { graph, version } = ROUNDS[name];
+  const raw = readJson(`${graph}_simplekg.json`);
   const { nodes, rels } = applyGraph(version, {
     nodes: raw.entities.map((e) => ({ id: e.eid, label: e.label, props: { name: e.name, ...e.properties } })),
     rels: raw.relations.map((r) => ({ a: r.subj_id, type: r.label, b: r.obj_id, props: r.properties }))
   });
   const { auth, password } = await startEmpty();
-  const ids = await createNodes(auth, nodes);
+  const ids = await createNodes(auth, nodes, GRAPHS[graph].casts);
   const linked = await createRels(auth, rels, ids);
   if (ids.size !== nodes.length || linked !== rels.length) {
     throw new Error(`loaded ${ids.size} of ${nodes.length} nodes and ${linked} of ${rels.length} relationships`);
   }
-  console.log(`${version}: ${ids.size} nodes, ${linked} relationships`);
+  console.log(`${name}: ${ids.size} nodes, ${linked} relationships`);
   return connect({ uri: SERVER, username: "neo4j", password, database: "neo4j" });
 }
 
 // The first three values of every text property, alphabetically, so that nobody picks them to suit the questions.
+// One property at a time, because sorting all the company graph's names together needs more memory than Neo4j gets here.
 async function sampleValues(db) {
-  const r = await runRead(db, `MATCH (n) UNWIND keys(n) AS key
-    WITH labels(n)[0] + coalesce(" with type " + n.type, "") AS owner, key, CASE WHEN n[key] IS :: LIST<STRING> THEN n[key] ELSE [n[key]] END AS values
-    UNWIND values AS value
-    WITH DISTINCT owner, key, value WHERE key <> "type" AND value IS :: STRING ORDER BY owner, key, value
-    RETURN owner, key, collect(value)[..3] AS values ORDER BY owner, key`);
-  if (!r.ok) throw new Error(`sample query failed: ${r.error}`);
-  return Object.fromEntries(r.records.map((x) => [`${x.get("owner")}, ${x.get("key")}`, x.get("values")]));
+  const rows = async (cypher) => {
+    const r = await runRead(db, cypher);
+    if (!r.ok) throw new Error(`sample query failed: ${r.error}`);
+    return r.records;
+  };
+  const owner = `labels(n)[0] + coalesce(" with type " + n.type, "")`;
+  const samples = {};
+  for (const x of await rows(`MATCH (n) UNWIND keys(n) AS key WITH DISTINCT ${owner} AS owner, key WHERE key <> "type" RETURN owner, key ORDER BY owner, key`)) {
+    const [name, key] = [x.get("owner"), x.get("key")];
+    const values = await rows(`MATCH (n) WHERE n.${key} IS NOT NULL AND ${owner} = "${name}"
+      UNWIND CASE WHEN n.${key} IS :: LIST<STRING> THEN n.${key} ELSE [n.${key}] END AS value
+      WITH DISTINCT value WHERE value IS :: STRING RETURN value ORDER BY value LIMIT 3`);
+    if (values.length) samples[`${name}, ${key}`] = values.map((v) => v.get("value"));
+  }
+  return samples;
 }
 
-async function saveVersion(version, db, questions) {
+async function saveVersion(name, db, questions) {
+  const round = ROUNDS[name];
   const schema = { ...await fetchSchema(db), samples: await sampleValues(db) };
-  fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(OUT, `${version}-schema.json`), JSON.stringify(schema, null, 2) + "\n");
-  fs.writeFileSync(path.join(OUT, `${version}.jsonl`), questions.filter((q) => !NOT_ASKED.has(q.id)).map(({ published, ...q }) => JSON.stringify(q)).join("\n") + "\n");
+  fs.mkdirSync(path.join(ROOT, round.graph), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, round.schema), JSON.stringify(schema, null, 2) + "\n");
+  fs.writeFileSync(path.join(ROOT, round.gold), questions.filter((q) => !GRAPHS[round.graph].notAsked.has(q.id)).map(({ published, ...q }) => JSON.stringify(q)).join("\n") + "\n");
   return schema;
 }
 
-async function check(version) {
-  const db = await load(version);
-  const questions = readJson("test.json").filter((q) => q.graph === "nba").map((q, i) => ({
-    id: `n${String(i + 1).padStart(3, "0")}`,
+async function check(name) {
+  const { graph, version } = ROUNDS[name];
+  const db = await load(name);
+  const questions = readJson("test.json").filter((q) => q.graph === graph).map((q, i) => ({
+    id: `${GRAPHS[graph].id}${String(i + 1).padStart(3, "0")}`,
     category: q.from_template.match_category,
     question: q.nl_question,
     cypher: applyCypher(version, q.gold_cypher),
@@ -141,28 +166,29 @@ async function check(version) {
     const answers = await Promise.all(part.map((q) => runRead(db, q.cypher)));
     part.forEach((q, i) => {
       const same = answers[i].ok && score(q.published.map((row) => ({ ...row })), answers[i].records).exact_match;
-      if (!same) wrong.push(`  ${q.id} ${q.question}\n     ${answers[i].error || `${answers[i].records.length} rows, published ${q.published.length}`}`);
+      if (!same) wrong.push({ asked: !GRAPHS[graph].notAsked.has(q.id), line: `  ${q.id} ${q.question}\n     ${answers[i].error || `${answers[i].records.length} rows, published ${q.published.length}`}` });
     });
   }
-  const { labels, relationshipTypes, patterns } = await saveVersion(version, db, questions);
+  const { labels, relationshipTypes, patterns } = await saveVersion(name, db, questions);
   console.log(`  ${labels.length} labels, ${relationshipTypes.length} relationship types, ${patterns.length} patterns`);
   console.log(`  ${questions.length - wrong.length} of ${questions.length} match CypherBench's published answers`);
-  wrong.forEach((line) => console.log(line));
-  return wrong.length;
+  wrong.forEach(({ asked, line }) => console.log(`${line}${asked ? "" : " (not asked)"}`));
+  return wrong.filter((w) => w.asked).length;
 }
 
 async function main() {
-  const [command, version] = process.argv.slice(2);
-  if (!["load", "check"].includes(command) || (command === "load" && !version) || (version && !VERSIONS[version])) {
-    throw new Error(`Usage: node tools/nba.js load <version> | check [version]\nVersions: ${Object.keys(VERSIONS).join(", ")}`);
+  const [command, name] = process.argv.slice(2);
+  const names = Object.keys(ROUNDS).filter((n) => ROUNDS[n].graph);
+  if (!["load", "check"].includes(command) || (command === "load" && !name) || (name && !names.includes(name))) {
+    throw new Error(`Usage: node tools/nba.js load <round> | check [round]\nRounds: ${names.join(", ")}`);
   }
   if (command === "load") {
-    await load(version);
+    await load(name);
     console.log(`running at ${SERVER}, login in .env.nba. Stop it with: docker rm -f -v ${CONTAINER}`);
     return;
   }
   let wrong = 0;
-  for (const v of version ? [version] : Object.keys(VERSIONS)) wrong += await check(v);
+  for (const n of name ? [name] : names) wrong += await check(n);
   process.exitCode = wrong ? 1 : 0;
 }
 

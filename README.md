@@ -9,7 +9,7 @@ generated query is run on the database and its rows are compared with a checked
 reference query.
 
 Research log: `NOTES.md`. There are two rounds on the archive, and the same scripts
-also run on [six versions of an NBA graph](#nba-graph):
+also run on [two CypherBench graphs](#cypherbench-graphs), NBA and company:
 
 | Round | Questions | Marking | Results |
 |---|---|---|---|
@@ -42,12 +42,12 @@ npm test
 | Flag | Effect |
 |---|---|
 | `--round first` | Use the first round's questions (default: `hard`) |
-| `--round combined` | Use an NBA version: `original`, `middle-nodes`, `property-nodes`, `merged-labels`, `vague-links` or `combined` |
+| `--round combined` | Use an NBA version: `original`, `middle-nodes`, `property-nodes`, `merged-labels`, `vague-links` or `combined`, or a company version: `company-original` or `company-middle-nodes` |
 | `--models a,b` | Only these ids from `models.json` |
 | `--prompt plain` | Schema lists only (default) |
 | `--prompt no-schema` | `plain` without the schema, as a baseline |
 | `--prompt structured` | Adds which labels each relationship connects and which properties each label has |
-| `--prompt samples` | `structured` plus up to three example values per text property (NBA only) |
+| `--prompt samples` | `structured` plus up to three example values per text property (CypherBench graphs only) |
 | `--prompt production` | The archive app's own prompt |
 | `--limit 5` | First N questions only |
 | `--tag name` | Added to the result file names |
@@ -234,21 +234,24 @@ It needs no database: the schema comes from `schema-cache.json`, which every
 eval run refreshes. The `gold*.jsonl` files stay the source; edit those, not the
 exported copy.
 
-## NBA graph
+## CypherBench graphs
 
 CypherBench's NBA graph in six schema versions, described in
-[nba/README.md](nba/README.md). It needs Docker running and about 1.5 GB of
-memory. Download the data once (17 MB):
+[nba/README.md](nba/README.md), and its company graph in two, described in
+[company/README.md](company/README.md). `tools/nba.js` loads both. It needs Docker running and about 1.5 GB of
+memory. Download the data once (17 MB, and 219 MB for the company graph):
 
 ```bash
 B=https://huggingface.co/datasets/megagonlabs/cypherbench/resolve/main
 curl -fL --create-dirs --output-dir data/cypherbench -O $B/graphs/simplekg/nba_simplekg.json -O $B/test.json
+curl -fL --output-dir data/cypherbench -O $B/graphs/simplekg/company_simplekg.json   # only for the company graph
 ```
 
 - `node tools/nba.js load merged-labels` starts a local Neo4j with that version
   at http://localhost:7474. The login is written to `.env.nba`.
-- `node tools/nba.js check` loads each version, compares all 270 answers with the
-  published ones and saves the 257 questions to ask.
+- `node tools/nba.js check` loads each version of both graphs, compares all answers
+  with the published ones and saves the questions to ask. Add a version to check only
+  that one.
 - `docker rm -f -v cypher-nba` stops it and frees the memory.
 
 ## Adding a model

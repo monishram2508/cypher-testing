@@ -111,6 +111,9 @@ The same as for the archive, minus its text about keywords, plus:
 - `merged-labels` is a mild test. Only 10 of its 174 changed queries give another
   answer without the `type` filter, because the relationship names stay clear. In
   `vague-links` it is 76 of 174.
+- n244 asks for the youngest teammate of Billy Donovan, and the published answer is a
+  player without a birth date: Cypher sorts missing values first when it sorts
+  downwards. A model that skips missing dates is marked wrong there.
 - 8,525 of the 10,223 `playsFor` links have no start year. The 16 questions
   that use years (8 name a year, 8 ask about current links) cover only the links
   that have a start year.

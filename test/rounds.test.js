@@ -71,6 +71,24 @@ test("every NBA version asks the same 257 questions", () => {
   ids.forEach((list) => assert.deepEqual(list, ids[0]));
 });
 
+test("both company versions ask the same 336 questions, and none wants a latest value that can be missing", () => {
+  const [original, middle] = ["company-original", "company-middle-nodes"].map((r) => loadGold(ROUNDS[r].gold));
+  assert.equal(original.length, 336);
+  assert.deepEqual(middle.map((q) => `${q.id} ${q.question}`), original.map((q) => `${q.id} ${q.question}`));
+  original.forEach((q) => assert.doesNotMatch(q.cypher, /DESC\s+LIMIT/i, q.id));
+});
+
+test("the company prompts use the NBA wording and name nothing from the NBA graph or the archive", () => {
+  for (const name of ["company-original", "company-middle-nodes"]) {
+    for (const prompt of ["plain", "structured", "samples"]) {
+      const text = buildPrompt(prompt, loadJson(ROUNDS[name].schema), ROUNDS[name]);
+      assert.doesNotMatch(text, /Player|Team|playsFor|keyword|magazine/i);
+      assert.match(text, /current when it has a start_year and no end_year/);
+    }
+  }
+  assert.match(buildPrompt("structured", loadJson(ROUNDS["company-middle-nodes"].schema), ROUNDS["company-middle-nodes"]), /CeoTerm: end_year, start_year/);
+});
+
 test("a database holding another version is refused", () => {
   const [combined] = nba("combined");
   assert.doesNotThrow(() => checkVersion("combined", combined));

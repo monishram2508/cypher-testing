@@ -1,0 +1,167 @@
+{
+  "labels": [
+    "Company",
+    "Country",
+    "Person",
+    "Industry",
+    "CeoTerm",
+    "BoardSeat"
+  ],
+  "relationshipTypes": [
+    "subsidiaryOf",
+    "hasCeoTerm",
+    "servedBy",
+    "hasBoardSeat",
+    "heldBy",
+    "foundedBy",
+    "basedIn",
+    "operatesIn"
+  ],
+  "propertyKeys": [
+    "name",
+    "launch_year",
+    "gender",
+    "date_of_birth",
+    "country_of_citizenship",
+    "place_of_birth",
+    "date_of_death",
+    "start_year",
+    "end_year"
+  ],
+  "patterns": [
+    [
+      "Company",
+      "basedIn",
+      "Country"
+    ],
+    [
+      "Company",
+      "foundedBy",
+      "Person"
+    ],
+    [
+      "Company",
+      "hasBoardSeat",
+      "BoardSeat"
+    ],
+    [
+      "Company",
+      "hasCeoTerm",
+      "CeoTerm"
+    ],
+    [
+      "BoardSeat",
+      "heldBy",
+      "Person"
+    ],
+    [
+      "Company",
+      "operatesIn",
+      "Industry"
+    ],
+    [
+      "CeoTerm",
+      "servedBy",
+      "Person"
+    ],
+    [
+      "Company",
+      "subsidiaryOf",
+      "Company"
+    ]
+  ],
+  "labelProperties": {
+    "BoardSeat": [
+      "end_year",
+      "start_year"
+    ],
+    "CeoTerm": [
+      "end_year",
+      "start_year"
+    ],
+    "Company": [
+      "launch_year",
+      "name"
+    ],
+    "Country": [
+      "name"
+    ],
+    "Industry": [
+      "name"
+    ],
+    "Person": [
+      "country_of_citizenship",
+      "date_of_birth",
+      "date_of_death",
+      "gender",
+      "name",
+      "place_of_birth"
+    ]
+  },
+  "propertyTypes": {
+    "BoardSeat": {
+      "end_year": "INTEGER",
+      "start_year": "INTEGER"
+    },
+    "CeoTerm": {
+      "end_year": "INTEGER",
+      "start_year": "INTEGER"
+    },
+    "Company": {
+      "launch_year": "INTEGER",
+      "name": "STRING"
+    },
+    "Country": {
+      "name": "STRING"
+    },
+    "Industry": {
+      "name": "STRING"
+    },
+    "Person": {
+      "country_of_citizenship": "LIST",
+      "date_of_birth": "DATE",
+      "date_of_death": "DATE",
+      "gender": "STRING",
+      "name": "STRING",
+      "place_of_birth": "STRING"
+    }
+  },
+  "relationshipProperties": {},
+  "samples": {
+    "Company, name": [
+      "  fyal central",
+      "!FEST",
+      "!K7 Music"
+    ],
+    "Country, name": [
+      "Afghanistan",
+      "Albania",
+      "Algeria"
+    ],
+    "Industry, name": [
+      "Belarusian energy industry",
+      "Chemical engineering",
+      "Christian film industry"
+    ],
+    "Person, country_of_citizenship": [
+      "Afghanistan",
+      "Albania",
+      "Algeria"
+    ],
+    "Person, gender": [
+      "bigender",
+      "cisgender man",
+      "female"
+    ],
+    "Person, name": [
+      "2GD",
+      "2face Idibia",
+      "40"
+    ],
+    "Person, place_of_birth": [
+      "'s-Hertogenbosch",
+      "10th arrondissement of Paris",
+      "11th arrondissement of Paris"
+    ]
+  }
+}

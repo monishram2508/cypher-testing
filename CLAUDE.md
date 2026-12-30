@@ -2,7 +2,7 @@
 
 Benchmarks how well language models turn English questions into Cypher. Read the
 last entry and "Next" in `NOTES.md` for the current state, `README.md` for the
-commands and `nba/README.md` for the NBA graph.
+commands, and `nba/README.md` and `company/README.md` for the two CypherBench graphs.
 
 ## Rules
 
@@ -23,7 +23,7 @@ The NBA data, the database and the logins are not in the repository.
    data. Model runs also need `api.groq.com`, `*.kaggle.com` and `*.kaggle.net`.
 2. Start Docker if `docker info` fails: run `sudo dockerd` in the background.
    `sudo service docker start` can fail there with a `ulimit` error.
-3. Download the data with the `curl` command under "NBA graph" in `README.md`.
+3. Download the data with the `curl` commands under "CypherBench graphs" in `README.md`.
 4. Load and check a version:
 
    ```bash

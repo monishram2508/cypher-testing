@@ -34,6 +34,15 @@ test("a direct link becomes a node that keeps the link's properties, in both dir
   );
 });
 
+test("the company graph's two links with years become nodes, and its other links stay", () => {
+  assert.equal(
+    applyCypher("middle-nodes", "MATCH (n:Person)<-[r0:hasCEO]-(m0:Company)-[r1:hasBoardMember]->(m1:Person {name: 'Ann'}) WHERE r0.end_year IS NULL RETURN n.name"),
+    "MATCH (n:Person)<-[:servedBy]-(r0:CeoTerm)<-[:hasCeoTerm]-(m0:Company)-[:hasBoardSeat]->(r1:BoardSeat)-[:heldBy]->(m1:Person {name: 'Ann'}) WHERE r0.end_year IS NULL RETURN n.name"
+  );
+  const founded = "MATCH (n:Company)-[r0:foundedBy]->(m0:Person) RETURN n.name";
+  assert.equal(applyCypher("middle-nodes", founded), founded);
+});
+
 test("a property becomes one shared node per distinct value", () => {
   const twoTeams = { ...graph, nodes: [...graph.nodes, { id: "t2", label: "Team", props: { name: "Nets", head_coach: "Cy" } }] };
   const { nodes, rels } = applyGraph("property-nodes", twoTeams);

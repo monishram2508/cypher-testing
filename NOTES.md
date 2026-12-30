@@ -495,11 +495,33 @@ gpt-oss-120b on 17 (85.2% -> 84.0%). So one run is within about a point of the n
 Caveats: one run, one graph, and only the simple layout. Beating the original questions
 partly shows that those are sometimes vague, not that a model writes better English.
 
+## 2026-12-30, last: a second graph
+
+No model was called. CypherBench's company graph is ready in two layouts,
+`company-original` and `company-middle-nodes`, described in `company/README.md`. It
+replaces the earlier idea of `flight_accident` or `fictional_character`: no link in those
+two holds a property, so a middle node there would be artificial. Neo4j's
+text2cypher-2025v1 fits less well: 2,310 of its 4,438 test questions do not name the
+database they belong to.
+
+- **336 of the 347 questions are asked.** 192 of them need another query once the CEO and
+  board links have a middle node: 144 with one extra step and 48 with two.
+- **A flaw in CypherBench.** Its queries for "youngest" and "newest" sort downwards, and
+  Cypher then puts missing values first, so the published answer is any row without a
+  date. This hits six company questions, which are left out.
+- **One NBA question has the same flaw: n244.** "Who is the youngest player to have ever
+  played for the same team as Billy Donovan?" has the published answer Mike Terpstra, who
+  has no birth date in the data. By the data it is Jaylin Williams. claude-sonnet-5 skips
+  the missing dates in every run with a schema and is marked wrong each time. One question
+  is at most 0.4 points, so no finding changes and the saved scores stay as they are.
+- `tools/nba.js` now loads both graphs. The NBA files and all earlier prompts are unchanged.
+
 ## Next
 
-- A second CypherBench graph, such as `flight_accident` or `fictional_character`, to test
-  a second database. Neo4j's text2cypher-2025v1 fits less well: 2,310 of its 4,438 test
-  questions do not name the database they belong to.
+- Run the company graph: both layouts, plain and structured prompt, four models. That is
+  5,376 calls and roughly $4. It tests whether extra steps cost as much on a second graph
+  and whether the structured prompt wins it back.
+- Decide whether to drop n244 from the NBA questions and mark the saved answers again.
 - `property-nodes` alone with the plain prompt.
 - Try telling the models the `UNWIND` rule in the prompt.
 - Later: repeat runs. The samples prompt has been repeated once on `original` for three
