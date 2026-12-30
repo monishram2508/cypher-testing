@@ -31,6 +31,18 @@ test("the samples prompt shows how names are written and needs saved values", ()
   assert.throws(() => buildPrompt("samples", loadJson(ROUNDS.hard.schema), ROUNDS.hard), /sample values/);
 });
 
+test("the no-schema prompt gives no name of the schema away, and is the same for every NBA version", () => {
+  const prompts = Object.keys(VERSIONS).map((version) => {
+    const [schema, round] = nba(version);
+    const prompt = buildPrompt("no-schema", schema, round);
+    for (const word of [...schema.labels, ...schema.relationshipTypes, ...schema.propertyKeys]) {
+      assert.doesNotMatch(prompt, new RegExp(`\\b${word}\\b`), word);
+    }
+    return prompt;
+  });
+  assert.equal(new Set(prompts).size, 1);
+});
+
 test("the NBA prompts carry nothing about the archive", () => {
   for (const version of Object.keys(VERSIONS)) {
     for (const name of ["plain", "structured", "samples"]) {

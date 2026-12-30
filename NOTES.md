@@ -389,6 +389,23 @@ Caveats: 40 questions and one run, so only large gaps count. The samples prompt 
 because a description copies the exact spelling of names from the query, which the
 original question does not have.
 
+## 2026-12-30: no schema at all
+
+A baseline for the other prompts: `--prompt no-schema` on `original`, all four models. The
+model gets the question and no schema name. The convention about `start_year` and
+`end_year` is left out too, because it names two properties. The prompt is the same for
+every version, so one version is enough. A query that finds nothing gets 1 of the 257
+questions right by accident (n265, whose answer is 0).
+
+Predictions, committed before the run:
+
+- Every model gets fewer than 10% right. A much higher score would mean that the names can
+  be guessed or are remembered, since CypherBench is public.
+- Fewer than 5% of the queries use one of the seven stored link names, such as `playsFor`.
+  The usual Cypher spelling is `PLAYS_FOR`.
+- The share of queries that do not run stays within 5 points of the plain prompt, because
+  grammar does not depend on the schema.
+
 ## Next
 
 - Explain "current" in the describing prompt, then extend the round trip to all 257
