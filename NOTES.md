@@ -432,6 +432,24 @@ Predictions, committed before the run:
 Caveat: the score says how well names can be guessed, not how good a model's Cypher is. A
 correct query with `PLAYS_FOR` finds nothing here.
 
+## 2026-12-30, later: the full round trip
+
+All 257 questions on `original`, four models, samples prompt. Two changes since the first
+round trip:
+
+- The describing prompt now has the same rule for "current" as the writing prompt. All
+  descriptions are made again. The old file is in `results/roundtrip/discarded/2026-12-28/`.
+- The 160 answers written from the original questions are kept, because their prompt did
+  not change. That leaves 6,008 calls.
+
+Predictions, committed before the run:
+
+- claude-sonnet-5 adds a wrong "currently" to fewer than 10% of the queries that use
+  `playsFor` without a year. It was 4 of 11.
+- The best and the worst describer end up at most 5 points apart. It was 8.
+- gpt-5.4-nano is the weakest writer from every source, and writes at least 5 points more
+  correct queries from AI descriptions than from the original questions.
+
 ## Next
 
 - Explain "current" in the describing prompt, then extend the round trip to all 257

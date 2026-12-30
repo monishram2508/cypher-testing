@@ -108,22 +108,22 @@ async function main() {
   });
 
   const before = saved();
-  const describing = { defaults, schema, prompt: buildDescribePrompt(schema) };
-  for (const m of models) {
+  const describing = { defaults, schema, prompt: buildDescribePrompt(schema, round) };
+  await Promise.all(models.map(async (m) => {
     const todo = gold.filter((g) => !before.has(keyOf({ step: "describe", describer: m.id, qid: g.id })));
     console.log(`${m.id}: ${todo.length} queries to describe`);
     await runAll(m, todo, (g) => describe(m, g, describing));
-  }
+  }));
 
   const described = saved();
   const descriptionsBy = (id) => gold.map((g) => described.get(keyOf({ step: "describe", describer: id, qid: g.id }))).filter(Boolean);
   const questions = [...gold.map((g) => ({ describer: HUMAN, qid: g.id, question: g.question })), ...models.flatMap((m) => descriptionsBy(m.id))];
   const rewriting = { defaults, db, answers, prompt: buildPrompt(promptName, schema, round) };
-  for (const m of models) {
+  await Promise.all(models.map(async (m) => {
     const todo = questions.filter((q) => !described.has(keyOf({ step: "rewrite", describer: q.describer, rewriter: m.id, qid: q.qid })));
     console.log(`${m.id}: ${todo.length} questions to turn into Cypher`);
     await runAll(m, todo, (q) => rewrite(m, q, rewriting));
-  }
+  }));
   report({ done: saved(), gold, models, name, promptName, file, descriptionsBy });
 }
 

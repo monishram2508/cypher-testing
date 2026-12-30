@@ -78,7 +78,9 @@ test("a database holding another version is refused", () => {
 });
 
 test("the describing prompt shows the layout and asks for nothing but the question", () => {
-  const prompt = buildDescribePrompt(loadJson(ROUNDS.original.schema));
+  const prompt = buildDescribePrompt(...nba("original"));
   assert.match(prompt, /\(:Player\)-\[:playsFor\]->\(:Team\)/);
   assert.match(prompt, /ONLY the question/);
+  assert.match(prompt, /current when it has a start_year and no end_year/);
+  assert.doesNotMatch(buildDescribePrompt(loadJson(ROUNDS.hard.schema), ROUNDS.hard), /start_year/);
 });
